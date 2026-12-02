@@ -12,6 +12,16 @@ import { useSession, useToast } from "@/components/providers";
 import { CommandPalette } from "./CommandPalette";
 import { NAV, navFor, type Badges, type NavItem } from "./nav";
 
+const SUB_LABELS: [RegExp, string][] = [
+  [/\/blog\/taxonomy\/?$/, "دسته‌ها و نویسندگان"],
+  [/\/blog\/new\/?$/, "مطلب جدید"],
+  [/\/blog\/\d+\/?$/, "ویرایش مطلب"],
+];
+function subLabel(path: string) {
+  for (const [re, label] of SUB_LABELS) if (re.test(path)) return label;
+  return "جزئیات";
+}
+
 // ------------------------------------------------------------------ context
 export type AdminMe = {
   id: number; phone: string | null; full_name: string | null; roles: string[]; role_names: Record<string, string>;
@@ -424,7 +434,7 @@ function Shell({ children }: { children: React.ReactNode }) {
                 {current.exact
                   ? <span className="truncate font-bold text-ink-800">{current.item.label}</span>
                   : <Link href={href(current.item.path)} className="truncate font-semibold text-ink-500 transition hover:text-brand-700">{current.item.label}</Link>}
-                {!current.exact && <><Icon name="chevron" className="h-3.5 w-3.5 shrink-0 text-ink-300" /><span className="shrink-0 font-bold text-ink-800">جزئیات</span></>}
+                {!current.exact && <><Icon name="chevron" className="h-3.5 w-3.5 shrink-0 text-ink-300" /><span className="shrink-0 font-bold text-ink-800">{subLabel(pathname)}</span></>}
               </>
             )}
           </nav>

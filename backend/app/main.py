@@ -120,6 +120,8 @@ async def health():
     return FastJSON(ok(data), status_code=200 if data["status"] == "ok" else 503)
 
 
-# Only product images are public. Ticket attachments are served via authorised endpoints.
+# Only product and blog images are public. Ticket attachments are served via authorised endpoints.
 os.makedirs(os.path.join(settings.UPLOAD_DIR, "products"), exist_ok=True)
 app.mount("/uploads/products", StaticFiles(directory=os.path.join(settings.UPLOAD_DIR, "products")), name="product-images")
+os.makedirs(os.path.join(settings.UPLOAD_DIR, "blog"), exist_ok=True)
+app.mount("/uploads/blog", StaticFiles(directory=os.path.join(settings.UPLOAD_DIR, "blog")), name="blog-images")

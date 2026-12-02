@@ -109,11 +109,41 @@ class Page(_Strict):
     body: str = Field(max_length=50_000)
 
 
+_TRUST_HOSTS = ("https://trustseal.enamad.ir/", "https://logo.samandehi.ir/", "https://www.zarinpal.com/", "https://www.zarinpal.com/trustPage/")
+
+
+class Trust(_Strict):
+    """Official trust badges. Only the issuers' own URLs are accepted (no arbitrary HTML/script)."""
+    enamad_link: str | None = Field(default=None, max_length=500)
+    enamad_image: str | None = Field(default=None, max_length=500)
+    samandehi_link: str | None = Field(default=None, max_length=500)
+    samandehi_image: str | None = Field(default=None, max_length=500)
+    zarinpal_link: str | None = Field(default=None, max_length=500)
+    business_name: str | None = Field(default=None, max_length=160)
+    registration_no: str | None = Field(default=None, max_length=60)
+
+    @field_validator("enamad_link", "enamad_image", "samandehi_link", "samandehi_image", "zarinpal_link")
+    @classmethod
+    def _issuer(cls, v: str | None) -> str | None:
+        if v in (None, ""):
+            return None
+        if not v.startswith(_TRUST_HOSTS):
+            raise ValueError("فقط نشانی رسمی صادرکنندهٔ نماد (enamad.ir، samandehi.ir یا zarinpal.com) پذیرفته می‌شود.")
+        return v
+
+
+class SiteSettings(_Strict):
+    mode: str = Field(default="open", pattern="^(open|maintenance|closed)$")
+    message: str | None = Field(default=None, max_length=500)
+    until: str | None = Field(default=None, max_length=40, pattern=r"^$|^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
+
+
 class StoreSettings(BaseModel):
     model_config = ConfigDict(extra="allow")  # forward-compatible sub-keys, but known ones are strict
     banners: list[Banner] = Field(default_factory=list, max_length=12)
     contact: Contact = Field(default_factory=Contact)
     pages: dict[Annotated[str, Field(pattern=r"^[a-z0-9-]{1,40}$")], Page | str] = Field(default_factory=dict, max_length=30)
+    trust: Trust = Field(default_factory=Trust)
 
     @field_validator("pages")
     @classmethod
@@ -126,7 +156,7 @@ class StoreSettings(BaseModel):
 
 MODELS: dict[str, type[BaseModel]] = {
     "pricing": PricingSettings, "loyalty": LoyaltySettings, "orders": OrdersSettings,
-    "affiliate": AffiliateSettings, "wallet": WalletSettings, "store": StoreSettings,
+    "affiliate": AffiliateSettings, "wallet": WalletSettings, "store": StoreSettings, "site": SiteSettings,
 }
 
 

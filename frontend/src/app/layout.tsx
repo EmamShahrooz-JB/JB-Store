@@ -2,6 +2,7 @@ import "@fontsource-variable/vazirmatn";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { ClayEffects } from "@/components/ClayEffects";
+import { ConnectionBanner } from "@/components/ConnectionBanner";
 import { Providers } from "@/components/providers";
 
 function siteUrl(): URL {
@@ -24,7 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fa" dir="rtl">
       <body className="min-h-screen font-sans">
         <ClayEffects />
-        <Providers>{children}</Providers>
+        <Providers>{children}<ConnectionBanner /></Providers>
       </body>
     </html>
   );

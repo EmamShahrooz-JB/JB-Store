@@ -57,3 +57,16 @@ export type Review = { id: number; rating: number; title: string | null; body: s
 export type Question = { id: number; question: string; answer: string | null; author: string; created_at: string; answered_at: string | null; status?: "pending" | "published" | "rejected" };
 
 export type ProductMe = { wishlisted: boolean; stock_alert: boolean; purchased: boolean; review: Review | null; pending_questions: Question[] };
+
+// ---------------------------------------------------------------- blog (Phase 2)
+export type BlogCategory = { id: number; slug: string; name: string; description: string | null; post_count?: number };
+export type BlogAuthor = { id: number; slug: string; name: string; avatar_url: string | null; bio?: string | null; post_count?: number };
+export type BlogCard = {
+  id: number; slug: string; title: string; excerpt: string | null; cover_url: string | null; has_video: boolean;
+  category: BlogCategory | null; author: BlogAuthor | null; published_at: string | null; reading_minutes: number; views: number;
+  is_featured: boolean; tags: string[];
+};
+export type BlogPost = BlogCard & {
+  body: string; video_url: string | null; updated_at: string | null; seo_title: string | null; seo_description: string | null;
+  related: BlogCard[]; products: ProductCard[];
+};

@@ -39,9 +39,12 @@ export const NAV: NavGroup[] = [
     { path: "/affiliates", label: "همکاری در فروش", icon: "share", perm: ["affiliates.manage"], keywords: "همکار کمیسیون تسویه",
       badge: [{ key: "payouts_requested", tone: "sun", hint: "درخواست تسویه" }] },
   ] },
+  { group: "محتوا", items: [
+    { path: "/blog", label: "مجله و وبلاگ", icon: "edit", perm: ["content.manage"], keywords: "وبلاگ مقاله مطلب مجله نویسنده" },
+    { path: "/content", label: "صفحات، بنرها و نمادها", icon: "file", perm: ["settings.manage"], keywords: "بنر صفحه درباره تماس قوانین راهنما اینماد نماد" },
+  ] },
   { group: "سیستم", items: [
     { path: "/settings", label: "تنظیمات و نرخ ارز", icon: "cog", perm: ["settings.manage"], keywords: "تنظیم دلار نرخ ارز سود" },
-    { path: "/content", label: "محتوا و بنرها", icon: "file", perm: ["settings.manage"], keywords: "بنر صفحه درباره تماس" },
     { path: "/audit", label: "لاگ ممیزی", icon: "list", perm: ["audit.view"], keywords: "لاگ رویداد" },
     { path: "/security", label: "امنیت حساب من", icon: "shield", keywords: "رمز دومرحله‌ای نشست" },
   ] },

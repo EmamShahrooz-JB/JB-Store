@@ -112,3 +112,19 @@ async def test_payment_after_cancellation_goes_to_wallet(client, zarinpal):
     d = (await client.get(f"/api/v1/orders/{number}", headers=h)).json()["data"]
     assert d["status"] == "cancelled"
     assert await trial_balance() == 0
+
+
+async def test_cancelled_callback_marks_failed_and_hints_ui(client, zarinpal):
+    user, h = await make_user()
+    number = await order_for(client, h)
+    url = (await client.post(f"/api/v1/orders/{number}/pay", json={"method": "zarinpal"}, headers=h)).json()["data"]["redirect_url"]
+    authority = authority_of(url)
+    zarinpal.payments[authority]["paid"] = False  # user hit "cancel" at the gateway
+    r = await client.get(f"/api/v1/payments/callback/zarinpal?Authority={authority}&Status=NOK")
+    assert r.status_code == 303
+    q = parse_qs(urlparse(r.headers["location"]).query)
+    assert q.get("gw") == ["cancelled"] and q.get("id")
+    p = (await client.get(f"/api/v1/payments/{q['id'][0]}", headers=h)).json()["data"]
+    assert p["status"] == "failed"
+    # order stays payable
+    assert (await client.get(f"/api/v1/orders/{number}", headers=h)).json()["data"]["status"] == "pending_payment"

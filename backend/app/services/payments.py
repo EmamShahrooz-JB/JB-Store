@@ -72,6 +72,8 @@ async def _start(db: AsyncSession, user: User, *, purpose: str, amount: Decimal,
 
 
 async def start_order_payment(db: AsyncSession, user: User, number: str, gateway_code: str, channel: str = "web") -> tuple[Payment, str]:
+    from app.services.site import ensure_open
+    await ensure_open(db, user)
     order = await orders.get_user_order(db, user.id, number)
     if order.status != "pending_payment":
         raise Conflict("این سفارش قابل پرداخت نیست.", code="order_not_payable")
@@ -83,6 +85,8 @@ async def start_order_payment(db: AsyncSession, user: User, number: str, gateway
 
 
 async def start_topup(db: AsyncSession, user: User, amount, gateway_code: str, channel: str = "web") -> tuple[Payment, str]:
+    from app.services.site import ensure_open
+    await ensure_open(db, user)
     cfg = await get_setting(db, "wallet")
     amount = toman(amount)
     if amount < D(cfg["min_topup_toman"]) or amount > D(cfg["max_topup_toman"]):

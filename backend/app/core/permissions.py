@@ -18,6 +18,7 @@ PERMISSIONS: dict[str, str] = {
     "audit.view": "مشاهده لاگ ممیزی",
     "ai.use": "استفاده از دستیار هوش مصنوعی مدیریتی",
     "reviews.manage": "مدیریت نظرات، امتیازها و پرسش‌وپاسخ محصولات",
+    "content.manage": "مدیریت وبلاگ و محتوای فروشگاه",
 }
 
 ROLES: dict[str, tuple[str, list[str]]] = {

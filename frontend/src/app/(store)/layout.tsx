@@ -1,14 +1,19 @@
+import { CookieNotice } from "@/components/CookieNotice";
 import { Footer } from "@/components/Footer";
 import { Header, MobileTabBar } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
+import { SiteGate, type SiteStatus } from "@/components/SiteGate";
 import { abs } from "@/lib/site";
 import { serverGet } from "@/lib/server";
 import type { Category } from "@/lib/types";
+import type { Trust } from "@/lib/pages";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
-  const [cats, home] = await Promise.all([
+  const [cats, home, status, trust] = await Promise.all([
     serverGet<Category[]>("/categories", 60),
     serverGet<{ bots: { telegram: string | null; bale: string | null } }>("/home", 60),
+    serverGet<SiteStatus>("/site/status", 15),
+    serverGet<{ trust?: Trust }>("/pages/trust", 300),
   ]);
   return (
     <>
@@ -18,10 +23,13 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         { "@context": "https://schema.org", "@type": "WebSite", name: "جی‌بی استور", url: abs("/"), inLanguage: "fa-IR",
           potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: abs("/search?q={search_term_string}") }, "query-input": "required name=search_term_string" } },
       ]} />
-      <Header categories={(cats?.data || []).filter((c) => !c.parent_id)} />
-      <main className="min-h-[60vh]">{children}</main>
-      <Footer bots={home?.data.bots} />
-      <MobileTabBar />
+      <SiteGate status={status?.data || null}>
+        <Header categories={(cats?.data || []).filter((c) => !c.parent_id)} />
+        <main className="min-h-[60vh]">{children}</main>
+        <Footer bots={home?.data.bots} trust={trust?.data.trust} />
+        <MobileTabBar />
+        <CookieNotice />
+      </SiteGate>
     </>
   );
 }

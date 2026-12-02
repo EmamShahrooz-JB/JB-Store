@@ -196,4 +196,6 @@ async def page(key: str, db: AsyncSession = Depends(get_db)):
     content = (store.get("pages") or {}).get(key) or DEFAULT_PAGES.get(key)
     if not content:
         raise NotFound("صفحه یافت نشد.")
+    if key == "trust":
+        return ok({"key": key, "content": content, "trust": store.get("trust") or {}})
     return ok({"key": key, "content": content})

@@ -115,7 +115,8 @@ export function Header({ categories }: { categories: Category[] }) {
           <Link href="/sale" className="flex items-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-l from-danger-50 to-sun-100 px-3.5 py-1.5 font-bold text-danger-600 transition hover:scale-105">
             <Icon name="percent" className="h-4 w-4" /> حراج و تخفیف‌ها
           </Link>
-          <Link href="/track" className="whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold text-ink-500 transition hover:bg-white hover:shadow-[var(--shadow-soft)]">پیگیری سفارش</Link>
+          <Link href="/blog" className={`whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold transition ${pathname?.startsWith("/blog") ? "bg-brand-50 text-brand-700" : "text-ink-500 hover:bg-white hover:shadow-[var(--shadow-soft)]"}`}>مجله</Link>
+          <Link href="/help" className={`flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold transition ${pathname === "/help" ? "bg-brand-50 text-brand-700" : "text-ink-500 hover:bg-white hover:shadow-[var(--shadow-soft)]"}`}><Icon name="question" className="h-4 w-4" />راهنما</Link>
         </nav>
       </div>
 
@@ -136,7 +137,7 @@ export function Header({ categories }: { categories: Category[] }) {
               ))}
               <div className="my-3 border-t-2 border-dashed border-ink-100" />
               {[["/categories", "همه دسته‌بندی‌ها"], ["/best-sellers", "پرفروش‌ترین‌ها"], ["/new", "تازه‌ها"], ["/sale", "حراج و تخفیف‌ها"], ["/offers", "پیشنهادهای ویژه"],
-                ["/compare", "مقایسهٔ محصولات"], ["/recently-viewed", "بازدیدهای اخیر"], ["/track", "پیگیری سفارش"], ["/faq", "سؤالات متداول"], ["/about", "درباره ما"], ["/contact", "تماس با ما"]].map(([h, l]) => (
+                ["/compare", "مقایسهٔ محصولات"], ["/recently-viewed", "بازدیدهای اخیر"], ["/blog", "مجلهٔ JB"], ["/track", "پیگیری سفارش"], ["/help", "مرکز راهنما"], ["/support/chat", "پشتیبانی آنلاین"], ["/faq", "سؤالات متداول"], ["/why-jb", "چرا JB Store"], ["/about", "درباره ما"], ["/contact", "تماس با ما"]].map(([h, l]) => (
                 <Link key={h} href={h} className="block rounded-2xl px-3 py-2.5 text-sm text-ink-600 transition hover:bg-white hover:shadow-[var(--shadow-soft)]">{l}</Link>
               ))}
             </div>

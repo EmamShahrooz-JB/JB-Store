@@ -90,6 +90,8 @@ async def checkout(db: AsyncSession, user: User, *, idempotency_key: str, channe
     existing = (await db.execute(select(Order).where(Order.user_id == user.id, Order.idempotency_key == idempotency_key))).scalar_one_or_none()
     if existing:
         return existing
+    from app.services.site import ensure_open
+    await ensure_open(db, user)
 
     cart = await cart_service.get_cart(db, user.id)
     if not cart.items:
@@ -194,6 +196,8 @@ async def mark_paid(db: AsyncSession, order: Order, payment: Payment | None, act
 
 
 async def pay_with_wallet(db: AsyncSession, user: User, number: str) -> Order:
+    from app.services.site import ensure_open
+    await ensure_open(db, user)
     order = await get_user_order(db, user.id, number, lock=True)
     if order.status != "pending_payment":
         if order.status == "paid" or order.paid_at:

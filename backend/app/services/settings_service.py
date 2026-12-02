@@ -18,7 +18,9 @@ DEFAULTS: dict = {
     "orders": {"auto_refund_on_failure": True, "max_fulfillment_attempts": 6},
     "affiliate": {"enabled": True, "default_commission_percent": "5", "min_payout_toman": "200000", "cookie_days": 30},
     "wallet": {"min_topup_toman": "10000", "max_topup_toman": "50000000"},
-    "store": {"banners": [], "contact": {}, "pages": {}},
+    "store": {"banners": [], "contact": {}, "pages": {}, "trust": {}},
+    # Storefront availability: open | maintenance (temporary) | closed (store disabled). Staff always pass.
+    "site": {"mode": "open", "message": "", "until": None},
 }
 EDITABLE_KEYS = set(DEFAULTS)
 
@@ -105,3 +107,7 @@ DEFAULT_PAGES: dict[str, dict] = {
 باشگاه مشتریان چگونه کار می‌کند؟
 با هر خرید امتیاز می‌گیرید و با افزایش امتیاز، سطح شما (عادی، نقره‌ای، طلایی، VIP) ارتقا پیدا می‌کند. امتیاز را می‌توانید هنگام پرداخت به‌عنوان تخفیف استفاده کنید."""},
 }
+
+from app.services.default_pages import EXTRA_PAGES  # noqa: E402
+
+DEFAULT_PAGES.update(EXTRA_PAGES)

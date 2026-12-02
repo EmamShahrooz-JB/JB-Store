@@ -9,3 +9,4 @@ from app.models.finance import (  # noqa: F401
 )
 from app.models.system import AdminAuditLog, Job, Notification, SystemSetting, Ticket, TicketMessage, WebhookEvent  # noqa: F401
 from app.models.engagement import ProductQuestion, ProductReview, StockAlert, WishlistItem  # noqa: F401
+from app.models.content import BlogAuthor, BlogCategory, BlogPost  # noqa: F401

@@ -2,16 +2,18 @@ import Link from "next/link";
 import { PageTitle } from "@/components/PageTitle";
 import { STATIC_PAGES, catalogIndex } from "@/lib/catalogIndex";
 import { faDigits } from "@/lib/format";
+import { serverGet } from "@/lib/server";
+import type { BlogCategory } from "@/lib/types";
 
 export const metadata = { title: "نقشهٔ سایت", description: "فهرست همهٔ صفحات، دسته‌بندی‌ها و محصولات جی‌بی استور.", alternates: { canonical: "/sitemap" } };
 export const revalidate = 600;
 
 export default async function SitemapPage() {
-  const { categories, products } = await catalogIndex();
+  const [{ categories, products }, blogCats] = await Promise.all([catalogIndex(), serverGet<BlogCategory[]>("/blog/categories", 600)]);
   const groups = Array.from(new Set(STATIC_PAGES.map((p) => p.group)));
   const account: [string, string][] = [["/login", "ورود / ثبت‌نام"], ["/account", "پیشخوان حساب"], ["/account/orders", "سفارش‌های من"], ["/account/wishlist", "علاقه‌مندی‌ها"],
     ["/account/alerts", "اطلاع‌رسانی موجودی"], ["/account/wallet", "کیف پول"], ["/account/club", "باشگاه مشتریان"], ["/account/tickets", "تیکت‌های پشتیبانی"],
-    ["/account/notifications", "اعلان‌ها"], ["/account/affiliate", "همکاری در فروش"], ["/account/security", "امنیت حساب"], ["/cart", "سبد خرید"], ["/compare", "مقایسهٔ محصولات"], ["/recently-viewed", "بازدیدهای اخیر"]];
+    ["/account/notifications", "اعلان‌ها"], ["/account/affiliate", "همکاری در فروش"], ["/account/security", "امنیت حساب"], ["/cart", "سبد خرید"], ["/compare", "مقایسهٔ محصولات"], ["/recently-viewed", "بازدیدهای اخیر"], ["/feedback?type=bug", "گزارش مشکل"]];
   const byCat = new Map<string, typeof products>();
   for (const p of products) {
     const k = p.category?.name || "سایر";
@@ -32,7 +34,10 @@ export default async function SitemapPage() {
         <section className={`${box} md:col-span-2`}><h2 className={h}>حساب کاربری و خرید</h2>
           <ul className="columns-2">{account.map(([href, l]) => <li key={href}><Link className={lk} href={href}>{l}</Link></li>)}</ul>
         </section>
-        <section className={`${box} md:col-span-2`}><h2 className={h}>دسته‌بندی‌ها</h2>
+        <section className={box}><h2 className={h}>دسته‌های مجله</h2>
+          <ul>{(blogCats?.data || []).map((c) => <li key={c.id}><Link className={lk} href={`/blog/category/${encodeURIComponent(c.slug)}`}>{c.name}</Link></li>)}</ul>
+        </section>
+        <section className={`${box} md:col-span-2 lg:col-span-1`}><h2 className={h}>دسته‌بندی‌ها</h2>
           <ul className="columns-2">{categories.map((c) => <li key={c.id}><Link className={lk} href={`/category/${c.slug}`}>{c.name}</Link></li>)}</ul>
         </section>
       </div>

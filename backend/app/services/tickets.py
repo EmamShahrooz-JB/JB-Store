@@ -10,7 +10,8 @@ from app.services import ai
 from app.services.common import new_ticket_number, utcnow
 from app.services.notifications import notify
 
-CATEGORIES = {"general": "عمومی", "order": "سفارش", "payment": "پرداخت", "account": "حساب کاربری", "technical": "فنی"}
+CATEGORIES = {"general": "عمومی", "order": "سفارش", "payment": "پرداخت", "account": "حساب کاربری", "technical": "فنی",
+              "complaint": "شکایت", "suggestion": "پیشنهاد", "bug": "گزارش مشکل"}
 PRIORITIES = ("low", "normal", "high", "urgent")
 
 

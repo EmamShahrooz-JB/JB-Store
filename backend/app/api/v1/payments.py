@@ -35,7 +35,9 @@ async def callback(gateway: str, Authority: str = Query(default="", max_length=6
         return RedirectResponse(f"{site}/payment/result?status=not_found", status_code=303)
     except AppError:
         return RedirectResponse(f"{site}/payment/result?status=error", status_code=303)
-    return RedirectResponse(f"{site}/payment/result?id={payment.public_id}", status_code=303)
+    # "Status" is informational only (never trusted for money); it lets the UI tell "cancelled by you" from "declined".
+    hint = "&gw=cancelled" if (Status or "").upper() == "NOK" else ""
+    return RedirectResponse(f"{site}/payment/result?id={payment.public_id}{hint}", status_code=303)
 
 
 @router.get("/{public_id}", summary="وضعیت پرداخت")

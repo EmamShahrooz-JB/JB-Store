@@ -30,6 +30,7 @@
   --color-brand-500: #7c5cff;
   --color-brand-400: #a18cff;
   --color-brand-300: #c3b6ff;
+  --color-brand-200: #d4caff;
   --color-brand-100: #e4ddff;
   --color-brand-50: #f1edff;
 
@@ -99,6 +100,8 @@ body {
 }
 ::selection { background: var(--color-brand-100); color: var(--color-brand-800); }
 :focus-visible { outline: 3px solid var(--color-brand-400); outline-offset: 2px; border-radius: 0.75rem; }
+/* Inputs embedded in a styled wrapper show focus on the wrapper (focus-within) instead. */
+.bare-input:focus-visible { outline: none; }
 
 /* ------------------------------------------------------------ surfaces */
 @utility card {
@@ -216,6 +219,24 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
 
 .prose-fa h2 { margin: 2rem 0 0.75rem; font-size: 1.125rem; font-weight: 800; color: var(--color-ink-900); }
 .prose-fa p { margin-bottom: 0.75rem; line-height: 2rem; color: var(--color-ink-700); }
+.rich h2 { margin: 2.25rem 0 0.9rem; font-size: 1.3rem; font-weight: 900; color: var(--color-ink-900); display: flex; align-items: center; gap: .6rem; }
+.rich h2::before { content: ""; width: .5rem; height: 1.4rem; border-radius: 99px; background: linear-gradient(var(--color-brand-400), var(--color-bubble-500)); flex-shrink: 0; }
+.rich h2:first-child { margin-top: 0; }
+.rich h3 { margin: 1.6rem 0 .6rem; font-size: 1.08rem; font-weight: 800; color: var(--color-ink-800); }
+.rich ul, .rich ol { margin: 0 0 1rem; padding-inline-start: 1.4rem; line-height: 2rem; color: var(--color-ink-700); }
+.rich ul { list-style: none; padding-inline-start: 0; }
+.rich ul > li { position: relative; padding-inline-start: 1.5rem; margin-bottom: .35rem; }
+.rich ul > li::before { content: ""; position: absolute; inset-inline-start: .25rem; top: .8rem; width: .45rem; height: .45rem; border-radius: 99px; background: var(--color-brand-500); box-shadow: 0 0 0 3px var(--color-brand-100); }
+.rich ol { list-style: none; counter-reset: rich; padding-inline-start: 0; }
+.rich ol > li { counter-increment: rich; position: relative; padding-inline-start: 2.4rem; margin-bottom: .6rem; }
+.rich ol > li::before { content: counter(rich, persian); position: absolute; inset-inline-start: 0; top: .2rem; width: 1.65rem; height: 1.65rem; border-radius: .6rem; display: grid; place-items: center; font-size: .8rem; font-weight: 800; color: var(--color-brand-700); background: var(--color-brand-100); }
+.rich strong { font-weight: 800; color: var(--color-ink-900); }
+.rich a { color: var(--color-brand-700); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--color-brand-300); }
+.rich a:hover { text-decoration-color: var(--color-brand-600); }
+.rich hr { margin: 2rem 0; border: 0; border-top: 2px dashed var(--color-ink-100); }
+.rich figure { margin: 1.5rem 0; }
+.rich figcaption { margin-top: .5rem; text-align: center; font-size: .8rem; color: var(--color-ink-400); }
+.rich-note { margin: 0 0 1.25rem; padding: 1rem 1.25rem; border-radius: 1.25rem; line-height: 2rem; color: var(--color-ink-700); background: linear-gradient(135deg, var(--color-brand-50), #fff); border: 1px solid var(--color-brand-100); border-inline-start: 4px solid var(--color-brand-500); }
 
 .scrollbar-none { scrollbar-width: none; }
 .scrollbar-none::-webkit-scrollbar { display: none; }

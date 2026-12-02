@@ -41,12 +41,33 @@ async def checkout(body: CheckoutIn, auth: Auth = Depends(current_auth), db: Asy
     return ok(S.order(order))
 
 
+# Customer-facing order tabs → underlying statuses.
+ORDER_GROUPS: dict[str, tuple[str, ...]] = {
+    "pending": ("pending_payment",),
+    "processing": ("paid", "processing", "submitted_to_provider"),
+    "completed": ("completed",),
+    "cancelled": ("cancelled", "failed"),
+    "refunds": ("refund_pending", "refunded"),
+}
+
+
+@router.get("/counts", summary="تعداد سفارش‌های کاربر در هر تب")
+async def order_counts(auth: Auth = Depends(current_auth), db: AsyncSession = Depends(get_db)):
+    rows = dict((await db.execute(select(Order.status, func.count()).where(Order.user_id == auth.user.id).group_by(Order.status))).all())
+    out = {g: sum(rows.get(s, 0) for s in sts) for g, sts in ORDER_GROUPS.items()}
+    out["all"] = sum(rows.values())
+    return ok(out)
+
+
 @router.get("")
 async def list_orders(auth: Auth = Depends(current_auth), db: AsyncSession = Depends(get_db),
-                      status: str | None = None, page: int = Query(1, ge=1), page_size: int = Query(10, ge=1, le=50)):
+                      status: str | None = None, group: str | None = Query(default=None, pattern="^(pending|processing|completed|cancelled|refunds)$"),
+                      page: int = Query(1, ge=1), page_size: int = Query(10, ge=1, le=50)):
     stmt = select(Order).where(Order.user_id == auth.user.id)
     if status:
         stmt = stmt.where(Order.status == status)
+    if group:
+        stmt = stmt.where(Order.status.in_(ORDER_GROUPS[group]))
     total = (await db.execute(select(func.count()).select_from(stmt.subquery()))).scalar_one()
     rows = (await db.execute(stmt.order_by(Order.id.desc()).offset((page - 1) * page_size).limit(page_size))).scalars().all()
     return ok([S.order(o) for o in rows], page_meta(page, page_size, total))
