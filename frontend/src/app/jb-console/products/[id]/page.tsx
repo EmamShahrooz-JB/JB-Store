@@ -196,7 +196,7 @@ function Editor() {
                       <input className="input ltr md:col-span-2" placeholder="شناسه تأمین‌کننده" value={v.provider_external_id} onChange={(e) => set({ provider_external_id: e.target.value })} />
                       <div className="flex items-center justify-between gap-2 md:col-span-2">
                         <span className="text-xs font-bold">{pv?.error ? <span className="text-danger-600" title={pv.error}>خطا</span> : pv?.price ? toman(pv.price, false) : "—"}</span>
-                        <Toggle checked={v.is_active} onChange={(x) => set({ is_active: x })} label="" />
+                        <Toggle checked={v.is_active} onChange={(x) => set({ is_active: x })} label="" ariaLabel="فعال بودن این گزینه" />
                         {!v.id && <button type="button" className="text-danger-600" aria-label="حذف" onClick={() => up("variants", f.variants.filter((_, j) => j !== i))}><Icon name="trash" className="h-4 w-4" /></button>}
                       </div>
                     </div>

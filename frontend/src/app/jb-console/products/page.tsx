@@ -51,9 +51,9 @@ function Products() {
                 { key: "f", label: "تأمین", render: (r) => <span className="text-xs">{r.fulfillment_type === "provider" ? "تأمین‌کننده" : "دستی"}</span> },
                 { key: "s", label: "موجودی", render: (r) => (r.stock === null ? <span className="text-xs text-ink-400">نامحدود</span> : <span className={r.stock <= 3 ? "font-bold text-danger-600" : ""}>{faDigits(r.stock)}</span>) },
                 { key: "sc", label: "فروش", render: (r) => faDigits(r.sales_count) },
-                { key: "a", label: "فعال", render: (r) => <Toggle checked={r.status === "active"} disabled={r.deleted} onChange={(v) => patch(r, { status: v ? "active" : "inactive" })} label="" /> },
-                { key: "v", label: "نمایش", render: (r) => <Toggle checked={r.is_visible} disabled={r.deleted} onChange={(v) => patch(r, { is_visible: v })} label="" /> },
-                { key: "fe", label: "ویژه", render: (r) => <Toggle checked={r.is_featured} disabled={r.deleted} onChange={(v) => patch(r, { is_featured: v })} label="" /> },
+                { key: "a", label: "فعال", className: "!px-1.5", render: (r) => <Toggle checked={r.status === "active"} disabled={r.deleted} onChange={(v) => patch(r, { status: v ? "active" : "inactive" })} label="" ariaLabel={`فعال بودن — ${r.title}`} /> },
+                { key: "v", label: "نمایش", className: "!px-1.5", render: (r) => <Toggle checked={r.is_visible} disabled={r.deleted} onChange={(v) => patch(r, { is_visible: v })} label="" ariaLabel={`نمایش در فروشگاه — ${r.title}`} /> },
+                { key: "fe", label: "ویژه", className: "!px-1.5", render: (r) => <Toggle checked={r.is_featured} disabled={r.deleted} onChange={(v) => patch(r, { is_featured: v })} label="" ariaLabel={`محصول ویژه — ${r.title}`} /> },
               ]} />
             <Pager meta={meta} onPage={(p) => set({ page: String(p) })} />
           </>

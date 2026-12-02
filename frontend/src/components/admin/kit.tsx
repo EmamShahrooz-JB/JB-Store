@@ -349,13 +349,21 @@ export function Field({ label, hint, children, className = "" }: { label: string
   );
 }
 
-export function Toggle({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
+/** Neumorphic switch (owner-supplied design, styles in globals.css → .jb-switch).
+ *  A real checkbox with role="switch" sits on top, so keyboard, focus and screen readers keep working. */
+export function Toggle({ checked, onChange, label, disabled, size, ariaLabel }: {
+  checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean; size?: "sm" | "md" | "lg"; ariaLabel?: string;
+}) {
+  const s = size || (label ? "md" : "sm");
   return (
-    <label className={`inline-flex cursor-pointer select-none items-center gap-2.5 text-sm ${disabled ? "opacity-50" : ""}`}>
-      <button type="button" role="switch" aria-checked={checked} disabled={disabled} onClick={() => onChange(!checked)}
-        className={`relative h-6 w-11 shrink-0 rounded-full transition ${checked ? "bg-brand-600 shadow-[inset_0_1px_2px_rgb(0_0_0/0.2)]" : "bg-ink-200 shadow-[inset_0_1px_2px_rgb(0_0_0/0.08)]"}`}>
-        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${checked ? "right-0.5" : "right-[22px]"}`} />
-      </button>
+    <label className={`inline-flex select-none items-center gap-3 text-sm ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}>
+      <span className={`jb-switch jb-switch-${s}`}>
+        <input type="checkbox" role="switch" className="jb-switch-input" checked={checked} disabled={disabled}
+          aria-label={label ? undefined : ariaLabel} onChange={(e) => onChange(e.target.checked)} />
+        <span aria-hidden className="jb-switch-ind jb-switch-on" />
+        <span aria-hidden className="jb-switch-ind jb-switch-off" />
+        <span aria-hidden className="jb-switch-knob" />
+      </span>
       {label}
     </label>
   );
