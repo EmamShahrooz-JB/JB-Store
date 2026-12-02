@@ -1,4 +1,5 @@
 "use client";
+import { Switch } from "../Switch";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
@@ -351,22 +352,8 @@ export function Field({ label, hint, children, className = "" }: { label: string
 
 /** Neumorphic switch (owner-supplied design, styles in globals.css → .jb-switch).
  *  A real checkbox with role="switch" sits on top, so keyboard, focus and screen readers keep working. */
-export function Toggle({ checked, onChange, label, disabled, size, ariaLabel }: {
-  checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean; size?: "sm" | "md" | "lg"; ariaLabel?: string;
-}) {
-  const s = size || (label ? "md" : "sm");
-  return (
-    <label className={`inline-flex select-none items-center gap-3 text-sm ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}>
-      <span className={`jb-switch jb-switch-${s}`}>
-        <input type="checkbox" role="switch" className="jb-switch-input" checked={checked} disabled={disabled}
-          aria-label={label ? undefined : ariaLabel} onChange={(e) => onChange(e.target.checked)} />
-        <span aria-hidden className="jb-switch-ind jb-switch-on" />
-        <span aria-hidden className="jb-switch-ind jb-switch-off" />
-        <span aria-hidden className="jb-switch-knob" />
-      </span>
-      {label}
-    </label>
-  );
+export function Toggle(props: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean; size?: "sm" | "md" | "lg"; ariaLabel?: string }) {
+  return <Switch {...props} />;
 }
 
 export function Money({ v, unit = true }: { v: string | number | null | undefined; unit?: boolean }) {

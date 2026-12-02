@@ -20,7 +20,7 @@ from app.core.database import SessionLocal
 from app.core.logging import log_event, setup_logging
 from app.core.redis import get_redis
 from app.models import Job
-from app.services import fulfillment, jobs, notifications, orders, payments, provider_sync
+from app.services import engagement, fulfillment, jobs, notifications, orders, payments, provider_sync
 from app.services.common import utcnow
 
 setup_logging()
@@ -39,6 +39,7 @@ PERIODIC = [  # (name, interval seconds)
     ("provider_health", 600),
     ("provider_rates", 1800),
     ("recover_jobs", 120),
+    ("stock_alerts", 120),
 ]
 
 _stop = asyncio.Event()
@@ -96,6 +97,8 @@ async def periodic(name: str) -> None:
                     await provider_sync.sync_rates(db, "irmarket")
                 except Exception:  # noqa: BLE001
                     logger.warning("rate sync failed")
+        elif name == "stock_alerts":
+            await engagement.dispatch_stock_alerts(db)
         elif name == "recover_jobs":
             await db.execute(jobs.RECOVER_SQL)
         await db.commit()

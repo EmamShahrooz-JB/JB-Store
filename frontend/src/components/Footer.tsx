@@ -13,7 +13,7 @@ export function Footer({ bots }: { bots?: { telegram: string | null; bale: strin
         <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-ink-800 via-ink-900 to-ink-950 text-white shadow-[0_40px_60px_-30px_rgb(28_22_66/0.8),inset_0_4px_8px_rgb(255_255_255/0.12),inset_0_-8px_16px_rgb(0_0_0/0.35)]">
           <span className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 animate-float-slow rounded-full bg-brand-500/40" aria-hidden="true" />
           <span className="pointer-events-none absolute -bottom-20 right-1/4 h-52 w-52 animate-float-rev rounded-full bg-bubble-500/25" aria-hidden="true" />
-          <div className="relative grid gap-10 p-8 md:grid-cols-4 md:p-12">
+          <div className="relative grid gap-10 p-8 md:grid-cols-5 md:p-12">
             <div className="md:col-span-2">
               <Logo tone="light" size={64} />
               <p className="mt-5 max-w-md text-sm leading-8 text-ink-200">
@@ -25,6 +25,17 @@ export function Footer({ bots }: { bots?: { telegram: string | null; bale: strin
                   {bots?.bale && <a href={bots.bale} target="_blank" rel="noopener noreferrer" className="btn-outline h-10"><Icon name="chat" className="h-4 w-4 text-brand-600" /> ربات بله</a>}
                 </div>
               )}
+            </div>
+            <div>
+              <h4 className="mb-3 text-sm font-black text-sun-400">فروشگاه</h4>
+              <ul className={col.replace("text-ink-500", "text-ink-200")}>
+                <li><Link href="/categories" className={lk}>دسته‌بندی‌ها</Link></li>
+                <li><Link href="/best-sellers" className={lk}>پرفروش‌ترین‌ها</Link></li>
+                <li><Link href="/new" className={lk}>تازه‌ها</Link></li>
+                <li><Link href="/sale" className={lk}>حراج و تخفیف‌ها</Link></li>
+                <li><Link href="/offers" className={lk}>پیشنهادهای ویژه</Link></li>
+                <li><Link href="/compare" className={lk}>مقایسهٔ محصولات</Link></li>
+              </ul>
             </div>
             <div>
               <h4 className="mb-3 text-sm font-black text-sun-400">راهنمای خرید</h4>
@@ -42,6 +53,7 @@ export function Footer({ bots }: { bots?: { telegram: string | null; bale: strin
                 <li><Link href="/contact" className={lk}>تماس با ما</Link></li>
                 <li><Link href="/account/tickets" className={lk}>ارسال تیکت</Link></li>
                 <li><Link href="/account/affiliate" className={lk}>همکاری در فروش</Link></li>
+                <li><Link href="/sitemap" className={lk}>نقشهٔ سایت</Link></li>
               </ul>
             </div>
           </div>

@@ -8,6 +8,7 @@ import { maskPhone } from "@/lib/format";
 
 const NAV = [
   ["/account", "user", "پیشخوان"], ["/account/orders", "box", "سفارش‌ها"], ["/account/wallet", "wallet", "کیف پول"],
+  ["/account/wishlist", "heart", "علاقه‌مندی‌ها"], ["/account/alerts", "bell", "اطلاع موجودی"],
   ["/account/tickets", "ticket", "پشتیبانی"], ["/account/notifications", "bell", "اعلان‌ها"], ["/account/club", "star", "باشگاه مشتریان"],
   ["/account/affiliate", "share", "همکاری در فروش"], ["/account/security", "shield", "امنیت و اتصال‌ها"],
 ] as const;

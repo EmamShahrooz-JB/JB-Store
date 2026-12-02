@@ -116,8 +116,10 @@ function LoginInner() {
         <div className="mb-7 flex justify-center md:hidden"><Logo size={60} /></div>
         {step === "phone" && (
           <form onSubmit={send} noValidate>
-            <h2 className="text-xl font-extrabold">ورود یا ثبت‌نام</h2>
-            <p className="mt-2 text-sm text-ink-500">شماره موبایل خود را وارد کنید.</p>
+            <h2 className="text-xl font-extrabold">{sp.get("mode") === "register" ? "ساخت حساب کاربری" : "ورود یا ثبت‌نام"}</h2>
+            <p className="mt-2 text-sm leading-7 text-ink-500">{sp.get("mode") === "register"
+              ? "شماره موبایل خود را وارد کنید؛ با تأیید کد یک‌بارمصرف، حساب شما بلافاصله ساخته می‌شود — بدون رمز عبور."
+              : "شماره موبایل خود را وارد کنید."}</p>
             <label className="label mt-6" htmlFor="phone">شماره موبایل</label>
             <input id="phone" className="input h-12 text-center text-lg tracking-widest ltr" inputMode="numeric" autoComplete="tel" placeholder="09xxxxxxxxx"
               value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={14} autoFocus required />

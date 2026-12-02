@@ -1,5 +1,5 @@
 /** Console navigation — single source for the sidebar, breadcrumbs, page-header icons and the command palette. */
-export type BadgeKey = "orders_active" | "orders_failed" | "tickets_waiting" | "payouts_requested";
+export type BadgeKey = "orders_active" | "orders_failed" | "tickets_waiting" | "payouts_requested" | "reviews_pending" | "questions_pending";
 export type Badges = Partial<Record<BadgeKey, number>>;
 
 export type NavItem = {
@@ -27,6 +27,10 @@ export const NAV: NavGroup[] = [
     { path: "/products", label: "محصولات", icon: "box", perm: ["products.manage"], keywords: "کالا قیمت" },
     { path: "/categories", label: "دسته‌بندی‌ها", icon: "layers", perm: ["products.manage"], keywords: "دسته" },
     { path: "/providers", label: "تأمین‌کنندگان", icon: "server", perm: ["providers.manage"], keywords: "irmarket api" },
+    { path: "/reviews", label: "نظرات و امتیازها", icon: "star", perm: ["reviews.manage"], keywords: "نظر دیدگاه امتیاز ستاره",
+      badge: [{ key: "reviews_pending", tone: "sun", hint: "نظر در انتظار بررسی" }] },
+    { path: "/questions", label: "پرسش و پاسخ", icon: "question", perm: ["reviews.manage"], keywords: "سوال پرسش پاسخ",
+      badge: [{ key: "questions_pending", tone: "brand", hint: "پرسش بی‌پاسخ" }] },
   ] },
   { group: "مالی و بازاریابی", items: [
     { path: "/finance", label: "گزارش‌های مالی", icon: "coin", perm: ["finance.view"], keywords: "مالی گزارش دفتر کل پرداخت" },

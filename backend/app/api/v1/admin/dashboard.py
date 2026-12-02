@@ -66,6 +66,10 @@ async def badges(auth: Auth = Depends(require_staff()), db: AsyncSession = Depen
         out["orders_failed"] = await count(select(func.count()).select_from(Order).where(Order.status == "failed"))
     if "tickets.manage" in perms:
         out["tickets_waiting"] = await count(select(func.count()).select_from(Ticket).where(Ticket.status.in_(("open", "waiting"))))
+    if "reviews.manage" in perms:
+        from app.models import ProductQuestion, ProductReview
+        out["reviews_pending"] = await count(select(func.count()).select_from(ProductReview).where(ProductReview.status == "pending"))
+        out["questions_pending"] = await count(select(func.count()).select_from(ProductQuestion).where(ProductQuestion.status == "pending"))
     if "affiliates.manage" in perms:
         out["payouts_requested"] = await count(select(func.count()).select_from(AffiliatePayout)
                                                .where(AffiliatePayout.status == "requested"))

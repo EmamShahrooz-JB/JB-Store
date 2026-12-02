@@ -41,7 +41,7 @@ def product_card(p: Product, q: Quote) -> dict:
         "price": money(q.unit_price) if q.available else None, "compare_at_price": money(q.compare_at),
         "discount_percent": q.discount_percent, "available": q.available and stock_state(p) != "out_of_stock",
         "stock_state": stock_state(p), "is_featured": p.is_featured, "delivery_time": p.delivery_time,
-        "has_variants": any(v.is_active for v in p.variants),
+        "has_variants": any(v.is_active for v in p.variants), "needs_input": bool(p.required_fields),
     }
 
 

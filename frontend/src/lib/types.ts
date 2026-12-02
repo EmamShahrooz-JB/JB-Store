@@ -4,6 +4,7 @@ export type ProductCard = {
   id: number; slug: string; title: string; short_description: string | null; image_url: string | null; category: Category | null;
   price: string | null; compare_at_price: string | null; discount_percent: number | null; available: boolean;
   stock_state: "in_stock" | "low" | "out_of_stock"; is_featured: boolean; delivery_time: string | null; has_variants: boolean;
+  rating?: string | null; review_count?: number; needs_input?: boolean;
 };
 
 export type RequiredField = { key: string; label: string; type?: string; required?: boolean; placeholder?: string; pattern?: string };
@@ -48,3 +49,11 @@ export type Ticket = { number: string; subject: string; category: string; priori
 export type TicketMessage = { id: number; sender_type: "user" | "staff" | "system"; body: string; is_internal: boolean; attachment: { name: string; mime: string; size: number; id: number } | null; created_at: string };
 
 export type Notification = { id: number; event: string; title: string; body: string; link: string | null; read: boolean; created_at: string };
+
+export type RatingSummary = { average: string | null; count: number; distribution: Record<"1" | "2" | "3" | "4" | "5", number> };
+
+export type Review = { id: number; rating: number; title: string | null; body: string | null; verified: boolean; author: string; created_at: string; reply: string | null; replied_at: string | null; status?: "pending" | "approved" | "rejected" };
+
+export type Question = { id: number; question: string; answer: string | null; author: string; created_at: string; answered_at: string | null; status?: "pending" | "published" | "rejected" };
+
+export type ProductMe = { wishlisted: boolean; stock_alert: boolean; purchased: boolean; review: Review | null; pending_questions: Question[] };

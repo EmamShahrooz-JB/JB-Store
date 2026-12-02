@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Category } from "@/lib/types";
 import { faDigits } from "@/lib/format";
 import { Icon } from "./Icon";
+import { LiveSearch } from "./LiveSearch";
 import { Logo } from "./Logo";
 import { useSession } from "./providers";
 
@@ -12,7 +13,6 @@ export function Header({ categories }: { categories: Category[] }) {
   const { user, loading, cartCount, unread, logout } = useSession();
   const router = useRouter();
   const pathname = usePathname();
-  const [q, setQ] = useState("");
   const [menu, setMenu] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -40,12 +40,6 @@ export function Header({ categories }: { categories: Category[] }) {
     return () => { window.removeEventListener("keydown", esc); document.body.style.overflow = ""; };
   }, [drawer]);
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const term = q.trim();
-    router.push(term ? `/products?q=${encodeURIComponent(term)}` : "/products");
-  };
-
   return (
     <header className="sticky top-0 z-50 px-3 pt-3 md:px-4">
       <div className={`glass mx-auto max-w-7xl rounded-[2rem] transition-all duration-500 ${scrolled ? "shadow-[0_22px_40px_-20px_rgb(82_48_214/0.45)]" : ""}`}>
@@ -55,11 +49,7 @@ export function Header({ categories }: { categories: Category[] }) {
           </button>
           <span className="sm:hidden"><Logo size={42} /></span>
           <span className="hidden sm:inline-flex"><Logo /></span>
-          <form onSubmit={submit} className="relative hidden flex-1 md:block" role="search">
-            <input value={q} onChange={(e) => setQ(e.target.value)} className="input h-12 rounded-full pr-12"
-              placeholder="جست‌وجوی گیفت‌کارت، اشتراک، سرویس…" aria-label="جست‌وجو" />
-            <Icon name="search" className="absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-brand-500" />
-          </form>
+          <LiveSearch className="hidden flex-1 md:block" />
           <div className="mr-auto flex items-center gap-1.5 md:mr-0">
             {user && (
               <Link href="/account/notifications" className="btn-ghost group relative hidden h-11 w-11 px-0 sm:inline-flex" aria-label="اعلان‌ها">
@@ -88,7 +78,7 @@ export function Header({ categories }: { categories: Category[] }) {
                   <div className="card animate-pop absolute left-0 top-[56px] w-64 origin-top-left p-2 shadow-[var(--shadow-lift)]">
                     {[
                       ["/account", "user", "پیشخوان"], ["/account/orders", "box", "سفارش‌ها"], ["/account/wallet", "wallet", "کیف پول"],
-                      ["/account/tickets", "ticket", "پشتیبانی"], ["/account/club", "star", "باشگاه مشتریان"],
+["/account/wishlist", "heart", "علاقه‌مندی‌ها"], ["/account/tickets", "ticket", "پشتیبانی"], ["/account/club", "star", "باشگاه مشتریان"],
                       ["/account/affiliate", "share", "همکاری در فروش"], ["/account/security", "shield", "امنیت و اتصال‌ها"],
                     ].map(([href, icon, label]) => (
                       <Link key={href} href={href} className="group flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-700 transition hover:bg-brand-50 hover:text-brand-700">
@@ -119,8 +109,11 @@ export function Header({ categories }: { categories: Category[] }) {
             </Link>
           ))}
           <span className="mr-auto" />
-          <Link href="/products?sort=discount" className="flex items-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-l from-danger-50 to-sun-100 px-3.5 py-1.5 font-bold text-danger-600 transition hover:scale-105">
-            <Icon name="percent" className="h-4 w-4" /> پیشنهادهای ویژه
+          <Link href="/best-sellers" className={`flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold transition ${pathname === "/best-sellers" ? "bg-brand-50 text-brand-700" : "text-ink-500 hover:bg-white hover:shadow-[var(--shadow-soft)]"}`}>
+            <Icon name="fire" className="h-4 w-4 text-danger-500" /> پرفروش‌ها
+          </Link>
+          <Link href="/sale" className="flex items-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-l from-danger-50 to-sun-100 px-3.5 py-1.5 font-bold text-danger-600 transition hover:scale-105">
+            <Icon name="percent" className="h-4 w-4" /> حراج و تخفیف‌ها
           </Link>
           <Link href="/track" className="whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold text-ink-500 transition hover:bg-white hover:shadow-[var(--shadow-soft)]">پیگیری سفارش</Link>
         </nav>
@@ -134,10 +127,7 @@ export function Header({ categories }: { categories: Category[] }) {
               <Logo />
               <button className="btn-outline h-10 w-10 px-0" onClick={() => setDrawer(false)} aria-label="بستن"><Icon name="x" /></button>
             </div>
-            <form onSubmit={submit} className="relative mb-4" role="search">
-              <input value={q} onChange={(e) => setQ(e.target.value)} className="input pr-11" placeholder="جست‌وجو…" />
-              <Icon name="search" className="absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-brand-500" />
-            </form>
+            <LiveSearch className="mb-4" inputClass="input pr-11" placeholder="جست‌وجو…" onNavigate={() => setDrawer(false)} />
             <div className="flex-1 overflow-y-auto">
               <p className="mb-2 px-2 text-xs font-bold text-ink-400">دسته‌بندی‌ها</p>
               <Link href="/products" className="mb-1 flex items-center gap-2 rounded-2xl bg-brand-50 px-3 py-2.5 text-sm font-bold text-brand-700 transition hover:bg-white hover:shadow-[var(--shadow-soft)]"><Icon name="grid" className="h-4 w-4" /> همه محصولات</Link>
@@ -145,7 +135,8 @@ export function Header({ categories }: { categories: Category[] }) {
                 <Link key={c.id} href={`/category/${c.slug}`} style={{ animationDelay: `${i * 50 + 120}ms` }} className="animate-rise block rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-700 transition hover:bg-white hover:shadow-[var(--shadow-soft)]">{c.name}</Link>
               ))}
               <div className="my-3 border-t-2 border-dashed border-ink-100" />
-              {[["/track", "پیگیری سفارش"], ["/faq", "سؤالات متداول"], ["/about", "درباره ما"], ["/contact", "تماس با ما"]].map(([h, l]) => (
+              {[["/categories", "همه دسته‌بندی‌ها"], ["/best-sellers", "پرفروش‌ترین‌ها"], ["/new", "تازه‌ها"], ["/sale", "حراج و تخفیف‌ها"], ["/offers", "پیشنهادهای ویژه"],
+                ["/compare", "مقایسهٔ محصولات"], ["/recently-viewed", "بازدیدهای اخیر"], ["/track", "پیگیری سفارش"], ["/faq", "سؤالات متداول"], ["/about", "درباره ما"], ["/contact", "تماس با ما"]].map(([h, l]) => (
                 <Link key={h} href={h} className="block rounded-2xl px-3 py-2.5 text-sm text-ink-600 transition hover:bg-white hover:shadow-[var(--shadow-soft)]">{l}</Link>
               ))}
             </div>

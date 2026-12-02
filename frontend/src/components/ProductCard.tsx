@@ -3,6 +3,7 @@ import type { ProductCard as P } from "@/lib/types";
 import { percent, toman } from "@/lib/format";
 import { Reveal, Tilt } from "./motion";
 import { ProductImage } from "./ProductImage";
+import { RatingBadge } from "./Stars";
 
 export function ProductCard({ p }: { p: P }) {
   return (
@@ -24,7 +25,10 @@ export function ProductCard({ p }: { p: P }) {
         <div className="flex flex-1 flex-col px-1.5 pb-1 pt-3.5 sm:px-2.5">
           {p.category && <span className="mb-1 text-xs font-bold text-brand-600">{p.category.name}</span>}
           <h3 className="line-clamp-2 min-h-[2.9rem] text-sm font-extrabold leading-6 text-ink-900 sm:text-[15px]">{p.title}</h3>
-          {p.delivery_time && <span className="mt-1 text-xs text-ink-400">تحویل: {p.delivery_time}</span>}
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <RatingBadge rating={p.rating} count={p.review_count} />
+            {p.delivery_time && <span className="text-xs text-ink-400">تحویل: {p.delivery_time}</span>}
+          </div>
         </div>
         <div className="stub mx-1.5 mt-2 sm:mx-2.5" />
         <div className="flex items-end justify-between gap-2 px-1.5 pb-2 pt-3 sm:px-2.5">

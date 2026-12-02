@@ -17,6 +17,7 @@ PERMISSIONS: dict[str, str] = {
     "providers.manage": "مدیریت تأمین‌کنندگان",
     "audit.view": "مشاهده لاگ ممیزی",
     "ai.use": "استفاده از دستیار هوش مصنوعی مدیریتی",
+    "reviews.manage": "مدیریت نظرات، امتیازها و پرسش‌وپاسخ محصولات",
 }
 
 ROLES: dict[str, tuple[str, list[str]]] = {
@@ -24,6 +25,6 @@ ROLES: dict[str, tuple[str, list[str]]] = {
     "admin": ("مدیر کل", [p for p in PERMISSIONS if p != "roles.manage"]),
     "orders_manager": ("مدیر سفارش‌ها", ["dashboard.view", "orders.view", "orders.manage", "users.view", "tickets.manage"]),
     "finance_manager": ("مدیر مالی", ["dashboard.view", "finance.view", "finance.manage", "orders.view", "users.view", "affiliates.manage", "coupons.manage"]),
-    "support": ("پشتیبان", ["dashboard.view", "tickets.manage", "orders.view", "users.view", "ai.use"]),
-    "product_operator": ("اپراتور محصولات", ["dashboard.view", "products.manage", "providers.manage"]),
+    "support": ("پشتیبان", ["dashboard.view", "tickets.manage", "orders.view", "users.view", "ai.use", "reviews.manage"]),
+    "product_operator": ("اپراتور محصولات", ["dashboard.view", "products.manage", "providers.manage", "reviews.manage"]),
 }
