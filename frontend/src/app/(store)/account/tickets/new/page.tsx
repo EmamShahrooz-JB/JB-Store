@@ -14,7 +14,7 @@ function NewTicket() {
   const sp = useSearchParams();
   const router = useRouter();
   const toast = useToast();
-  const meta = useApi<{ categories: Record<string, string>; priorities: string[] }>("/tickets/meta");
+  const meta = useApi<{ categories: Record<string, string>; priorities: string[]; assistant_enabled?: boolean }>("/tickets/meta");
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [category, setCategory] = useState(sp.get("order") ? "order" : "general");
@@ -47,6 +47,7 @@ function NewTicket() {
   return (
     <div>
       <h1 className="mb-5 text-2xl font-black">ارسال تیکت جدید</h1>
+      {meta.data?.assistant_enabled && <QuickAnswer />}
       <form onSubmit={submit} className="card space-y-4 p-5 md:p-6">
         <div>
           <label className="label" htmlFor="subj">موضوع</label>
@@ -81,6 +82,38 @@ function NewTicket() {
         </label>
         <button className="btn-primary h-12 w-full sm:w-auto sm:px-10" disabled={busy}>{busy ? <Spinner /> : <><Icon name="send" className="h-4 w-4" /> ارسال تیکت</>}</button>
       </form>
+    </div>
+  );
+}
+
+/** Optional instant answer from the AI assistant before opening a ticket (shown only when the AI module is configured). */
+function QuickAnswer() {
+  const toast = useToast();
+  const [q, setQ] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [res, setRes] = useState<{ answer: string; note: string } | null>(null);
+  const ask = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (q.trim().length < 3) return;
+    setBusy(true);
+    try { setRes(await api<{ answer: string; note: string }>("/assistant/ask", { method: "POST", body: { question: q.trim() } })); }
+    catch (err) { toast("error", (err as Error).message); }
+    finally { setBusy(false); }
+  };
+  return (
+    <div className="card mb-5 p-5 md:p-6">
+      <div className="mb-3 flex items-center gap-2 font-bold"><Icon name="sparkle" className="h-5 w-5 text-brand-600" />پاسخ فوری دستیار هوشمند</div>
+      <p className="mb-3 text-sm leading-7 text-ink-500">سؤال‌های رایج (زمان تحویل، نحوه خرید، کیف پول و…) را همین‌جا بپرسید؛ اگر پاسخ کافی نبود، تیکت ثبت کنید.</p>
+      <form onSubmit={ask} className="flex flex-col gap-2 sm:flex-row">
+        <input className="input flex-1" value={q} onChange={(e) => setQ(e.target.value)} maxLength={1000} minLength={3} placeholder="مثلاً: گیفت کارت استیم چقدر طول می‌کشد تا تحویل شود؟" aria-label="سؤال از دستیار" />
+        <button className="btn-outline h-12 shrink-0 sm:px-6" disabled={busy || q.trim().length < 3}>{busy ? <Spinner /> : "بپرس"}</button>
+      </form>
+      {res && (
+        <div className="mt-4 rounded-2xl bg-brand-50/70 p-4 text-sm leading-8">
+          <div className="whitespace-pre-line text-ink-800">{res.answer}</div>
+          <div className="mt-2 text-xs text-ink-500">{res.note}</div>
+        </div>
+      )}
     </div>
   );
 }

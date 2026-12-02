@@ -147,3 +147,25 @@ export function CopyButton({ text, label = "کپی" }: { text: string; label?: s
 export function CatIcon({ icon, name, className = "h-7 w-7" }: { icon: string | null; name: string; className?: string }) {
   return hasIcon(icon) ? <Icon name={icon as string} className={className} /> : <>{icon || name.charAt(0)}</>;
 }
+
+/** Themed confirmation dialog (replaces the browser's native confirm()). Esc / backdrop click cancels. */
+export function ConfirmDialog({ open, title, text, confirmLabel = "تأیید", cancelLabel = "انصراف", danger = false, busy = false, onConfirm, onCancel }: {
+  open: boolean; title: string; text?: React.ReactNode; confirmLabel?: string; cancelLabel?: string; danger?: boolean; busy?: boolean;
+  onConfirm: () => void; onCancel: () => void;
+}) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-[100] grid place-items-center bg-ink-900/40 p-4 backdrop-blur-sm" onClick={() => !busy && onCancel()}
+      onKeyDown={(e) => { if (e.key === "Escape" && !busy) onCancel(); }}>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" className="card animate-pop w-full max-w-sm p-6" onClick={(e) => e.stopPropagation()}>
+        <div className={`clay-icon mb-4 h-12 w-12 ${danger ? "bg-danger-50 text-danger-600" : "bg-brand-50 text-brand-600"}`}><Icon name={danger ? "alert" : "info"} className="h-6 w-6" /></div>
+        <h2 id="confirm-title" className="text-lg font-black">{title}</h2>
+        {text && <div className="mt-2 text-sm leading-7 text-ink-500">{text}</div>}
+        <div className="mt-6 flex gap-2">
+          <button autoFocus className={`${danger ? "btn-danger" : "btn-primary"} h-11 flex-1`} disabled={busy} onClick={onConfirm}>{busy ? <Spinner /> : confirmLabel}</button>
+          <button className="btn-ghost h-11 flex-1" disabled={busy} onClick={onCancel}>{cancelLabel}</button>
+        </div>
+      </div>
+    </div>
+  );
+}

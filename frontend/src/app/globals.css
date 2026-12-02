@@ -117,11 +117,18 @@ body {
   border-radius: 1.25rem;
 }
 @utility glass {
-  background: rgb(255 255 255 / 0.86);
+  background: rgb(255 255 255 / 0.93);
   backdrop-filter: blur(18px) saturate(1.4);
   -webkit-backdrop-filter: blur(18px) saturate(1.4);
   border: 1.5px solid rgb(255 255 255 / 0.85);
   box-shadow: 0 14px 34px -18px rgb(82 48 214 / 0.3), inset 0 2px 6px rgb(255 255 255 / 0.9);
+}
+/* No backdrop blur (old browsers, GPU-less rendering, "reduce transparency"): keep the sticky header fully legible. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: rgb(255 255 255 / 0.985); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass { background: rgb(255 255 255 / 0.985); }
 }
 @utility clay-icon {
   display: grid; place-items: center; flex-shrink: 0;

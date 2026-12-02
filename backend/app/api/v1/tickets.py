@@ -28,7 +28,8 @@ class RateIn(BaseModel):
 
 @router.get("/meta")
 async def meta():
-    return ok({"categories": ticket_service.CATEGORIES, "priorities": list(ticket_service.PRIORITIES)})
+    from app.services import ai
+    return ok({"categories": ticket_service.CATEGORIES, "priorities": list(ticket_service.PRIORITIES), "assistant_enabled": ai.enabled()})
 
 
 @router.get("")

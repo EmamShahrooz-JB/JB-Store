@@ -26,7 +26,7 @@ function Affiliates() {
       <PageHeader title="همکاری در فروش" subtitle="همکاران، کمیسیون‌ها و درخواست‌های تسویه" />
       <div className="mb-4 flex gap-1 rounded-xl bg-ink-100 p-1 text-sm font-bold sm:w-fit">
         {[["payouts", "درخواست‌های تسویه"], ["affiliates", "همکاران"]].map(([k, l]) => (
-          <button key={k} onClick={() => set({ tab: k })} className={`flex-1 rounded-lg px-4 py-2 ${tab === k ? "bg-white shadow-sm" : "text-ink-500"}`}>{l}</button>
+          <button key={k} onClick={() => set({ tab: k })} className={`flex-1 whitespace-nowrap rounded-lg px-4 py-2 ${tab === k ? "bg-white shadow-sm" : "text-ink-500"}`}>{l}</button>
         ))}
       </div>
       {tab === "payouts" ? <Payouts status={f.pstatus} setStatus={(v) => set({ pstatus: v })} /> : <AffList />}

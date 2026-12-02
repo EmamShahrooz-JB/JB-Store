@@ -21,7 +21,7 @@ export function ProductImage({ src, title, className = "" }: { src: string | nul
   const words = title.replace(/[()]/g, "").split(/\s+/).filter(Boolean);
   const label = words.find((w) => !GENERIC.has(w) && !/^[\d۰-۹]+$/.test(w)) || words[0] || "JB";
   return (
-    <div className={`relative h-full w-full overflow-hidden ${className}`} style={{ background: `linear-gradient(145deg, ${b}, ${a})` }} role="img" aria-label={title}>
+    <div className={`@container relative h-full w-full overflow-hidden ${className}`} style={{ background: `linear-gradient(145deg, ${b}, ${a})` }} role="img" aria-label={title}>
       <svg viewBox="0 0 200 200" className="absolute inset-0 h-full w-full" aria-hidden="true">
         <defs>
           <radialGradient id={`g${h}`} cx="30%" cy="25%" r="70%"><stop offset="0" stopColor="#fff" stopOpacity=".75" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></radialGradient>
@@ -31,9 +31,9 @@ export function ProductImage({ src, title, className = "" }: { src: string | nul
         <rect x={110 + (h % 30)} y="108" width="64" height="64" rx="22" fill="#fff" opacity=".2" transform={`rotate(${(h % 40) - 20} 140 140)`} />
         <circle cx="168" cy="26" r="8" fill="#fff" opacity=".55" />
       </svg>
-      <span className="absolute inset-x-3 bottom-3 flex sm:inset-x-4 sm:bottom-4 items-end justify-between gap-2 text-white">
-        <span className="truncate text-xl font-black drop-shadow-[0_3px_6px_rgb(0_0_0/0.25)] sm:text-2xl md:text-3xl">{label}</span>
-        <span className="ltr shrink-0 rounded-lg bg-white/25 px-2 py-0.5 text-[10px] font-black tracking-widest shadow-[inset_0_1px_2px_rgb(255_255_255/0.6)]">JB</span>
+      <span className="absolute inset-x-2 bottom-2 flex items-end justify-between gap-2 text-white @[10rem]:inset-x-4 @[10rem]:bottom-4">
+        <span className="truncate text-sm font-black drop-shadow-[0_3px_6px_rgb(0_0_0/0.25)] @[8rem]:text-xl @[12rem]:text-2xl @[16rem]:text-3xl">{label}</span>
+        <span className="ltr hidden shrink-0 rounded-lg bg-white/25 @[8rem]:inline px-2 py-0.5 text-[10px] font-black tracking-widest shadow-[inset_0_1px_2px_rgb(255_255_255/0.6)]">JB</span>
       </span>
     </div>
   );

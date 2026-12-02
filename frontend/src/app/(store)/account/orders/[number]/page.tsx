@@ -4,7 +4,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useToast } from "@/components/providers";
-import { CopyButton, ErrorBox, PageLoader, StatusBadge } from "@/components/ui";
+import { CopyButton, ErrorBox, PageLoader, StatusBadge, ConfirmDialog } from "@/components/ui";
 import { api } from "@/lib/api";
 import { faDateTime, faDigits, toman } from "@/lib/format";
 import type { Order } from "@/lib/types";
@@ -31,10 +31,10 @@ function Detail() {
     return () => clearInterval(t);
   }, [o?.status]);
 
+  const [askCancel, setAskCancel] = useState(false);
   const cancel = async () => {
-    if (!confirm("سفارش لغو شود؟")) return;
     setCancelling(true);
-    try { setO({ ...(await api<Order>(`/orders/${number}/cancel`, { method: "POST" })), timeline: o?.timeline }); load(); toast("success", "سفارش لغو شد."); }
+    try { setO({ ...(await api<Order>(`/orders/${number}/cancel`, { method: "POST" })), timeline: o?.timeline }); load(); toast("success", "سفارش لغو شد."); setAskCancel(false); }
     catch (e) { toast("error", (e as Error).message); }
     finally { setCancelling(false); }
   };
@@ -60,7 +60,10 @@ function Detail() {
         <div className="card flex flex-wrap items-center gap-4 border-sun-500/40 bg-sun-100/40 p-5">
           <Icon name="clock" className="h-6 w-6 text-sun-600" />
           <div className="flex-1 text-sm">این سفارش هنوز پرداخت نشده است.{o.expires_at && <> مهلت پرداخت: <b>{faDateTime(o.expires_at)}</b></>}</div>
-          <button className="btn-ghost text-danger-600" onClick={cancel} disabled={cancelling}>لغو سفارش</button>
+          <button className="btn-ghost text-danger-600" onClick={() => setAskCancel(true)} disabled={cancelling}>لغو سفارش</button>
+          <ConfirmDialog open={askCancel} danger busy={cancelling} title="لغو سفارش" confirmLabel="بله، لغو شود" cancelLabel="منصرف شدم"
+            text={<>سفارش <b className="ltr">{o.number}</b> لغو می‌شود و دیگر قابل پرداخت نخواهد بود. ادامه می‌دهید؟</>}
+            onConfirm={cancel} onCancel={() => setAskCancel(false)} />
           <Link href={`/checkout/${o.number}`} className="btn-primary">پرداخت {toman(o.total)}</Link>
         </div>
       )}

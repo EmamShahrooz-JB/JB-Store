@@ -30,6 +30,19 @@ function Result() {
     return () => { stop = true; };
   }, [id, tries]);
 
+  // Opened directly (no gateway callback parameters): nothing to report.
+  if (!id && !status) {
+    return (
+      <Shell tone="wait" icon="info" title="تراکنشی برای نمایش وجود ندارد">
+        <p className="text-ink-500">این صفحه پس از بازگشت از درگاه بانکی، نتیجه پرداخت را نشان می‌دهد.</p>
+        <p className="mt-2 text-sm text-ink-400">وضعیت سفارش‌ها و تراکنش‌های خود را از حساب کاربری پیگیری کنید.</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <Link href="/account/orders" className="btn-dark">سفارش‌های من</Link>
+          <Link href="/account/wallet" className="btn-outline">کیف پول</Link>
+        </div>
+      </Shell>
+    );
+  }
   if (error) {
     return (
       <Shell tone="danger" icon="alert" title="پرداخت ناموفق">

@@ -89,6 +89,7 @@ export function Header({ categories }: { categories: Category[] }) {
                     {[
                       ["/account", "user", "پیشخوان"], ["/account/orders", "box", "سفارش‌ها"], ["/account/wallet", "wallet", "کیف پول"],
                       ["/account/tickets", "ticket", "پشتیبانی"], ["/account/club", "star", "باشگاه مشتریان"],
+                      ["/account/affiliate", "share", "همکاری در فروش"], ["/account/security", "shield", "امنیت و اتصال‌ها"],
                     ].map(([href, icon, label]) => (
                       <Link key={href} href={href} className="group flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-700 transition hover:bg-brand-50 hover:text-brand-700">
                         <span className="clay-icon h-8 w-8 rounded-xl bg-brand-50 text-brand-600 transition group-hover:scale-110"><Icon name={icon} className="h-[17px] w-[17px]" /></span> {label}

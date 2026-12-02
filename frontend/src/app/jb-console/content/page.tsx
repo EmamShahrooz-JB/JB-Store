@@ -81,9 +81,9 @@ function Editor({ store, onSaved }: { store: Store; onSaved: () => void }) {
                     </div>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
-                    <input className="input" placeholder="عنوان *" value={b.title} onChange={(e) => set({ title: e.target.value })} />
-                    <input className={`input ltr ${linkOk(b.link) ? "" : "border-danger-600"}`} placeholder="/products?category=..." value={b.link || ""} onChange={(e) => set({ link: e.target.value })} />
-                    <textarea className="input h-16 py-2 sm:col-span-2" placeholder="زیرعنوان" value={b.subtitle || ""} onChange={(e) => set({ subtitle: e.target.value })} />
+                    <label className="block text-xs text-ink-500">عنوان *<input className="input mt-1" placeholder="مثلاً: جشنواره یلدا" value={b.title} onChange={(e) => set({ title: e.target.value })} /></label>
+                    <label className="block text-xs text-ink-500">لینک دکمه<input className={`input ltr mt-1 ${linkOk(b.link) ? "" : "border-danger-600"}`} placeholder="/products?category=..." value={b.link || ""} onChange={(e) => set({ link: e.target.value })} /></label>
+                    <label className="block text-xs text-ink-500 sm:col-span-2">زیرعنوان<textarea className="input mt-1 h-16 py-2" placeholder="توضیح کوتاه زیر عنوان" value={b.subtitle || ""} onChange={(e) => set({ subtitle: e.target.value })} /></label>
                   </div>
                 </div>
               );
