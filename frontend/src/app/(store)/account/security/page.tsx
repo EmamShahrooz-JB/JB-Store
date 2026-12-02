@@ -4,9 +4,22 @@ import { Icon } from "@/components/Icon";
 import { useSession, useToast } from "@/components/providers";
 import { Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
-import { faDigits, timeAgo } from "@/lib/format";
+import { faDateTime, faDigits, timeAgo } from "@/lib/format";
+import { deviceLabel, isMobileUA } from "@/lib/device";
 import type { User } from "@/lib/types";
 import { useApi } from "@/lib/useApi";
+
+type Activity = { action: string; ip: string | null; user_agent: string | null; created_at: string };
+const PLATFORM_FA: Record<string, string> = { web: "وب‌سایت", telegram: "ربات تلگرام", bale: "ربات بله", bot: "ربات" };
+function activityInfo(action: string): { label: string; icon: string; tone: string } {
+  const [kind, sub] = action.split(":");
+  if (kind === "login") return { label: `ورود به حساب${sub ? ` از ${PLATFORM_FA[sub] || sub}` : ""}`, icon: "key", tone: "bg-brand-50 text-brand-700" };
+  if (kind === "logout") return { label: "خروج از حساب", icon: "logout", tone: "bg-ink-100 text-ink-600" };
+  if (kind === "session_revoked") return { label: "خروج از راه دور یک دستگاه", icon: "x", tone: "bg-sun-100 text-sun-600" };
+  if (kind === "mfa_enabled") return { label: "فعال‌سازی تأیید دومرحله‌ای", icon: "shield", tone: "bg-mint-100 text-mint-600" };
+  if (kind === "account_linked") return { label: `اتصال حساب به ${PLATFORM_FA[sub] || "پیام‌رسان"}`, icon: "link", tone: "bg-brand-50 text-brand-700" };
+  return { label: action, icon: "info", tone: "bg-ink-100 text-ink-600" };
+}
 
 type Sess = { id: number; kind: string; platform: string | null; ip: string | null; user_agent: string | null; created_at: string; last_seen_at: string | null; current: boolean };
 
@@ -14,6 +27,8 @@ export default function SecurityPage() {
   const { user, setUser } = useSession();
   const toast = useToast();
   const sessions = useApi<Sess[]>("/auth/sessions");
+  const activities = useApi<Activity[]>("/users/me/activities");
+  const [showAll, setShowAll] = useState(false);
   const [name, setName] = useState(user?.full_name || "");
   const [email, setEmail] = useState(user?.email || "");
   const [saving, setSaving] = useState(false);
@@ -35,7 +50,7 @@ export default function SecurityPage() {
     catch (e) { toast("error", (e as Error).message); }
   };
   const revoke = async (id: number) => {
-    try { await api(`/auth/sessions/${id}`, { method: "DELETE" }); sessions.reload(); toast("success", "نشست خارج شد."); }
+    try { await api(`/auth/sessions/${id}`, { method: "DELETE" }); sessions.reload(); activities.reload(); toast("success", "نشست خارج شد."); }
     catch (e) { toast("error", (e as Error).message); }
   };
 
@@ -79,15 +94,59 @@ export default function SecurityPage() {
         <ul className="divide-y divide-ink-100">
           {(sessions.data || []).map((s) => (
             <li key={s.id} className="flex flex-wrap items-center gap-3 px-5 py-4 text-sm">
-              <Icon name={s.kind === "bot" ? "chat" : "lock"} className="h-5 w-5 text-ink-400" />
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink-50">
+                <Icon name={s.kind === "bot" ? "chat" : isMobileUA(s.user_agent) ? "bolt" : "home"} className="h-5 w-5 text-ink-500" />
+              </div>
               <div className="min-w-0 flex-1">
-                <div className="font-semibold">{s.kind === "bot" ? `ربات ${s.platform === "telegram" ? "تلگرام" : "بله"}` : "مرورگر"} {s.current && <span className="chip mr-1 bg-brand-50 text-brand-700">همین دستگاه</span>}</div>
-                <div className="truncate text-xs text-ink-400"><span className="ltr">{s.user_agent?.slice(0, 70) || ""}</span> · آخرین فعالیت {timeAgo(s.last_seen_at || s.created_at)}</div>
+                <div className="font-semibold">{s.kind === "bot" ? `ربات ${s.platform === "telegram" ? "تلگرام" : "بله"}` : deviceLabel(s.user_agent)} {s.current && <span className="chip mr-1 bg-brand-50 text-brand-700">همین دستگاه</span>}</div>
+                <div className="truncate text-xs text-ink-400">
+                  {s.ip && <><span className="ltr">{s.ip}</span> · </>}ورود {faDateTime(s.created_at)} · آخرین فعالیت {timeAgo(s.last_seen_at || s.created_at)}
+                </div>
               </div>
               {!s.current && <button onClick={() => revoke(s.id)} className="btn-danger h-9 px-3 text-xs">خروج</button>}
             </li>
           ))}
         </ul>
+      </div>
+
+      <div className="card overflow-hidden">
+        <div className="flex items-center justify-between border-b border-ink-100 px-5 py-4">
+          <h2 className="font-bold">فعالیت‌های اخیر حساب</h2>
+          <span className="text-xs text-ink-400">ورودها و تغییرات امنیتی</span>
+        </div>
+        {activities.error ? (
+          <p className="px-5 py-6 text-sm text-danger-600">{activities.error} <button className="font-bold underline" onClick={activities.reload}>تلاش دوباره</button></p>
+        ) : activities.loading && !activities.data ? (
+          <div className="grid place-items-center py-8 text-brand-600"><Spinner className="h-6 w-6" /></div>
+        ) : !activities.data?.length ? (
+          <p className="px-5 py-6 text-center text-sm text-ink-400">فعالیتی ثبت نشده است.</p>
+        ) : (
+          <>
+            <ul className="divide-y divide-ink-100">
+              {(showAll ? activities.data : activities.data.slice(0, 8)).map((a, i) => {
+                const info = activityInfo(a.action);
+                return (
+                  <li key={i} className="flex items-center gap-3 px-5 py-3 text-sm">
+                    <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${info.tone}`}><Icon name={info.icon} className="h-4 w-4" /></span>
+                    <div className="min-w-0 flex-1">
+                      <div className="font-semibold">{info.label}</div>
+                      <div className="truncate text-xs text-ink-400">
+                        {a.user_agent && <>{deviceLabel(a.user_agent)} · </>}{a.ip && <><span className="ltr">{a.ip}</span> · </>}{faDateTime(a.created_at)}
+                      </div>
+                    </div>
+                    <span className="hidden text-xs text-ink-400 sm:inline">{timeAgo(a.created_at)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+            {activities.data.length > 8 && (
+              <button className="w-full border-t border-ink-100 py-3 text-xs font-bold text-brand-700 hover:bg-ink-50" onClick={() => setShowAll(!showAll)}>
+                {showAll ? "نمایش کمتر" : `نمایش همه (${faDigits(activities.data.length)})`}
+              </button>
+            )}
+            <p className="border-t border-ink-100 px-5 py-3 text-[11px] leading-6 text-ink-400">اگر فعالیتی را نمی‌شناسید، از بخش «نشست‌های فعال» آن دستگاه را خارج کنید و با پشتیبانی تماس بگیرید.</p>
+          </>
+        )}
       </div>
     </div>
   );

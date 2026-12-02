@@ -16,7 +16,7 @@ export const TICKET_STATUS_FA: Record<string, string> = Object.fromEntries(TICKE
 export const PRIORITY: [string, string][] = [["low", "کم"], ["normal", "معمولی"], ["high", "زیاد"], ["urgent", "فوری"]];
 export const PRIORITY_FA: Record<string, string> = Object.fromEntries(PRIORITY);
 export const TICKET_CATEGORY_FA: Record<string, string> = { general: "عمومی", order: "سفارش", payment: "پرداخت", account: "حساب کاربری", technical: "فنی" };
-export const ACTOR_FA: Record<string, string> = { system: "سیستم", admin: "مدیر", user: "کاربر", worker: "پردازشگر", provider: "تأمین‌کننده", gateway: "درگاه" };
+export const ACTOR_FA: Record<string, string> = { system: "سیستم", admin: "مدیر", user: "کاربر", worker: "پردازشگر", provider: "تأمین‌کننده", gateway: "درگاه", payment: "درگاه پرداخت", bot: "ربات" };
 export const TX_TYPE_FA: Record<string, string> = {
   topup: "شارژ", purchase: "خرید", refund: "بازپرداخت", adjustment: "اصلاح مدیریتی", giftcard: "گیفت کارت", commission: "کمیسیون",
   payout: "تسویه", reversal: "برگشت",

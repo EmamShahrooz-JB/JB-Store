@@ -260,6 +260,7 @@ async def consume_link_code(db: AsyncSession, platform: str, external_id: str, c
     target = await db.get(User, int(user_id))
     ident = (await db.execute(select(UserIdentity).where(UserIdentity.platform == platform, UserIdentity.external_id == external_id))).scalar_one()
     await _move_identity(db, ident, target)
+    await activity(db, target.id, f"account_linked:{platform}")
     return target
 
 

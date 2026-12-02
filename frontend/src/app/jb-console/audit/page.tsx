@@ -66,7 +66,7 @@ function Audit() {
                     </span>
                     <span className="mr-auto text-xs">
                       {l.admin ? <a className="font-bold" href={href(`/users/${l.admin_id}`)}>{l.admin.full_name || faDigits(l.admin.phone)}</a> : <span className="text-ink-400">سیستم</span>}
-                      <span className="ltr mr-2 text-ink-400">{l.ip || ""}</span>
+                      {l.ip && <span className="text-ink-400"> · <span dir="ltr" className="inline-block">{l.ip === "cli" ? "خط فرمان" : l.ip}</span></span>}
                     </span>
                     {hasDiff && <button className="text-xs font-bold text-brand-700" onClick={() => setOpen(open === l.id ? null : l.id)}>{open === l.id ? "بستن" : "جزئیات"}</button>}
                   </div>

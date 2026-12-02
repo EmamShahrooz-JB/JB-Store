@@ -6,15 +6,10 @@ import { Icon } from "@/components/Icon";
 import { Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { faDateTime, faDigits, timeAgo } from "@/lib/format";
+import { deviceLabel } from "@/lib/device";
 
 type Sess = { id: number; kind: string; platform: string | null; ip: string | null; user_agent: string | null; created_at: string; last_seen_at: string | null; current: boolean };
 
-function device(ua: string | null): string {
-  if (!ua) return "نامشخص";
-  const os = /Windows/.test(ua) ? "Windows" : /Android/.test(ua) ? "Android" : /iPhone|iPad/.test(ua) ? "iOS" : /Mac OS/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "";
-  const br = /Edg\//.test(ua) ? "Edge" : /Firefox\//.test(ua) ? "Firefox" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : "";
-  return [br, os].filter(Boolean).join(" روی ") || ua.slice(0, 40);
-}
 const KIND_FA: Record<string, string> = { web: "وب", bot: "ربات", telegram: "تلگرام", bale: "بله" };
 
 /** Every staff member can manage their own security, so no extra permission is required. */
@@ -52,7 +47,7 @@ export default function SecurityPage() {
                 <li key={s.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
                   <div className="grid h-10 w-10 place-items-center rounded-xl bg-ink-50"><Icon name={s.kind === "web" ? "home" : "chat"} className="h-5 w-5 text-ink-500" /></div>
                   <div className="min-w-0 flex-1">
-                    <div className="text-sm font-bold">{device(s.user_agent)} {s.current && <span className="chip mr-1 bg-brand-50 text-brand-700">همین دستگاه</span>}</div>
+                    <div className="text-sm font-bold">{deviceLabel(s.user_agent)} {s.current && <span className="chip mr-1 bg-brand-50 text-brand-700">همین دستگاه</span>}</div>
                     <div className="text-xs text-ink-500">{KIND_FA[s.kind] || s.kind}{s.platform && ` · ${s.platform}`} · <span className="ltr">{s.ip || "—"}</span> · ورود {faDateTime(s.created_at)} · آخرین فعالیت {timeAgo(s.last_seen_at || s.created_at)}</div>
                   </div>
                   {!s.current && <button className="btn-ghost h-8 text-xs text-danger-600" disabled={busy}

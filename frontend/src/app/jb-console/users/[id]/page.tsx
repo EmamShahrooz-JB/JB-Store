@@ -13,7 +13,7 @@ type Detail = {
   id: number; phone: string | null; full_name: string | null; email: string | null; is_staff: boolean; totp_enabled: boolean; status: string; created_at: string;
   roles: string[]; permissions: string[]; blocked_reason: string | null; last_login_at: string | null;
   identities: { platform: string; username: string | null; phone_verified: boolean }[];
-  wallet: { balance: string; is_frozen: boolean }; loyalty: { points: number; lifetime_points: number; tier: string };
+  wallet: { balance: string; is_frozen: boolean }; loyalty: { points: number; lifetime_points: number; tier: string; tier_name?: string | null };
   orders: { number: string; status: string; status_label: string; total: string; created_at: string }[];
   transactions: { id: string; type: string; type_label: string; direction: string; amount: string; balance_after: string; description: string | null; created_at: string }[];
   stats: { completed_orders: number; total_spent: string };
@@ -61,7 +61,7 @@ function UserDetail() {
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Kpi label="موجودی کیف پول" value={toman(u.wallet.balance)} hint={u.wallet.is_frozen ? "مسدود" : "فعال"} icon="wallet" tone="brand" />
         <Kpi label="خرید تکمیل‌شده" value={toman(u.stats.total_spent)} hint={`${faDigits(u.stats.completed_orders)} سفارش`} icon="cart" />
-        <Kpi label="امتیاز وفاداری" value={faDigits(u.loyalty.points)} hint={`سطح: ${u.loyalty.tier} · کل: ${faDigits(u.loyalty.lifetime_points)}`} icon="star" tone="sun" />
+        <Kpi label="امتیاز وفاداری" value={faDigits(u.loyalty.points)} hint={`سطح: ${u.loyalty.tier_name || u.loyalty.tier} · کل: ${faDigits(u.loyalty.lifetime_points)}`} icon="star" tone="sun" />
         <Kpi label="آخرین ورود" value={<span className="text-base">{faDateTime(u.last_login_at)}</span>} hint={`عضویت: ${faDate(u.created_at)}`} icon="clock" />
       </div>
 

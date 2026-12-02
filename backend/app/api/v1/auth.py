@@ -62,7 +62,7 @@ async def otp_verify(body: OtpVerify, request: Request, response: Response, db: 
 @router.post("/logout")
 async def logout(request: Request, response: Response, auth: Auth = Depends(current_auth), db: AsyncSession = Depends(get_db)):
     auth.session.revoked_at = utcnow()
-    await activity(db, auth.user.id, "logout", client_ip(request))
+    await activity(db, auth.user.id, "logout", client_ip(request), request.headers.get("user-agent"))
     await db.commit()
     response.delete_cookie(SESSION_COOKIE, path="/")
     response.delete_cookie(CSRF_COOKIE, path="/")
@@ -78,8 +78,9 @@ async def sessions(auth: Auth = Depends(current_auth), db: AsyncSession = Depend
 
 
 @router.delete("/sessions/{session_id}")
-async def revoke(session_id: int, auth: Auth = Depends(current_auth), db: AsyncSession = Depends(get_db)):
+async def revoke(session_id: int, request: Request, auth: Auth = Depends(current_auth), db: AsyncSession = Depends(get_db)):
     await auth_service.revoke_session(db, session_id, auth.user.id)
+    await activity(db, auth.user.id, "session_revoked", client_ip(request), request.headers.get("user-agent"), session_id=session_id)
     await db.commit()
     return ok()
 

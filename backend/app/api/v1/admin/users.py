@@ -16,6 +16,7 @@ from app.core.database import get_db
 from app.core.errors import Conflict, Forbidden, NotFound
 from app.models import LoyaltyAccount, Order, Role, User, UserRole, Wallet, WalletTransaction
 from app.schemas import serializers as S
+from app.services.settings_service import get_setting
 from app.services import auth as auth_service, ledger, loyalty, reports, wallet
 
 router = APIRouter()
@@ -70,12 +71,14 @@ async def user_detail(uid: int, auth: Auth = Depends(require_perm("users.view"))
         raise NotFound("کاربر یافت نشد.")
     w = await wallet.get_wallet(db, uid)
     acc = await loyalty.get_account(db, uid)
+    tiers = (await get_setting(db, "loyalty")).get("tiers") or []
+    tier_name = next((t.get("name") for t in tiers if t.get("code") == acc.tier), None) or {"normal": "عادی"}.get(acc.tier, acc.tier)
     orders = (await db.execute(select(Order).where(Order.user_id == uid).order_by(Order.id.desc()).limit(30))).scalars().all()
     txs = (await db.execute(select(WalletTransaction).where(WalletTransaction.wallet_id == w.id).order_by(WalletTransaction.id.desc()).limit(50))).scalars().all()
     stats = (await db.execute(select(func.count(), func.coalesce(func.sum(Order.total), 0)).where(Order.user_id == uid, Order.status == "completed"))).one()
     await db.commit()
     return ok({**S.user(u, permissions_of(u)), "blocked_reason": u.blocked_reason, "last_login_at": S.dt(u.last_login_at),
-               "wallet": S.wallet(w), "loyalty": {"points": acc.points, "lifetime_points": acc.lifetime_points, "tier": acc.tier},
+               "wallet": S.wallet(w), "loyalty": {"points": acc.points, "lifetime_points": acc.lifetime_points, "tier": acc.tier, "tier_name": tier_name},
                "orders": [S.order(o, with_items=False) for o in orders], "transactions": [S.wallet_tx(t) for t in txs],
                "stats": {"completed_orders": stats[0], "total_spent": S.money(stats[1])}})
 
