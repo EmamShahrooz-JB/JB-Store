@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
 import { useAdmin, RequirePerm } from "@/components/admin/AdminRoot";
-import { AreaChart, BarList, ErrorLine, Kpi, Loading, PageHeader, Panel, fillDays, useAction, useAdminData } from "@/components/admin/kit";
+import { AreaChart, BarList, ColumnChart, DonutChart, ErrorLine, Kpi, Loading, Panel, fillDays, useAction, useAdminData } from "@/components/admin/kit";
+import { Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { faDateTime, faDigits, groupDigits, toman } from "@/lib/format";
 import { Icon } from "@/components/Icon";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Svc = { status: string; latency_ms?: number; last_seen_s?: number; queue?: { queued: number; failed: number }; error?: string };
 type Dash = {
@@ -37,6 +38,8 @@ function Dashboard() {
   const { href, can } = useAdmin();
   const { data: d, error, loading, reload } = useAdminData<Dash>("/admin/dashboard");
   const [range, setRange] = useState<7 | 30>(30);
+  const [at, setAt] = useState<string | null>(null);
+  useEffect(() => { if (d) setAt(new Date().toISOString()); }, [d]);
   if (loading && !d) return <Loading />;
   if (error) return <ErrorLine text={error} onRetry={reload} />;
   if (!d) return null;
@@ -47,79 +50,89 @@ function Dashboard() {
     : fillDays(d.charts.daily, range, (r) => ({ value: r ? r.orders : 0 }));
   const users = fillDays(d.charts.new_users, range, (r) => ({ value: r ? r.count : 0 }));
   const s = d.system.services;
+  const rangeToggle = (
+    <div className="flex rounded-xl bg-ink-100/80 p-1 text-xs" role="group" aria-label="بازه نمودار">
+      {([7, 30] as const).map((r) => (
+        <button key={r} onClick={() => setRange(r)} aria-pressed={range === r}
+          className={`rounded-lg px-3 py-1.5 font-bold transition ${range === r ? "bg-white text-brand-700 shadow-sm" : "text-ink-500 hover:text-ink-800"}`}>{faDigits(r)} روز</button>
+      ))}
+    </div>
+  );
 
   return (
     <>
-      <PageHeader title="داشبورد" subtitle={`آخرین به‌روزرسانی: ${faDateTime(new Date().toISOString())}`}
-        actions={<button className="btn-outline h-10" onClick={reload}><Icon name="refresh" className="h-4 w-4" />به‌روزرسانی</button>} />
+      <Hero d={d} at={at} busy={loading} onReload={reload} />
 
       {d.system.status !== "ok" && <div className="mb-5"><ErrorLine text="برخی سرویس‌های اصلی در دسترس نیستند. بخش «وضعیت سیستم» را بررسی کنید." /></div>}
 
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 md:gap-4 xl:grid-cols-4">
         {fin ? (
           <>
             <Kpi label="فروش امروز" value={toman(d.sales_today ?? "0")} hint={`${faDigits(d.orders_today)} سفارش امروز`} icon="coin" tone="brand" />
-            <Kpi label="فروش این ماه" value={toman(d.sales_month ?? "0")} hint="سفارش‌های پرداخت‌شده" icon="chart" tone="brand" />
-            <Kpi label="درآمد کل (تکمیل‌شده)" value={toman(d.revenue_total ?? "0")} hint={<>سود تخمینی: {toman(d.profit_estimate ?? "0")} · {faDigits(d.payments_success ?? 0)} پرداخت موفق</>} icon="wallet" />
+            <Kpi label="فروش این ماه" value={toman(d.sales_month ?? "0")} hint="سفارش‌های پرداخت‌شده" icon="chart" tone="sky" />
+            <Kpi label="درآمد کل (تکمیل‌شده)" value={toman(d.revenue_total ?? "0")} hint={<>سود تخمینی: {toman(d.profit_estimate ?? "0")} · {faDigits(d.payments_success ?? 0)} پرداخت موفق</>} icon="wallet" tone="mint" />
             <Kpi label="بدهی کیف پول کاربران" value={toman(d.wallet_liability ?? "0")} hint="مجموع موجودی کیف پول‌ها" icon="shield" tone="sun" />
           </>
         ) : (
           <>
             <Kpi label="سفارش امروز" value={faDigits(d.orders_today)} hint="ثبت‌شده از همه کانال‌ها" icon="coin" tone="brand" />
-            <Kpi label="کل سفارش‌ها" value={faDigits(d.orders_total)} hint="از ابتدای راه‌اندازی" icon="chart" tone="brand" />
+            <Kpi label="کل سفارش‌ها" value={faDigits(d.orders_total)} hint="از ابتدای راه‌اندازی" icon="chart" tone="sky" />
           </>
         )}
-        <Kpi label="کاربران" value={faDigits(d.users_total)} hint={`${faDigits(d.users_today)} عضو جدید امروز`} icon="users" />
-        <Kpi label="سفارش در جریان" value={<Link href={href("/orders?status=processing")} className="hover:underline">{faDigits(d.orders_pending)}</Link>} hint="پرداخت‌شده / در حال پردازش" icon="clock" tone="sun" />
-        <Kpi label="سفارش ناموفق" value={<Link href={href("/orders?status=failed")} className="hover:underline">{faDigits(d.orders_failed)}</Link>} hint="نیازمند بررسی" icon="alert" tone={d.orders_failed ? "danger" : "ink"} />
-        <Kpi label="تیکت باز" value={<Link href={href("/tickets")} className="hover:underline">{faDigits(d.tickets_open)}</Link>} hint="باز یا در انتظار پاسخ پشتیبانی" icon="ticket" />
+        <Kpi label="کاربران" value={faDigits(d.users_total)} hint={`${faDigits(d.users_today)} عضو جدید امروز`} icon="users" tone="bubble" href={can("users.view") ? href("/users") : undefined} />
+        <Kpi label="سفارش در جریان" value={faDigits(d.orders_pending)} hint="پرداخت‌شده / در حال پردازش" icon="clock" tone="sun" href={can("orders.view") ? href("/orders?status=processing") : undefined} />
+        <Kpi label="سفارش ناموفق" value={faDigits(d.orders_failed)} hint={d.orders_failed ? "نیازمند بررسی" : "موردی وجود ندارد"} icon="alert" tone={d.orders_failed ? "danger" : "ink"} href={can("orders.view") ? href("/orders?status=failed") : undefined} />
+        <Kpi label="تیکت باز" value={faDigits(d.tickets_open)} hint="باز یا در انتظار پاسخ پشتیبانی" icon="ticket" tone="brand" href={can("tickets.manage") ? href("/tickets") : undefined} />
       </div>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-3">
-        <Panel className="xl:col-span-2" title={fin ? "فروش و سود روزانه" : "تعداد سفارش روزانه"}
-          actions={<div className="flex rounded-lg bg-ink-100 p-0.5 text-xs">{([7, 30] as const).map((r) => (
-            <button key={r} onClick={() => setRange(r)} className={`rounded-md px-3 py-1 ${range === r ? "bg-white font-bold shadow-sm" : "text-ink-500"}`}>{faDigits(r)} روز</button>
-          ))}</div>}>
-          <AreaChart points={sales} format={(v) => (fin ? toman(Math.round(v)) : `${faDigits(v)} سفارش`)} />
-          {fin && <div className="mt-2 flex gap-4 text-xs text-ink-500">
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-4 rounded bg-brand-600" />فروش</span>
-            <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-4 border-t-2 border-dashed border-sun-500" />سود تخمینی</span>
+        <Panel className="xl:col-span-2" icon="chart" title={fin ? "فروش و سود روزانه" : "تعداد سفارش روزانه"} subtitle={`${faDigits(range)} روز اخیر به وقت تهران`} actions={rangeToggle}>
+          <AreaChart points={sales} integer={!fin} axis={fin ? undefined : (v) => faDigits(Math.round(v))} format={(v) => (fin ? toman(Math.round(v)) : `${faDigits(v)} سفارش`)} subLabel={fin ? "سود" : undefined} />
+          {fin && <div className="mt-3 flex gap-5 text-xs text-ink-500">
+            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-5 rounded-full bg-gradient-to-l from-brand-400 to-brand-700" />فروش</span>
+            <span className="inline-flex items-center gap-1.5"><span className="w-5 border-t-2 border-dashed border-sun-500" />سود تخمینی</span>
           </div>}
         </Panel>
-        <Panel title="کاربران جدید">
-          <AreaChart points={users} height={260} format={(v) => `${faDigits(v)} کاربر`} />
+        <Panel icon="users" title="کاربران جدید" subtitle={`${faDigits(users.reduce((a, p) => a + p.value, 0))} عضو در ${faDigits(range)} روز`}>
+          <AreaChart points={users} height={252} integer format={(v) => `${faDigits(v)} کاربر`} axis={(v) => faDigits(Math.round(v))} />
         </Panel>
       </div>
 
-      <div className={`mt-5 grid gap-5 ${fin ? "lg:grid-cols-3" : "lg:grid-cols-1"}`}>
-        <Panel title="پرفروش‌ترین محصولات (تکمیل‌شده)">
+      <div className={`mt-5 grid gap-5 ${fin ? "lg:grid-cols-2 xl:grid-cols-3" : "lg:grid-cols-1"}`}>
+        <Panel icon="star" title="پرفروش‌ترین محصولات" subtitle="بر اساس سفارش‌های تکمیل‌شده">
           <BarList rows={d.charts.top_products.map((p) => ({ label: p.title, value: p.quantity, extra: p.sales ? <span className="text-ink-400">· {toman(p.sales)}</span> : undefined }))} format={(v) => `${faDigits(v)} عدد`} />
         </Panel>
-        {fin && <><Panel title="روش‌های پرداخت موفق">
-          <BarList rows={d.charts.payment_methods.map((m) => ({ label: METHOD_FA[m.method] || m.method, value: Number(m.amount), extra: <span className="text-ink-400">· {faDigits(m.count)} تراکنش</span> }))}
-            format={(v) => toman(v)} />
-        </Panel>
-        <Panel title="فروش ماهانه">
-          <BarList rows={d.charts.monthly.slice(-6).reverse().map((m) => ({ label: faDigits(m.label || m.month), value: Number(m.sales), extra: <span className="text-ink-400">· {faDigits(m.orders)} سفارش</span> }))}
-            format={(v) => toman(v)} />
-        </Panel></>}
+        {fin && <>
+          <Panel icon="coin" title="روش‌های پرداخت" subtitle="پرداخت‌های موفق">
+            <DonutChart rows={d.charts.payment_methods.map((m) => ({ label: METHOD_FA[m.method] || m.method, value: Number(m.amount), extra: <span className="text-ink-400">· {faDigits(m.count)} تراکنش</span> }))}
+              format={(v) => toman(v)} />
+          </Panel>
+          <Panel icon="calendar" title="فروش ماهانه" subtitle="شش ماه اخیر (تقویم شمسی)" className="lg:col-span-2 xl:col-span-1">
+            <ColumnChart rows={d.charts.monthly.slice(-6).map((m) => ({ label: faDigits((m.label || m.month).split(" ")[0]), value: Number(m.sales), note: `${faDigits(m.orders)} سفارش` }))}
+              format={(v) => toman(v)} />
+          </Panel>
+        </>}
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <Panel title="وضعیت سیستم" actions={<span className={`chip ${d.system.status === "ok" ? "bg-brand-50 text-brand-700" : "bg-danger-50 text-danger-600"}`}>{d.system.status === "ok" ? "سالم" : "اختلال"} · {d.system.env}</span>}>
-          <ul className="divide-y divide-ink-100 text-sm">
+        <Panel icon="server" title="وضعیت سیستم" actions={<span className={`chip ${d.system.status === "ok" ? "bg-mint-100 text-mint-600" : "bg-danger-50 text-danger-600"}`}>
+          <span className={`h-1.5 w-1.5 rounded-full ${d.system.status === "ok" ? "bg-mint-500" : "bg-danger-500"}`} />{d.system.status === "ok" ? "سالم" : "اختلال"} · {d.system.env}</span>}>
+          <ul className="grid gap-2 sm:grid-cols-2">
             {Object.keys(SVC_FA).map((k) => {
               const v = s[k] as Svc | undefined;
               const st = v?.status || "unknown";
-              const tone = st === "ok" ? "bg-brand-500" : st === "disabled" ? "bg-ink-300" : st === "stale" ? "bg-sun-500" : "bg-danger-600";
+              const tone = st === "ok" ? "bg-mint-500 shadow-[0_0_0_4px_rgb(34_211_162/0.18)]" : st === "disabled" ? "bg-ink-300" : st === "stale" ? "bg-sun-500 shadow-[0_0_0_4px_rgb(255_176_46/0.2)]" : "bg-danger-500 shadow-[0_0_0_4px_rgb(255_90_126/0.2)]";
               return (
-                <li key={k} className="flex items-center justify-between py-2.5">
-                  <span className="flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${tone}`} />{SVC_FA[k]}</span>
-                  <span className="text-xs text-ink-500">
-                    {st === "disabled" ? "پیکربندی نشده" : st === "ok" ? "فعال" : st === "stale" ? "تأخیر در پاسخ" : st === "down" ? "قطع" : "نامشخص"}
-                    {v?.latency_ms !== undefined && ` · ${faDigits(v.latency_ms)}ms`}
-                    {v?.queue && ` · صف: ${faDigits(v.queue.queued)} / ناموفق: ${faDigits(v.queue.failed)}`}
-                  </span>
+                <li key={k} className="flex items-center gap-3 rounded-xl bg-ink-50/70 px-3 py-2.5 text-sm ring-1 ring-ink-950/[0.04]">
+                  <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${tone}`} />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-ink-800">{SVC_FA[k]}</div>
+                    <div className="truncate text-[11px] text-ink-500">
+                      {st === "disabled" ? "پیکربندی نشده" : st === "ok" ? "فعال" : st === "stale" ? "تأخیر در پاسخ" : st === "down" ? "قطع" : "نامشخص"}
+                      {v?.latency_ms !== undefined && <> · <span className="ltr">{faDigits(v.latency_ms)}ms</span></>}
+                      {v?.queue && ` · صف: ${faDigits(v.queue.queued)} / ناموفق: ${faDigits(v.queue.failed)}`}
+                    </div>
+                  </div>
                 </li>
               );
             })}
@@ -133,7 +146,9 @@ function Dashboard() {
           )}
           <div className="mt-4 flex flex-wrap gap-1.5">
             {Object.entries(s.features).map(([k, on]) => (
-              <span key={k} className={`chip ${on ? "bg-brand-50 text-brand-700" : "bg-ink-100 text-ink-500"}`}>{FEAT_FA[k] || k}: {on ? "فعال" : "غیرفعال"}</span>
+              <span key={k} className={`chip ${on ? "bg-mint-100 text-mint-600" : "bg-ink-100 text-ink-500"}`}>
+                <span className={`h-1.5 w-1.5 rounded-full ${on ? "bg-mint-500" : "bg-ink-300"}`} />{FEAT_FA[k] || k}: {on ? "فعال" : "غیرفعال"}
+              </span>
             ))}
           </div>
         </Panel>
@@ -142,6 +157,60 @@ function Dashboard() {
 
       {fin && can("ai.use", "finance.view") && <AiReportPanel enabled={!!s.features.ai} />}
     </>
+  );
+}
+
+/** Greeting banner: what needs attention right now + permitted shortcuts. */
+function Hero({ d, at, busy, onReload }: { d: Dash; at: string | null; busy: boolean; onReload: () => void }) {
+  const { me, href, can } = useAdmin();
+  const now = new Date();
+  const hour = Number(new Intl.DateTimeFormat("en-US", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Tehran" }).format(now));
+  const greet = hour < 5 ? "شب بخیر" : hour < 12 ? "صبح بخیر" : hour < 17 ? "روز بخیر" : hour < 21 ? "عصر بخیر" : "شب بخیر";
+  const name = me.full_name?.trim().split(/\s+/)[0] || me.role_names[me.roles[0]] || "مدیر";
+  let dateText = "";
+  try {
+    dateText = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Tehran" }).format(now);
+  } catch { /* old browsers */ }
+  const todo = [
+    can("orders.view") && d.orders_failed > 0 && { n: d.orders_failed, label: "سفارش ناموفق", to: href("/orders?status=failed"), tone: "bg-danger-500 text-white" },
+    can("orders.view") && d.orders_pending > 0 && { n: d.orders_pending, label: "سفارش در جریان", to: href("/orders?status=processing"), tone: "bg-sun-500 text-ink-950" },
+    can("tickets.manage") && d.tickets_open > 0 && { n: d.tickets_open, label: "تیکت در انتظار", to: href("/tickets"), tone: "bg-brand-400 text-white" },
+  ].filter(Boolean) as { n: number; label: string; to: string; tone: string }[];
+
+  return (
+    <section className="console-aside relative mb-6 overflow-hidden rounded-[1.5rem] p-6 text-white shadow-[0_24px_48px_-24px_rgb(18_13_43/0.7)] md:p-8">
+      <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:linear-gradient(rgb(255_255_255)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255)_1px,transparent_1px)] [background-size:36px_36px] [mask-image:linear-gradient(to_left,#000,transparent_75%)]" />
+      <div aria-hidden className="pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-bubble-500/20 blur-3xl" />
+      <div className="relative flex flex-wrap items-end justify-between gap-6">
+        <div className="min-w-0">
+          {dateText && <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-300"><Icon name="calendar" className="h-3.5 w-3.5" />{dateText}</div>}
+          <h1 className="mt-2 text-2xl font-black tracking-tight md:text-[2rem]">{greet}، {name}</h1>
+          <p className="mt-2 text-sm leading-7 text-ink-300">
+            {todo.length ? "این موارد منتظر اقدام شما هستند:" : "همه‌چیز مرتب است؛ موردی در انتظار اقدام نیست."}
+          </p>
+          {todo.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {todo.map((t) => (
+                <Link key={t.label} href={t.to} className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold ring-1 ring-white/15 transition hover:bg-white/[0.16]">
+                  <span className={`grid h-6 min-w-6 place-items-center rounded-full px-1.5 text-xs font-black ${t.tone}`}>{faDigits(t.n)}</span>{t.label}
+                  <Icon name="chevron" className="h-3.5 w-3.5 text-ink-300" />
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="flex flex-col items-stretch gap-2 sm:items-end">
+          <div className="flex flex-wrap gap-2">
+            {can("products.manage") && <Link href={href("/products/new")} className="btn-primary h-10"><Icon name="plus" className="h-4 w-4" />محصول جدید</Link>}
+            {can("finance.view") && <Link href={href("/finance")} className="btn h-10 bg-white/10 text-white ring-1 ring-white/15 hover:bg-white/[0.16]"><Icon name="coin" className="h-4 w-4" />گزارش مالی</Link>}
+            <button onClick={onReload} disabled={busy} className="btn h-10 w-10 bg-white/10 p-0 text-white ring-1 ring-white/15 hover:bg-white/[0.16]" aria-label="به‌روزرسانی آمار" title="به‌روزرسانی آمار">
+              {busy ? <Spinner className="h-4 w-4" /> : <Icon name="refresh" className="h-4 w-4" />}
+            </button>
+          </div>
+          {at && <div className="text-[11px] text-ink-400">آخرین به‌روزرسانی: {faDateTime(at)}</div>}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -154,7 +223,7 @@ function AiReportPanel({ enabled }: { enabled: boolean }) {
     if (r) setReport({ text: r.report, at: new Date().toISOString() });
   };
   return (
-    <Panel className="mt-5" title={<span className="inline-flex items-center gap-2"><Icon name="sparkle" className="h-4 w-4 text-brand-600" />گزارش مدیریتی هوش مصنوعی</span>}
+    <Panel className="mt-5" icon="sparkle" title="گزارش مدیریتی هوش مصنوعی" subtitle="فقط تحلیلی؛ هیچ اقدامی به‌صورت خودکار انجام نمی‌شود"
       actions={<button className="btn-outline h-9 text-xs" disabled={!enabled || busy} onClick={generate}>
         <Icon name="sparkle" className="h-3.5 w-3.5" />{busy ? "در حال تحلیل…" : report ? "تحلیل دوباره" : "تهیه گزارش"}
       </button>}>
@@ -175,7 +244,7 @@ function AiReportPanel({ enabled }: { enabled: boolean }) {
 function Meter({ label, value, text }: { label: string; value: number; text: string }) {
   const tone = value > 85 ? "bg-danger-600" : value > 65 ? "bg-sun-500" : "bg-brand-500";
   return (
-    <div className="rounded-xl bg-ink-50 p-3">
+    <div className="rounded-xl bg-ink-50/70 p-3 ring-1 ring-ink-950/[0.04]">
       <div className="text-ink-500">{label}</div>
       <div className="my-2 h-1.5 rounded-full bg-ink-200"><div className={`h-1.5 rounded-full ${tone}`} style={{ width: `${Math.min(100, value)}%` }} /></div>
       <div className="ltr font-bold text-ink-800">{text}</div>
@@ -187,11 +256,11 @@ function ProvidersPanel({ providers, canManage, onChanged }: { providers: Dash["
   const { href } = useAdmin();
   const { run, busy } = useAction();
   return (
-    <Panel title="تأمین‌کنندگان" actions={canManage && <Link href={href("/providers")} className="text-xs font-bold text-brand-700">مدیریت</Link>}>
+    <Panel icon="layers" title="تأمین‌کنندگان" actions={canManage && <Link href={href("/providers")} className="text-xs font-bold text-brand-700">مدیریت</Link>}>
       {!providers.length ? <p className="text-sm text-ink-400">تأمین‌کننده‌ای ثبت نشده است.</p> : (
         <ul className="space-y-3">
           {providers.map((p) => (
-            <li key={p.code} className="rounded-xl border border-ink-100 p-3">
+            <li key={p.code} className="rounded-xl bg-ink-50/70 p-3.5 ring-1 ring-ink-950/[0.04]">
               <div className="flex items-center justify-between gap-2">
                 <div className="font-bold">{p.name} <span className="ltr text-xs font-normal text-ink-400">{p.code}</span></div>
                 <span className={`chip ${!p.active ? "bg-ink-100 text-ink-500" : p.ok ? "bg-brand-50 text-brand-700" : p.ok === false ? "bg-danger-50 text-danger-600" : "bg-sun-100 text-sun-600"}`}>

@@ -45,7 +45,7 @@ function Products() {
             <DataTable rows={data || []} rowKey={(r) => r.id} onRowHref={(r) => href(`/products/${r.id}`)} empty="محصولی یافت نشد."
               cols={[
                 { key: "t", label: "محصول", render: (r) => <span className={r.deleted ? "line-through opacity-60" : ""}>{r.title}</span> },
-                { key: "c", label: "دسته", render: (r) => <span className="text-xs text-ink-500">{r.category?.name || "—"}</span> },
+                { key: "c", label: "دسته", render: (r) => <span className="whitespace-nowrap text-xs text-ink-500">{r.category?.name || "—"}</span> },
                 { key: "p", label: "قیمت فروش", render: (r) => (r.price_error ? <span className="text-xs text-danger-600" title={r.price_error}>خطای قیمت</span> : <Money v={r.price} />) },
                 { key: "k", label: "بها (تومان)", render: (r) => <span className="text-xs text-ink-500"><Money v={r.unit_cost_toman} unit={false} /></span> },
                 { key: "f", label: "تأمین", render: (r) => <span className="text-xs">{r.fulfillment_type === "provider" ? "تأمین‌کننده" : "دستی"}</span> },

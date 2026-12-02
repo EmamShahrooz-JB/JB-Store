@@ -14,6 +14,7 @@ const REPORTS: [string, string, string][] = [
   ["payouts", "تسویه همکاران", "درخواست‌های برداشت کمیسیون"],
 ];
 const RAW_COLS = new Set(["شناسه", "سفارش", "شماره", "کد پیگیری", "شبا"]);
+const ACCOUNT_TONE: Record<string, "mint" | "sun" | "sky" | "bubble" | "brand"> = { asset: "sky", liability: "sun", revenue: "mint", expense: "bubble", equity: "brand" };
 const ACCOUNT_FA: Record<string, string> = {
   "asset:gateway": "دارایی · درگاه‌های پرداخت", "asset:bank": "دارایی · بانک", "liability:wallet": "بدهی · کیف پول کاربران",
   "liability:orders_pending": "بدهی · سفارش‌های تحویل‌نشده", "liability:affiliate": "بدهی · کمیسیون همکاران", "revenue:sales": "درآمد · فروش",
@@ -49,7 +50,7 @@ function Finance() {
         <Kpi label="تراز آزمایشی دفتر کل" icon="shield" tone={ledger ? (balanced ? "brand" : "danger") : "ink"}
           value={ledger ? (balanced ? "متوازن ✓" : toman(ledger.trial_balance)) : "…"} hint={ledger && !balanced ? "مغایرت! فوراً بررسی شود." : "جمع بدهکار = جمع بستانکار"} />
         {(ledger?.accounts || []).filter((a) => ["liability:wallet", "liability:orders_pending", "revenue:sales"].includes(a.account)).slice(0, 3).map((a) => (
-          <Kpi key={a.account} label={ACCOUNT_FA[a.account] || a.account} icon="coin" value={toman(a.account.startsWith("asset") ? String(-Number(a.balance)) : a.balance)} />
+          <Kpi key={a.account} label={ACCOUNT_FA[a.account] || a.account} icon="coin" tone={ACCOUNT_TONE[a.account.split(":")[0]] || "brand"} value={toman(a.account.startsWith("asset") ? String(-Number(a.balance)) : a.balance)} />
         ))}
       </div>
 
@@ -93,8 +94,9 @@ function Finance() {
                         {r.map((c, j) => {
                           // Identifiers (UUIDs, order numbers, IBAN, bank refs) stay Latin so they can be copied and searched.
                           const raw = RAW_COLS.has(rep.headers[j]);
-                          return <td key={j} className={`whitespace-nowrap px-4 py-2 ${raw ? "ltr font-mono text-xs text-ink-600" : ""}`}>
-                            {!c ? "—" : raw ? c : MONEY_COLS.has(rep.headers[j]) && /^-?\d+(\.\d+)?$/.test(c) ? groupDigits(c) : faDigits(c)}
+                          const uuid = raw && /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(c);
+                          return <td key={j} title={uuid ? c : undefined} className={`whitespace-nowrap px-4 py-2 ${raw ? "ltr font-mono text-xs text-ink-600" : ""}`}>
+                            {!c ? "—" : uuid ? `${c.slice(0, 8)}…` : raw ? c : MONEY_COLS.has(rep.headers[j]) && /^-?\d+(\.\d+)?$/.test(c) ? groupDigits(c) : faDigits(c)}
                           </td>;
                         })}
                       </tr>
