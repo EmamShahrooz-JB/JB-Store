@@ -2,6 +2,7 @@
 import { RequirePerm, useAdmin } from "@/components/admin/AdminRoot";
 import { ErrorLine, ExportButtons, Kpi, Loading, PageHeader, Panel, qs, useAdminData, useUrlFilters } from "@/components/admin/kit";
 import { faDigits, groupDigits, toman } from "@/lib/format";
+import { JalaliDatePicker } from "@/components/JalaliDatePicker";
 
 const REPORTS: [string, string, string][] = [
   ["payments", "پرداخت‌ها", "همه تراکنش‌های درگاه و کیف پول"],
@@ -12,6 +13,7 @@ const REPORTS: [string, string, string][] = [
   ["wallet_liabilities", "بدهی کیف پول", "موجودی کاربران (تعهد فروشگاه)"],
   ["payouts", "تسویه همکاران", "درخواست‌های برداشت کمیسیون"],
 ];
+const RAW_COLS = new Set(["شناسه", "سفارش", "شماره", "کد پیگیری", "شبا"]);
 const ACCOUNT_FA: Record<string, string> = {
   "asset:gateway": "دارایی · درگاه‌های پرداخت", "asset:bank": "دارایی · بانک", "liability:wallet": "بدهی · کیف پول کاربران",
   "liability:orders_pending": "بدهی · سفارش‌های تحویل‌نشده", "liability:affiliate": "بدهی · کمیسیون همکاران", "revenue:sales": "درآمد · فروش",
@@ -71,8 +73,8 @@ function Finance() {
         <Panel className="xl:col-span-3" pad={false} title={meta?.[1]}
           actions={<div className="flex flex-wrap items-center gap-2">
             {kind !== "wallet_liabilities" && <>
-              <label className="flex items-center gap-1 text-xs text-ink-500">از<input type="date" className="input h-9 w-36 text-xs" value={f.start} onChange={(e) => set({ start: e.target.value })} /></label>
-              <label className="flex items-center gap-1 text-xs text-ink-500">تا<input type="date" className="input h-9 w-36 text-xs" value={f.end} onChange={(e) => set({ end: e.target.value })} /></label>
+              <span className="flex items-center gap-1 text-xs text-ink-500">از<JalaliDatePicker ariaLabel="از تاریخ" placeholder="ابتدا" className="h-9 w-40 text-xs" value={f.start} onChange={(v) => set({ start: v })} /></span>
+              <span className="flex items-center gap-1 text-xs text-ink-500">تا<JalaliDatePicker ariaLabel="تا تاریخ" placeholder="امروز" className="h-9 w-40 text-xs" value={f.end} min={f.start || undefined} onChange={(v) => set({ end: v })} /></span>
             </>}
             <ExportButtons url={(fmt) => `/api/v1/admin/finance/reports/${kind}${qs({ ...params, format: fmt })}`} />
           </div>}>
@@ -83,12 +85,18 @@ function Finance() {
               <div className="max-h-[560px] overflow-auto">
                 <table className="w-full min-w-[640px] text-sm">
                   <thead className="sticky top-0 bg-ink-50 text-xs text-ink-500">
-                    <tr>{rep.headers.map((h) => <th key={h} className="px-4 py-2.5 text-right font-semibold">{h}</th>)}</tr>
+                    <tr>{rep.headers.map((h) => <th key={h} className="whitespace-nowrap px-4 py-2.5 text-right font-semibold">{h}</th>)}</tr>
                   </thead>
                   <tbody className="divide-y divide-ink-100">
                     {rep.rows.map((r, i) => (
                       <tr key={i} className="hover:bg-ink-50/60">
-                        {r.map((c, j) => <td key={j} className="whitespace-nowrap px-4 py-2">{MONEY_COLS.has(rep.headers[j]) && /^-?\d+(\.\d+)?$/.test(c) ? groupDigits(c) : faDigits(c) || "—"}</td>)}
+                        {r.map((c, j) => {
+                          // Identifiers (UUIDs, order numbers, IBAN, bank refs) stay Latin so they can be copied and searched.
+                          const raw = RAW_COLS.has(rep.headers[j]);
+                          return <td key={j} className={`whitespace-nowrap px-4 py-2 ${raw ? "ltr font-mono text-xs text-ink-600" : ""}`}>
+                            {!c ? "—" : raw ? c : MONEY_COLS.has(rep.headers[j]) && /^-?\d+(\.\d+)?$/.test(c) ? groupDigits(c) : faDigits(c)}
+                          </td>;
+                        })}
                       </tr>
                     ))}
                   </tbody>

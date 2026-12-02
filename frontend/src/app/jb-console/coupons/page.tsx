@@ -6,6 +6,8 @@ import { Icon } from "@/components/Icon";
 import { Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { faDate, faDigits, toLatinDigits, toman } from "@/lib/format";
+import { JalaliDatePicker } from "@/components/JalaliDatePicker";
+import { tehranParts, tehranToIso } from "@/lib/jalali";
 
 type Coupon = { id: number; code: string; type: "percent" | "fixed"; value: string; max_discount: string | null; min_order_amount: string | null; starts_at: string | null;
   ends_at: string | null; usage_limit: number | null; per_user_limit: number | null; used_count: number; product_ids: number[] | null; category_ids: number[] | null;
@@ -67,19 +69,17 @@ const ids = (v: string) => {
   const arr = toLatinDigits(v).split(/[\s,،]+/).map((x) => x.trim()).filter(Boolean).map(Number).filter((n) => Number.isInteger(n) && n > 0);
   return arr.length ? arr : null;
 };
-const local = (iso: string | null) => {
-  if (!iso) return "";
-  const d = new Date(iso);
-  const p = (n: number) => String(n).padStart(2, "0");
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-};
+// Coupon validity is entered in Iran time (Jalali date + HH:mm), independent of the admin's device timezone.
+const local = (iso: string | null) => (iso ? tehranParts(iso) : { date: "", time: "" });
+const toIso = (date: string, time: string, fallback: string) => (date ? new Date(tehranToIso(date, /^\d{2}:\d{2}$/.test(time) ? time : fallback)).toISOString() : null);
 const num = (v: string) => { const t = toLatinDigits(v).replace(/[,٬]/g, "").trim(); return t === "" ? null : t; };
 
 function CouponDialog({ c, onClose, onDone }: { c: Coupon | null; onClose: () => void; onDone: () => void }) {
   const { run, busy } = useAction();
   const [f, setF] = useState({
     code: c?.code || "", type: c?.type || "percent", value: c ? String(Number(c.value)) : "", max_discount: c?.max_discount || "", min_order_amount: c?.min_order_amount || "",
-    starts_at: local(c?.starts_at || null), ends_at: local(c?.ends_at || null), usage_limit: c?.usage_limit ? String(c.usage_limit) : "",
+    start_date: local(c?.starts_at || null).date, start_time: local(c?.starts_at || null).time || "00:00",
+    end_date: local(c?.ends_at || null).date, end_time: local(c?.ends_at || null).time || "23:59", usage_limit: c?.usage_limit ? String(c.usage_limit) : "",
     per_user_limit: c ? (c.per_user_limit ? String(c.per_user_limit) : "") : "1", product_ids: (c?.product_ids || []).join(", "), category_ids: (c?.category_ids || []).join(", "),
     user_ids: (c?.user_ids || []).join(", "), is_active: c?.is_active ?? true, description: c?.description || "",
   });
@@ -87,8 +87,7 @@ function CouponDialog({ c, onClose, onDone }: { c: Coupon | null; onClose: () =>
   const save = async () => {
     const body = {
       code: f.code.trim(), type: f.type, value: num(f.value), max_discount: f.type === "percent" ? num(f.max_discount) : null, min_order_amount: num(f.min_order_amount),
-      // datetime-local is the browser's local time; toISOString() sends an unambiguous UTC instant.
-      starts_at: f.starts_at ? new Date(f.starts_at).toISOString() : null, ends_at: f.ends_at ? new Date(f.ends_at).toISOString() : null,
+      starts_at: toIso(f.start_date, f.start_time, "00:00"), ends_at: toIso(f.end_date, f.end_time, "23:59"),
       usage_limit: num(f.usage_limit) ? Number(num(f.usage_limit)) : null, per_user_limit: num(f.per_user_limit) ? Number(num(f.per_user_limit)) : null,
       product_ids: ids(f.product_ids), category_ids: ids(f.category_ids), user_ids: ids(f.user_ids), is_active: f.is_active, description: f.description || null,
     };
@@ -114,8 +113,14 @@ function CouponDialog({ c, onClose, onDone }: { c: Coupon | null; onClose: () =>
           <Field label="سقف کل استفاده" hint="خالی = نامحدود"><input className="input ltr" inputMode="numeric" value={f.usage_limit} onChange={(e) => set("usage_limit", e.target.value)} /></Field>
           <Field label="سقف هر کاربر"><input className="input ltr" inputMode="numeric" value={f.per_user_limit} onChange={(e) => set("per_user_limit", e.target.value)} /></Field>
         </div>
-        <Field label="شروع اعتبار"><input type="datetime-local" className="input ltr" value={f.starts_at} onChange={(e) => set("starts_at", e.target.value)} /></Field>
-        <Field label="پایان اعتبار"><input type="datetime-local" className="input ltr" value={f.ends_at} onChange={(e) => set("ends_at", e.target.value)} /></Field>
+        <Field label="شروع اعتبار" hint="به وقت تهران — خالی = از همین حالا">
+          <div className="flex gap-2"><JalaliDatePicker className="min-w-0 flex-1" ariaLabel="تاریخ شروع" placeholder="بدون محدودیت" value={f.start_date} onChange={(v) => set("start_date", v)} />
+            <input type="time" aria-label="ساعت شروع" className="input ltr w-36 shrink-0" disabled={!f.start_date} value={f.start_time} onChange={(e) => set("start_time", e.target.value)} /></div>
+        </Field>
+        <Field label="پایان اعتبار" hint="به وقت تهران — خالی = نامحدود">
+          <div className="flex gap-2"><JalaliDatePicker className="min-w-0 flex-1" ariaLabel="تاریخ پایان" placeholder="نامحدود" value={f.end_date} min={f.start_date || undefined} onChange={(v) => set("end_date", v)} />
+            <input type="time" aria-label="ساعت پایان" className="input ltr w-36 shrink-0" disabled={!f.end_date} value={f.end_time} onChange={(e) => set("end_time", e.target.value)} /></div>
+        </Field>
         <Field label="فقط برای محصولات (شناسه)" hint="با کاما جدا کنید؛ خالی = همه"><input className="input ltr" value={f.product_ids} onChange={(e) => set("product_ids", e.target.value)} /></Field>
         <Field label="فقط برای دسته‌ها (شناسه)"><input className="input ltr" value={f.category_ids} onChange={(e) => set("category_ids", e.target.value)} /></Field>
         <Field label="فقط برای کاربران (شناسه)"><input className="input ltr" value={f.user_ids} onChange={(e) => set("user_ids", e.target.value)} /></Field>

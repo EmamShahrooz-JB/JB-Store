@@ -20,6 +20,7 @@ const P: Record<string, string> = {
   check: "M20 6 9 17l-5-5",
   chevron: "m15 18-6-6 6-6",
   chevronDown: "m6 9 6 6 6-6",
+  calendar: "M8 2v4m8-4v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z",
   bolt: "M13 2 3 14h9l-1 8 10-12h-9l1-8Z",
   clock: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm0-14v4l3 2",
   lock: "M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5V11Z",

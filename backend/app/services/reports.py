@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import csv
 import io
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from sqlalchemy import Date, case, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,9 +16,32 @@ from app.models import (
     Order, OrderItem, Payment, Product, Provider, Refund, Ticket, User, Wallet, WalletTransaction, AffiliatePayout,
     AffiliateCommission,
 )
+from app.core.jalali import JALALI_MONTHS, format_jalali, gregorian_to_jalali
 from app.services.common import TEHRAN, local_now
 
 REVENUE_STATUSES = ("paid", "processing", "submitted_to_provider", "completed")
+
+# Persian labels for stored codes (reports + CSV/Excel exports). Unknown codes pass through unchanged.
+PAYMENT_STATUS_FA = {"initiated": "ایجادشده", "pending": "در انتظار", "succeeded": "موفق", "failed": "ناموفق", "expired": "منقضی"}
+PAYMENT_PURPOSE_FA = {"order": "سفارش", "wallet_topup": "شارژ کیف پول"}
+GATEWAY_FA = {"zarinpal": "زرین‌پال", "wallet": "کیف پول", "free": "رایگان"}
+TX_TYPE_FA = {"topup": "شارژ", "purchase": "خرید", "refund": "استرداد", "giftcard": "گیفت کارت", "adjustment": "اصلاح دستی",
+              "overpayment": "اضافه‌پرداخت", "commission": "کمیسیون"}
+REFUND_METHOD_FA = {"wallet": "کیف پول", "manual_bank": "واریز بانکی"}
+REFUND_STATUS_FA = {"pending": "در انتظار", "completed": "انجام‌شده", "rejected": "ردشده"}
+PAYOUT_STATUS_FA = {"requested": "درخواست‌شده", "paid": "پرداخت‌شده", "rejected": "ردشده"}
+CHANNEL_FA = {"web": "وب‌سایت", "telegram": "تلگرام", "bale": "بله", "admin": "پنل مدیریت"}
+
+
+def _labeled(rows, maps: dict[int, dict[str, str]]) -> list[list]:
+    out = []
+    for r in rows:
+        r = list(r)
+        for i, m in maps.items():
+            if isinstance(r[i], str):
+                r[i] = m.get(r[i], r[i])
+        out.append(r)
+    return out
 
 
 def _local_day(col):
@@ -70,10 +93,16 @@ async def charts(db: AsyncSession, days: int = 30) -> dict:
     daily = (await db.execute(select(day, func.count(), func.coalesce(func.sum(Order.total), 0),
                                      func.coalesce(func.sum(Order.total - Order.cost_total_toman), 0))
                               .where(Order.status.in_(REVENUE_STATUSES), Order.paid_at >= start).group_by(day).order_by(day))).all()
-    month_col = func.to_char(func.timezone(settings.TIMEZONE, Order.paid_at), "YYYY-MM")
-    monthly = (await db.execute(select(month_col, func.count(), func.coalesce(func.sum(Order.total), 0))
+    # Monthly buckets follow the Solar Hijri calendar: aggregate Tehran-local days in SQL, then fold them into Jalali months.
+    per_day = (await db.execute(select(day, func.count(), func.coalesce(func.sum(Order.total), 0))
                                 .where(Order.status.in_(REVENUE_STATUSES), Order.paid_at >= start - timedelta(days=365))
-                                .group_by(month_col).order_by(month_col))).all()
+                                .group_by(day).order_by(day))).all()
+    months: dict[tuple[int, int], list] = {}
+    for d, c, total in per_day:
+        jy, jm, _ = gregorian_to_jalali(d.year, d.month, d.day)
+        bucket = months.setdefault((jy, jm), [0, D(0)])
+        bucket[0] += c
+        bucket[1] += D(total)
     uday = _local_day(User.created_at)
     users = (await db.execute(select(uday, func.count()).where(User.created_at >= start).group_by(uday).order_by(uday))).all()
     top = (await db.execute(select(OrderItem.title, func.sum(OrderItem.quantity), func.sum(OrderItem.line_total))
@@ -83,7 +112,8 @@ async def charts(db: AsyncSession, days: int = 30) -> dict:
                                 .where(Payment.status == "succeeded").group_by(Payment.gateway))).all()
     return {
         "daily": [{"date": str(d), "orders": c, "sales": plain(D(s)), "profit": plain(D(p))} for d, c, s, p in daily],
-        "monthly": [{"month": m, "orders": c, "sales": plain(D(s))} for m, c, s in monthly],
+        "monthly": [{"month": f"{jy}-{jm:02d}", "label": f"{JALALI_MONTHS[jm - 1]} {jy}", "orders": c, "sales": plain(total)}
+                    for (jy, jm), (c, total) in sorted(months.items())],
         "new_users": [{"date": str(d), "count": c} for d, c in users],
         "top_products": [{"title": t, "quantity": int(q), "sales": plain(D(s))} for t, q, s in top],
         "payment_methods": [{"method": g, "count": c, "amount": plain(D(a))} for g, c, a in methods],
@@ -105,24 +135,27 @@ async def finance_report(db: AsyncSession, kind: str, start: datetime | None, en
         rows = (await db.execute(rng(Payment.created_at, select(Payment.public_id, Payment.created_at, Payment.purpose, Payment.gateway,
                                                                 Payment.amount, Payment.status, Payment.ref_id, Payment.user_id)
                                      .order_by(Payment.id.desc()).limit(20000)))).all()
-        return ["شناسه", "تاریخ", "نوع", "درگاه", "مبلغ", "وضعیت", "کد پیگیری", "کاربر"], [list(r) for r in rows]
+        return (["شناسه", "تاریخ", "نوع", "درگاه", "مبلغ", "وضعیت", "کد پیگیری", "کاربر"],
+                _labeled(rows, {2: PAYMENT_PURPOSE_FA, 3: GATEWAY_FA, 5: PAYMENT_STATUS_FA}))
     if kind == "refunds":
         rows = (await db.execute(rng(Refund.created_at, select(Refund.id, Refund.created_at, Order.number, Refund.amount, Refund.method,
                                                                Refund.status, Refund.reason).join(Order, Order.id == Refund.order_id)
                                      .order_by(Refund.id.desc()).limit(20000)))).all()
-        return ["شناسه", "تاریخ", "سفارش", "مبلغ", "روش", "وضعیت", "دلیل"], [list(r) for r in rows]
+        return ["شناسه", "تاریخ", "سفارش", "مبلغ", "روش", "وضعیت", "دلیل"], _labeled(rows, {4: REFUND_METHOD_FA, 5: REFUND_STATUS_FA})
     if kind == "topups":
         rows = (await db.execute(rng(WalletTransaction.created_at, select(WalletTransaction.public_id, WalletTransaction.created_at,
                                                                           WalletTransaction.type, WalletTransaction.amount, Wallet.user_id)
                                      .join(Wallet, Wallet.id == WalletTransaction.wallet_id)
                                      .where(WalletTransaction.direction == "credit", WalletTransaction.type.in_(("topup", "giftcard", "adjustment")))
                                      .order_by(WalletTransaction.id.desc()).limit(20000)))).all()
-        return ["شناسه", "تاریخ", "نوع", "مبلغ", "کاربر"], [list(r) for r in rows]
+        return ["شناسه", "تاریخ", "نوع", "مبلغ", "کاربر"], _labeled(rows, {2: TX_TYPE_FA})
     if kind == "orders":
         rows = (await db.execute(rng(Order.created_at, select(Order.number, Order.created_at, Order.status, Order.channel, Order.subtotal,
                                                               Order.discount_total, Order.total, Order.payment_method, Order.user_id)
                                      .order_by(Order.id.desc()).limit(20000)))).all()
-        return ["شماره", "تاریخ", "وضعیت", "کانال", "جمع", "تخفیف", "مبلغ نهایی", "روش پرداخت", "کاربر"], [list(r) for r in rows]
+        from app.services.orders import STATUS_FA
+        return (["شماره", "تاریخ", "وضعیت", "کانال", "جمع", "تخفیف", "مبلغ نهایی", "روش پرداخت", "کاربر"],
+                _labeled(rows, {2: STATUS_FA, 3: CHANNEL_FA, 7: GATEWAY_FA}))
     if kind == "profit":
         day = _local_day(Order.completed_at)
         rows = (await db.execute(rng(Order.completed_at, select(day, func.count(), func.sum(Order.total), func.sum(Order.cost_total_toman),
@@ -137,13 +170,15 @@ async def finance_report(db: AsyncSession, kind: str, start: datetime | None, en
         rows = (await db.execute(rng(AffiliatePayout.created_at, select(AffiliatePayout.id, AffiliatePayout.created_at, AffiliatePayout.affiliate_id,
                                                                         AffiliatePayout.amount, AffiliatePayout.iban, AffiliatePayout.status)
                                      .order_by(AffiliatePayout.id.desc())))).all()
-        return ["شناسه", "تاریخ", "همکار", "مبلغ", "شبا", "وضعیت"], [list(r) for r in rows]
+        return ["شناسه", "تاریخ", "همکار", "مبلغ", "شبا", "وضعیت"], _labeled(rows, {5: PAYOUT_STATUS_FA})
     raise ValueError(kind)
 
 
 def _cell(v):
     if isinstance(v, datetime):
-        return v.astimezone(TEHRAN).strftime("%Y-%m-%d %H:%M")
+        return format_jalali(v)  # Solar Hijri, Asia/Tehran
+    if isinstance(v, date):
+        return format_jalali(v)
     if isinstance(v, Decimal):
         return plain(v)
     return "" if v is None else str(v)

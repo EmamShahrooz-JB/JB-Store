@@ -6,6 +6,8 @@ import { Icon } from "@/components/Icon";
 import { CopyButton, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { faDate, faDateTime, faDigits, toLatinDigits, toman } from "@/lib/format";
+import { JalaliDatePicker } from "@/components/JalaliDatePicker";
+import { tehranParts } from "@/lib/jalali";
 
 type Card = { id: number; hint: string; amount: string; expires_at: string | null; max_redemptions: number; redemptions_count: number; is_active: boolean; note: string | null; created_at: string };
 
@@ -70,7 +72,7 @@ function CreateDialog({ onClose, onDone }: { onClose: () => void; onDone: (c: { 
           <Field label="تعداد کارت" hint="حداکثر ۲۰۰"><input className="input ltr" inputMode="numeric" value={f.count} onChange={(e) => setF({ ...f, count: e.target.value })} /></Field>
           <Field label="دفعات استفاده هر کارت"><input className="input ltr" inputMode="numeric" value={f.max_redemptions} onChange={(e) => setF({ ...f, max_redemptions: e.target.value })} /></Field>
         </div>
-        <Field label="تاریخ انقضا" hint="خالی = بدون انقضا"><input type="date" className="input ltr" value={f.expires_at} onChange={(e) => setF({ ...f, expires_at: e.target.value })} /></Field>
+        <Field label="تاریخ انقضا" hint="خالی = بدون انقضا"><JalaliDatePicker ariaLabel="تاریخ انقضا" placeholder="بدون انقضا" value={f.expires_at} min={tehranParts().date} onChange={(v) => setF({ ...f, expires_at: v })} /></Field>
         <Field label="یادداشت"><input className="input" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} maxLength={200} /></Field>
         {/^\d+$/.test(amount) && <p className="rounded-xl bg-sun-100/60 p-3 text-xs leading-6">ارزش کل: <b>{toman(String(BigInt(amount) * BigInt(count)))}</b> — این مبلغ پس از استفاده به کیف پول کاربران اضافه می‌شود و در دفتر کل ثبت می‌گردد.</p>}
       </div>
