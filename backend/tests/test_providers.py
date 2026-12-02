@@ -12,7 +12,7 @@ async def provider_product(client, admin_h, irmarket) -> int:
     assert r.status_code == 200, r.text
     assert r.json()["data"]["synced"] == 2
     async with SessionLocal() as db:
-        return (await db.execute(select(ProviderProduct.id).where(ProviderProduct.external_id == "p-100"))).scalar_one()
+        return (await db.execute(select(ProviderProduct.id).where(ProviderProduct.external_id == "100"))).scalar_one()
 
 
 async def buy(client, h, pid):
@@ -24,6 +24,7 @@ async def buy(client, h, pid):
 
 
 async def create_provider_product(client, ah, irmarket):
+    await set_rate("USD", "60000")  # irMarket publishes no Toman rate — set in admin settings
     ppid = await provider_product(client, ah, irmarket)
     body = {"title": "گیفت کارت ۱۰ دلاری", "fulfillment_type": "provider", "provider_product_id": ppid,
             "cost_price": "10.5", "cost_currency": "USD", "profit_percent": "10"}
@@ -38,12 +39,12 @@ async def test_sync_check_and_rates(client, irmarket):
     r = await client.post("/api/v1/admin/providers/irmarket/check", headers=ah)
     d = r.json()["data"]
     assert d["ok"] is True and d["error"] is None and Decimal(d["balance"]) == Decimal("125.5")
-    assert set(irmarket.seen_keys) == {"secret-key"}  # key only in configured header
+    assert set(irmarket.seen_keys) == {"anb_test_key"}  # key only in the X-API-Key header
 
 
 async def test_provider_order_success_delivers(client, irmarket):
     admin, ah = await make_user(roles=("admin",))
-    p = await create_provider_product(client, ah, irmarket)  # rate synced from provider (USD=60000)
+    p = await create_provider_product(client, ah, irmarket)  # USD=60000, cost 10.5$, profit 10%
     assert p["price"] == "693000"
     user, h = await make_user(balance=1_000_000)
     number = await buy(client, h, p["id"])
@@ -113,7 +114,7 @@ async def test_provider_down_retries_without_double_purchase(client, irmarket):
     await run_jobs()
     d = (await client.get(f"/api/v1/orders/{number}", headers=h)).json()["data"]
     assert d["status"] == "completed"
-    assert irmarket.place_calls == calls_before + 1  # looked up by reference first, then placed exactly once
+    assert irmarket.place_calls == calls_before + 1 and irmarket.charges == 1
 
 
 async def test_provider_down_exhausts_attempts_and_refunds(client, irmarket):
@@ -136,3 +137,109 @@ async def test_provider_not_configured_is_explicit(client):
     admin, ah = await make_user(roles=("admin",))
     r = await client.post("/api/v1/admin/providers/irmarket/sync", headers=ah)
     assert r.status_code == 503 and r.json()["error"]["code"] == "provider_disabled"
+
+
+# ---------------------------------------------------------------- irMarket Buyer API specifics
+async def test_sync_maps_real_catalogue_and_skips_smm(client, irmarket):
+    admin, ah = await make_user(roles=("product_operator",))
+    await provider_product(client, ah, irmarket)
+    async with SessionLocal() as db:
+        rows = {r.external_id: r for r in (await db.execute(select(ProviderProduct))).scalars().all()}
+    assert "1949" not in rows  # per_1000 SMM service is not sellable through the one-shot flow
+    gc, gpt = rows["100"], rows["200"]
+    assert gc.title == "گیفت کارت ۱۰ دلاری" and gc.cost_price == Decimal("10.5") and gc.currency == "USD" and gc.stock == 50
+    assert gpt.in_stock is False and gpt.raw["requires_email"] is True and gpt.category_external_id == "AI Chatbots"
+
+
+async def test_check_stores_account_info(client, irmarket):
+    admin, ah = await make_user(roles=("product_operator",))
+    await client.post("/api/v1/admin/providers/irmarket/check", headers=ah)
+    d = (await client.get("/api/v1/admin/providers", headers=ah)).json()["data"]
+    acc = next(p for p in d if p["code"] == "irmarket")["account"]
+    assert acc["discount_percent"] == 12.5 and acc["lanes"] == ["accounts", "games"] and acc["key"] == "anb_test"
+
+
+async def test_purchase_body_follows_contract(client, irmarket):
+    admin, ah = await make_user(roles=("admin",))
+    p = await create_provider_product(client, ah, irmarket)
+    user, h = await make_user(balance=1_000_000)
+    number = await buy(client, h, p["id"])
+    await run_jobs()
+    body = irmarket.bodies[-1]
+    assert body["product_id"] == 100 and body["quantity"] == 1 and body["idempotency_key"].startswith(number)
+    from app.providers.irmarket import IRMarketProvider
+    b = IRMarketProvider.purchase_body("200", 1, "JB-1-2", {"email": "a@b.co", "رمز عبور": "x", "smm_hashtag": "#jb"})
+    assert b["customer_email"] == "a@b.co" and b["customer_password"] == "x" and b["extras"] == {"smm_hashtag": "#jb"}
+
+
+async def test_timeout_after_charge_never_double_charges(client, irmarket):
+    admin, ah = await make_user(roles=("admin",))
+    p = await create_provider_product(client, ah, irmarket)
+    user, h = await make_user(balance=693000)
+    irmarket.mode = "charge_then_timeout"
+    number = await buy(client, h, p["id"])
+    await run_jobs()
+    async with SessionLocal() as db:
+        await db.execute(text("UPDATE jobs SET run_at = now() WHERE status='queued'"))
+        await db.commit()
+    await run_jobs()
+    d = (await client.get(f"/api/v1/orders/{number}", headers=h)).json()["data"]
+    assert d["status"] == "completed" and "CODE-XYZ-123" in d["items"][0]["delivery"]
+    assert irmarket.place_calls == 2 and irmarket.charges == 1  # retry with the same idempotency_key
+
+
+async def test_insufficient_supplier_balance_is_retried_not_failed(client, irmarket):
+    admin, ah = await make_user(roles=("admin",))
+    p = await create_provider_product(client, ah, irmarket)
+    user, h = await make_user(balance=693000)
+    irmarket.mode = "no_balance"
+    number = await buy(client, h, p["id"])
+    await run_jobs()
+    d = (await client.get(f"/api/v1/orders/{number}", headers=h)).json()["data"]
+    assert d["status"] == "processing"  # admin can top up the irMarket wallet before attempts run out
+    ad = (await client.get(f"/api/v1/admin/orders/{number}", headers=ah)).json()["data"]
+    assert "موجودی کیف پول" in ad["items"][0]["last_error"]
+
+
+async def test_webhook_register_and_signed_callback_completes_order(client, irmarket, monkeypatch):
+    import hashlib
+    import hmac
+    import json as _json
+    from app.core.config import settings
+    monkeypatch.setattr(settings, "API_PUBLIC_URL", "https://shop.example")
+    admin, ah = await make_user(roles=("admin",))
+    r = await client.post("/api/v1/admin/providers/irmarket/webhook", headers=ah)
+    assert r.status_code == 200, r.text
+    assert irmarket.webhook_url == "https://shop.example/api/v1/providers/irmarket/webhook"
+    async with SessionLocal() as db:
+        cfg = (await db.execute(select(Provider.config).where(Provider.code == "irmarket"))).scalar_one()
+        assert "whsec_test_secret" not in _json.dumps(cfg)  # stored encrypted only
+
+    p = await create_provider_product(client, ah, irmarket)
+    user, h = await make_user(balance=1_000_000)
+    irmarket.mode = "pending"
+    number = await buy(client, h, p["id"])
+    await run_jobs()
+    assert (await client.get(f"/api/v1/orders/{number}", headers=h)).json()["data"]["status"] == "submitted_to_provider"
+
+    irmarket.mode = "complete"
+    oid = max(irmarket.orders)
+    payload = _json.dumps({"event": "order.updated", "reason": "delivered", "order_id": oid, "status": "delivered",
+                           "accounts": ["FORGED-IN-PAYLOAD"]}).encode()
+    bad = await client.post("/api/v1/providers/irmarket/webhook", content=payload, headers={"X-Signature": "00" * 32})
+    assert bad.status_code == 401
+    sig = hmac.new(b"whsec_test_secret", payload, hashlib.sha256).hexdigest()
+    ok = await client.post("/api/v1/providers/irmarket/webhook", content=payload, headers={"X-Signature": sig})
+    assert ok.status_code == 200, ok.text
+    await run_jobs()  # the verified webhook schedules an immediate poll — no waiting for the 60 s timer
+    d = (await client.get(f"/api/v1/orders/{number}", headers=h)).json()["data"]
+    assert d["status"] == "completed"
+    assert "LATE-CODE-1" in d["items"][0]["delivery"] and "FORGED" not in d["items"][0]["delivery"]  # payload never trusted
+
+    r = await client.delete("/api/v1/admin/providers/irmarket/webhook", headers=ah)
+    assert r.json()["data"]["removed"] is True and irmarket.webhook_url is None
+
+
+async def test_webhook_rejected_without_registration(client, irmarket):
+    r = await client.post("/api/v1/providers/irmarket/webhook", content=b'{"order_id": 1}', headers={"X-Signature": "ab"})
+    assert r.status_code == 401

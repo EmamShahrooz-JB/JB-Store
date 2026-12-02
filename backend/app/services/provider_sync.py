@@ -38,6 +38,12 @@ async def check_provider(db: AsyncSession, code: str) -> Provider:
         impl = _impl(code)
         bal, cur = await impl.get_balance()
         row.balance, row.balance_currency, row.last_check_ok, row.last_error = bal, cur, True, None
+        info_fn = getattr(impl, "account_info", None)
+        if info_fn is not None:  # key prefix / discount / lanes / daily cap — non-secret, for the admin panel
+            try:
+                row.config = {**(row.config or {}), "account": await info_fn()}
+            except ProviderError as exc:
+                logger.warning("account info failed", extra={"extra_data": {"error": str(exc)[:200]}})
     except (ProviderError, FeatureDisabled) as exc:
         row.last_check_ok, row.last_error = False, str(exc)[:500]
     return row
@@ -75,6 +81,9 @@ async def sync_products(db: AsyncSession, code: str) -> int:
             count += 1
         if len(items) < 10:
             break
+    # products the supplier no longer lists can't be bought — keep the row (history), mark it unavailable
+    await db.execute(update(ProviderProduct).where(ProviderProduct.provider_id == row.id, ProviderProduct.synced_at < now)
+                     .values(in_stock=False, stock=0))
     # linked products follow the supplier cost automatically (sale price is then recomputed dynamically)
     linked = (await db.execute(select(Product.id, ProviderProduct.cost_price, ProviderProduct.currency)
                                .join(ProviderProduct, ProviderProduct.id == Product.provider_product_id)

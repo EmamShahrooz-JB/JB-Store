@@ -79,17 +79,20 @@ class Settings(BaseSettings):
     ORDER_EXPIRE_MINUTES: int = 30
 
     # --- providers ---
-    IRMARKET_API_BASE_URL: str = ""
-    IRMARKET_API_KEY: str = ""
-    IRMARKET_API_KEY_HEADER: str = "Authorization"
-    IRMARKET_API_KEY_SCHEME: str = "Bearer"
-    IRMARKET_CATEGORIES_ENDPOINT: str = "/categories"
-    IRMARKET_PRODUCTS_ENDPOINT: str = "/products"
-    IRMARKET_PRODUCT_ENDPOINT: str = "/products/{id}"
-    IRMARKET_ORDER_ENDPOINT: str = "/orders"
-    IRMARKET_ORDER_STATUS_ENDPOINT: str = "/orders/{id}"
-    IRMARKET_WALLET_ENDPOINT: str = "/wallet"
-    IRMARKET_RATES_ENDPOINT: str = "/rates"
+    # irMarket Buyer API — https://api.irmarket.store/buyer/docs
+    IRMARKET_API_BASE_URL: str = "https://api.irmarket.store"
+    IRMARKET_API_KEY: str = ""  # anb_… — empty = supplier disabled
+    IRMARKET_API_KEY_HEADER: str = "X-API-Key"
+    IRMARKET_API_KEY_SCHEME: str = ""
+    IRMARKET_PRODUCTS_ENDPOINT: str = "/api/buyer/products"
+    IRMARKET_PRODUCT_ENDPOINT: str = "/api/buyer/products/{id}"
+    IRMARKET_ORDER_ENDPOINT: str = "/api/buyer/purchase"
+    IRMARKET_ORDER_STATUS_ENDPOINT: str = "/api/buyer/orders/{id}"
+    IRMARKET_WALLET_ENDPOINT: str = "/api/buyer/balance"
+    IRMARKET_ME_ENDPOINT: str = "/api/buyer/me"
+    IRMARKET_WEBHOOK_ENDPOINT: str = "/api/buyer/webhook"
+    IRMARKET_RATES_ENDPOINT: str = ""  # irMarket publishes no Toman rates; set rates in the admin panel
+    IRMARKET_WEBHOOK_SECRET: str = ""  # only if the webhook was registered outside the admin panel
     IRMARKET_TIMEOUT_SECONDS: float = 20.0
 
     # --- AI ---

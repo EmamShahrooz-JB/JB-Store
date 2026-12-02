@@ -2,6 +2,7 @@
 httpx.MockTransport fakes that follow their documented contracts — test-only, never used in production."""
 from __future__ import annotations
 
+import itertools
 import json
 import os
 import tempfile
@@ -99,50 +100,88 @@ class FakeZarinpal:
         return httpx.Response(404)
 
 
+_IRM_IDS = itertools.count(int(uuid.uuid4().int % 10**6) * 1000)
+
+
 class FakeIRMarket:
+    """Follows the irMarket Buyer API contract (https://api.irmarket.store/buyer/openapi.json)."""
+
     def __init__(self):
-        self.mode = "complete"  # complete|pending|reject|down
-        self.orders: dict[str, dict] = {}
+        self.mode = "complete"  # complete|pending|reject|down|no_balance|charge_then_timeout
+        self.orders: dict[int, dict] = {}
+        self.by_key: dict[str, int] = {}
         self.place_calls = 0
+        self.charges = 0
+        self.bodies: list[dict] = []
         self.seen_keys: list[str] = []
+        self.webhook_url: str | None = None
+
+    @staticmethod
+    def _product(pid, name, price, stock=None, in_stock=True, unit="unit", **kw):
+        return {"id": pid, "name": name, "name_fa": kw.get("name_fa"), "price_usd": price, "retail_usd": price * 1.2,
+                "discount_percent": 10.0, "savings_usd": 0.5, "effective_discount_percent": 10.0, "stock": stock,
+                "in_stock": in_stock, "requires_email": kw.get("requires_email", False), "requires_password": False,
+                "pricing_unit": unit, "min_qty": 1, "max_qty": 10, "requires_link": False, "requires_comments": False,
+                "category": kw.get("category", "Gift Cards"), "category_fa": "گیفت کارت"}
 
     def handler(self, request: httpx.Request) -> httpx.Response:
-        self.seen_keys.append(request.headers.get("X-Api-Key", ""))
+        self.seen_keys.append(request.headers.get("X-API-Key", ""))
+        if request.headers.get("X-API-Key") != "anb_test_key":
+            return httpx.Response(401, json={"detail": "invalid api key"})
         if self.mode == "down":
             raise httpx.ConnectError("unreachable")
-        path = request.url.path
-        if path.endswith("/wallet"):
-            return httpx.Response(200, json={"data": {"balance": "125.50", "currency": "USD"}})
-        if path.endswith("/rates"):
-            return httpx.Response(200, json={"data": {"USD": "60000"}})
-        if path.endswith("/products") and request.method == "GET":
-            if request.url.params.get("page") not in (None, "1"):
-                return httpx.Response(200, json={"data": []})
-            return httpx.Response(200, json={"data": [{"id": "p-100", "name": "Gift Card 10$", "price": "10.5", "currency": "USD", "stock": 50},
-                                                      {"id": "p-200", "name": "VPN 1 Month", "price": "3", "currency": "USD", "in_stock": False}]})
-        if path.endswith("/orders") and request.method == "GET":
-            ref = request.url.params.get("reference")
-            o = next((o for o in self.orders.values() if o["reference"] == ref), None)
-            return httpx.Response(200, json={"data": [o] if o else []})
-        if path.endswith("/orders") and request.method == "POST":
+        path, method = request.url.path, request.method
+        if path == "/api/buyer/balance":
+            return httpx.Response(200, json={"success": True, "balance_usd": 125.5})
+        if path == "/api/buyer/me":
+            return httpx.Response(200, json={"success": True, "key": "anb_test", "name": "JB", "discount_percent": 12.5,
+                                             "special_rate_products": 3, "balance_usd": 125.5, "webhook_url": self.webhook_url,
+                                             "lanes": ["accounts", "games"], "daily_cap_usd": None, "spent_today_usd": 4.2})
+        if path == "/api/buyer/products":
+            return httpx.Response(200, json={"success": True, "products": [
+                self._product(100, "Gift Card 10$", 10.5, stock=50, name_fa="گیفت کارت ۱۰ دلاری"),
+                self._product(200, "ChatGPT Plus", 3.0, in_stock=False, requires_email=True, category="AI Chatbots"),
+                self._product(1949, "Telegram Members", 0.18, unit="per_1000", category="Social Boost")]})
+        if path.startswith("/api/buyer/products/"):
+            return httpx.Response(200, json={"success": True, "product": self._product(100, "Gift Card 10$", 10.5, stock=50)})
+        if path == "/api/buyer/webhook":
+            if method == "DELETE":
+                removed, self.webhook_url = self.webhook_url is not None, None
+                return httpx.Response(200, json={"success": True, "removed": removed})
+            self.webhook_url = json.loads(request.content)["url"]
+            return httpx.Response(200, json={"success": True, "url": self.webhook_url, "secret": "whsec_test_secret"})
+        if path == "/api/buyer/purchase" and method == "POST":
             self.place_calls += 1
             body = json.loads(request.content)
+            self.bodies.append(body)
+            key = body.get("idempotency_key")
+            if key in self.by_key:  # same key → original order, no second charge
+                return httpx.Response(200, json=self.orders[self.by_key[key]])
             if self.mode == "reject":
-                return httpx.Response(422, json={"success": False, "message": "out of stock"})
-            oid = f"IRM-{len(self.orders) + 1}"
-            status = "completed" if self.mode == "complete" else "processing"
-            o = {"id": oid, "reference": body["reference"], "status": status, "codes": ["CODE-XYZ-123"] if status == "completed" else None}
+                return httpx.Response(409, json={"detail": "out of stock"})
+            if self.mode == "no_balance":
+                return httpx.Response(402, json={"detail": "insufficient balance"})
+            oid = next(_IRM_IDS)  # globally unique, like real irMarket order ids
+            delivered = self.mode in ("complete", "charge_then_timeout")
+            o = {"success": True, "order_id": oid, "status": "delivered" if delivered else "processing",
+                 "quantity": body.get("quantity", 1), "total_usd": 10.5, "refunded": False,
+                 "accounts": ["CODE-XYZ-123"] if delivered else [], "created_at": "2026-12-02T10:00:00+00:00"}
             self.orders[oid] = o
-            return httpx.Response(200, json={"data": o})
-        if "/orders/" in path:
-            oid = path.rsplit("/", 1)[-1]
-            o = self.orders.get(oid)
+            self.charges += 1
+            if key:
+                self.by_key[key] = oid
+            if self.mode == "charge_then_timeout":  # charged, but our side never sees the answer
+                self.mode = "complete"
+                raise httpx.ReadTimeout("timed out")
+            return httpx.Response(200, json=o)
+        if path.startswith("/api/buyer/orders/"):
+            o = self.orders.get(int(path.rsplit("/", 1)[-1]))
             if not o:
-                return httpx.Response(404, json={"message": "not found"})
-            if self.mode == "complete":
-                o["status"], o["codes"] = "completed", ["LATE-CODE-1"]
-            return httpx.Response(200, json={"data": o})
-        return httpx.Response(404)
+                return httpx.Response(404, json={"detail": "order not found"})
+            if self.mode == "complete" and o["status"] == "processing":
+                o["status"], o["accounts"] = "delivered", ["LATE-CODE-1"]
+            return httpx.Response(200, json=o)
+        return httpx.Response(404, json={"detail": "Not Found"})
 
 
 @pytest.fixture
@@ -157,8 +196,8 @@ def zarinpal():
 @pytest.fixture
 def irmarket():
     fake = FakeIRMarket()
-    cfg = settings.model_copy(update={"IRMARKET_API_BASE_URL": "https://irmarket.test/api", "IRMARKET_API_KEY": "secret-key",
-                                      "IRMARKET_API_KEY_HEADER": "X-Api-Key", "IRMARKET_API_KEY_SCHEME": ""})
+    # only the key is overridden: base URL, header and endpoint paths are the real production defaults
+    cfg = settings.model_copy(update={"IRMARKET_API_KEY": "anb_test_key"})
     prov_registry.reset([IRMarketProvider(cfg, transport=httpx.MockTransport(fake.handler))])
     yield fake
     prov_registry.reset()

@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1 import auth, bot, cart, catalog, misc, orders, payments, tickets, users, wallet
+from app.api.v1 import auth, bot, cart, catalog, misc, orders, payments, provider_webhooks, tickets, users, wallet
 from app.api.v1.admin import catalog as admin_catalog
 from app.api.v1.admin import dashboard as admin_dashboard
 from app.api.v1.admin import finance as admin_finance
@@ -10,7 +10,7 @@ from app.api.v1.admin import users as admin_users
 
 api = APIRouter(prefix="/api/v1")
 for r in (auth.router, users.router, catalog.router, cart.router, orders.router, payments.router, wallet.router,
-          tickets.router, misc.router, bot.router):
+          tickets.router, misc.router, bot.router, provider_webhooks.router):
     api.include_router(r)
 
 admin = APIRouter(prefix="/admin", tags=["admin"])

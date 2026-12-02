@@ -372,8 +372,30 @@ async def providers(auth: Auth = Depends(require_perm("providers.manage")), db: 
         impl = get_provider(r.code)
         out.append({"id": r.id, "code": r.code, "name": r.name, "is_active": r.is_active, "configured": bool(impl and impl.enabled),
                     "last_check_at": S.dt(r.last_check_at), "last_check_ok": r.last_check_ok, "last_error": r.last_error,
-                    "balance": str(r.balance) if r.balance is not None else None, "balance_currency": r.balance_currency})
+                    "balance": str(r.balance) if r.balance is not None else None, "balance_currency": r.balance_currency,
+                    "account": (r.config or {}).get("account"),
+                    "webhook_url": (r.config or {}).get("webhook_url") if (r.config or {}).get("webhook_secret_enc") else None})
     return ok(out)
+
+
+@router.post("/providers/{code}/webhook", summary="ثبت یا چرخش وبهوک تأمین‌کننده")
+async def register_provider_webhook(code: str, request: Request, auth: Auth = Depends(require_perm("providers.manage")),
+                                    db: AsyncSession = Depends(get_db)):
+    from app.services import provider_webhooks
+    url = await provider_webhooks.register(db, code)
+    await log(db, request, auth, "provider.webhook_register", "provider", code, None, {"url": url})
+    await db.commit()
+    return ok({"url": url})
+
+
+@router.delete("/providers/{code}/webhook", summary="حذف وبهوک تأمین‌کننده")
+async def remove_provider_webhook(code: str, request: Request, auth: Auth = Depends(require_perm("providers.manage")),
+                                  db: AsyncSession = Depends(get_db)):
+    from app.services import provider_webhooks
+    removed = await provider_webhooks.remove(db, code)
+    await log(db, request, auth, "provider.webhook_remove", "provider", code, None, {"removed": removed})
+    await db.commit()
+    return ok({"removed": removed})
 
 
 @router.post("/providers/{code}/check", summary="بررسی اتصال و موجودی کیف پول تأمین‌کننده")
