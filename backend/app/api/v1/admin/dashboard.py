@@ -49,6 +49,29 @@ async def dashboard(auth: Auth = Depends(require_perm("dashboard.view")), db: As
     return ok(data)
 
 
+@router.get("/badges", summary="شمارنده‌های سبک منوی کنسول (فقط بخش‌های مجاز)")
+async def badges(auth: Auth = Depends(require_staff()), db: AsyncSession = Depends(get_db)):
+    """Counts of items waiting for staff action. Polled by the console shell, so it is a handful of indexed COUNTs only."""
+    from app.models import AffiliatePayout, Order, Ticket
+
+    perms = permissions_of(auth.user)
+
+    async def count(stmt) -> int:
+        return int((await db.execute(stmt)).scalar_one() or 0)
+
+    out: dict[str, int] = {}
+    if "orders.view" in perms:
+        out["orders_active"] = await count(select(func.count()).select_from(Order)
+                                           .where(Order.status.in_(("paid", "processing", "submitted_to_provider"))))
+        out["orders_failed"] = await count(select(func.count()).select_from(Order).where(Order.status == "failed"))
+    if "tickets.manage" in perms:
+        out["tickets_waiting"] = await count(select(func.count()).select_from(Ticket).where(Ticket.status.in_(("open", "waiting"))))
+    if "affiliates.manage" in perms:
+        out["payouts_requested"] = await count(select(func.count()).select_from(AffiliatePayout)
+                                               .where(AffiliatePayout.status == "requested"))
+    return ok(out)
+
+
 _FINANCIAL_KPIS = ("sales_today", "sales_month", "revenue_total", "profit_estimate", "wallet_liability", "payments_success")
 
 

@@ -234,3 +234,19 @@ async def test_dashboard_hides_money_from_non_finance_staff(client):
     _, fh = await make_user(roles=("finance_manager",), mfa=True)
     f = (await client.get("/api/v1/admin/dashboard", headers=fh)).json()["data"]
     assert f["finance_visible"] is True and "profit_estimate" in f
+
+
+@pytest.mark.asyncio
+async def test_console_badges_follow_permissions(client):
+    # Owner sees every counter; support only what it can act on; customers are refused.
+    _, oh = await make_user(roles=("owner",), mfa=True)
+    o = (await client.get("/api/v1/admin/badges", headers=oh)).json()["data"]
+    assert set(o) == {"orders_active", "orders_failed", "tickets_waiting", "payouts_requested"}
+    assert all(isinstance(v, int) and v >= 0 for v in o.values())
+    _, sh = await make_user(roles=("support",), mfa=True)
+    s = (await client.get("/api/v1/admin/badges", headers=sh)).json()["data"]
+    assert set(s) == {"orders_active", "orders_failed", "tickets_waiting"}
+    _, ch = await make_user()
+    assert (await client.get("/api/v1/admin/badges", headers=ch)).status_code == 403
+    _, nh = await make_user(roles=("owner",), mfa=False)
+    assert (await client.get("/api/v1/admin/badges", headers=nh)).status_code in (401, 403)
