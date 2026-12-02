@@ -12,7 +12,7 @@ const NAV = [
   ["/account/affiliate", "share", "همکاری در فروش"], ["/account/security", "shield", "امنیت و اتصال‌ها"],
 ] as const;
 
-export default function AccountLayout({ children }: { children: React.ReactNode }) {
+export function AccountShell({ children }: { children: React.ReactNode }) {
   return <RequireAuth><Shell>{children}</Shell></RequireAuth>;
 }
 
@@ -21,7 +21,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   const { user, unread } = useSession();
   return (
     <div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 px-3 py-6 md:px-4 md:py-8 lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside className="min-w-0 lg:sticky lg:top-44 lg:self-start">
+      <aside className="min-w-0 scrollbar-none lg:sticky lg:top-44 lg:max-h-[calc(100dvh-12rem)] lg:self-start lg:overflow-y-auto lg:pb-2">
         <div className="card hidden p-5 lg:block">
           <div className="flex items-center gap-3">
             <span className="clay-icon h-12 w-12 bg-gradient-to-br from-brand-400 to-brand-700 text-lg font-black text-white">{(user?.full_name || "ک").charAt(0)}</span>
