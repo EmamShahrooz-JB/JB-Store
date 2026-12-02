@@ -1,0 +1,125 @@
+from __future__ import annotations
+
+import logging
+import os
+import time
+import uuid
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+import orjson
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy.exc import DBAPIError
+
+from app.api.responses import ok
+from app.api.v1.router import api
+from app.core.config import settings
+from app.core.database import engine
+from app.core.errors import AppError, fa_validation_message
+from app.core.logging import log_event, setup_logging
+from app.core.redis import close_redis, get_redis
+from app.services import health as health_service
+
+class FastJSON(JSONResponse):
+    """orjson-backed JSON (handles datetime/UUID natively; money is already serialised as strings)."""
+    def render(self, content) -> bytes:
+        return orjson.dumps(content, option=orjson.OPT_NON_STR_KEYS)
+
+
+setup_logging("DEBUG" if settings.APP_DEBUG else "INFO")
+logger = logging.getLogger("api")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    os.makedirs(os.path.join(settings.UPLOAD_DIR, "products"), exist_ok=True)
+    log_event(logger, "startup", env=settings.APP_ENV, zarinpal=settings.zarinpal_enabled, irmarket=settings.irmarket_enabled,
+              sms=settings.sms_enabled, ai=settings.ai_enabled)
+    yield
+    await close_redis()
+    await engine.dispose()
+
+
+app = FastAPI(
+    title="JB-Store API", version="1.0.0", lifespan=lifespan, default_response_class=FastJSON,
+    description="API مرکزی فروشگاه JB Store — وب‌سایت، پنل مدیریت و ربات‌های تلگرام/بله همگی از این API استفاده می‌کنند.",
+    docs_url="/api/docs" if not settings.is_production else "/api/docs",
+    openapi_url="/api/openapi.json", redoc_url=None,
+)
+
+app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=True,
+                   allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+                   allow_headers=["Content-Type", "Authorization", "X-CSRF-Token", "Idempotency-Key"])
+
+
+@app.middleware("http")
+async def observe(request: Request, call_next):
+    rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
+    start = time.perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception:
+        logger.exception("unhandled", extra={"extra_data": {"rid": rid, "path": request.url.path}})
+        response = JSONResponse({"ok": False, "error": {"code": "server_error", "message": "خطای داخلی سرور"}}, status_code=500)
+    ms = (time.perf_counter() - start) * 1000
+    response.headers["X-Request-ID"] = rid
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    if settings.is_production:
+        response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains"
+    if request.url.path.startswith("/api/") and request.method != "GET":
+        response.headers["Cache-Control"] = "no-store"
+    if not request.url.path.startswith(("/health", "/api/docs", "/api/openapi")):
+        log_event(logger, "request", rid=rid, method=request.method, path=request.url.path, status=response.status_code, ms=round(ms, 1))
+        try:
+            minute = int(time.time() // 60)
+            pipe = get_redis().pipeline()
+            pipe.incr(f"metrics:req:{minute}")
+            pipe.expire(f"metrics:req:{minute}", 7200)
+            pipe.incrbyfloat(f"metrics:ms:{minute}", ms)
+            pipe.expire(f"metrics:ms:{minute}", 7200)
+            if response.status_code >= 500:
+                pipe.incr(f"metrics:err:{minute}")
+                pipe.expire(f"metrics:err:{minute}", 7200)
+            await pipe.execute()
+        except Exception:  # noqa: BLE001 — metrics must never break requests
+            pass
+    return response
+
+
+@app.exception_handler(AppError)
+async def app_error(_: Request, exc: AppError):
+    return FastJSON({"ok": False, "error": {"code": exc.code, "message": exc.message, "details": exc.details}}, status_code=exc.status_code)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(_: Request, exc: RequestValidationError):
+    details = [{"field": ".".join(str(p) for p in e["loc"][1:]), "message": fa_validation_message(e)} for e in exc.errors()]
+    return FastJSON({"ok": False, "error": {"code": "validation_error", "message": "اطلاعات ارسالی نامعتبر است.", "details": details}},
+                          status_code=422)
+
+
+@app.exception_handler(DBAPIError)
+async def db_error(_: Request, exc: DBAPIError):
+    logger.error("database error", extra={"extra_data": {"type": exc.__class__.__name__, "orig": str(exc.orig)[:200]}})
+    if "balance_non_negative" in str(exc.orig) or "coupon_usage_cap" in str(exc.orig) or "stock_non_negative" in str(exc.orig):
+        return FastJSON({"ok": False, "error": {"code": "conflict", "message": "عملیات به دلیل تداخل هم‌زمان انجام نشد. دوباره تلاش کنید."}}, status_code=409)
+    return FastJSON({"ok": False, "error": {"code": "server_error", "message": "خطای داخلی سرور"}}, status_code=500)
+
+
+app.include_router(api)
+
+
+@app.get("/health", tags=["health"], summary="سلامت سرویس‌ها")
+async def health():
+    data = await health_service.check()
+    return FastJSON(ok(data), status_code=200 if data["status"] == "ok" else 503)
+
+
+# Only product images are public. Ticket attachments are served via authorised endpoints.
+os.makedirs(os.path.join(settings.UPLOAD_DIR, "products"), exist_ok=True)
+app.mount("/uploads/products", StaticFiles(directory=os.path.join(settings.UPLOAD_DIR, "products")), name="product-images")
