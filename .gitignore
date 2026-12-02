@@ -1,0 +1,45 @@
+# ─── secrets (never commit) ────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+
+# ─── python ────────────────────────────────────────────────
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ─── node / next.js ────────────────────────────────────────
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+npm-debug.log*
+
+# ─── runtime data ──────────────────────────────────────────
+backend/var/
+backups/*
+!backups/.gitkeep
+*.log
+
+# ─── generated / ephemeral ─────────────────────────────────
+# Colab notebook is generated from the source by tools/build_colab_notebook.py
+colab/*.ipynb
+# temporary TryCloudflare URLs change on every run
+colab/current_*_url.txt
+
+# ─── OS / editors ──────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
