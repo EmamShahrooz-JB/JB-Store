@@ -1,0 +1,186 @@
+"use client";
+import Link from "next/link";
+import { useAdmin, RequirePerm } from "@/components/admin/AdminRoot";
+import { AreaChart, BarList, ErrorLine, Kpi, Loading, PageHeader, Panel, fillDays, useAction, useAdminData } from "@/components/admin/kit";
+import { api } from "@/lib/api";
+import { faDateTime, faDigits, groupDigits, toman } from "@/lib/format";
+import { Icon } from "@/components/Icon";
+import { useState } from "react";
+
+type Svc = { status: string; latency_ms?: number; last_seen_s?: number; queue?: { queued: number; failed: number }; error?: string };
+type Dash = {
+  // Money fields are omitted by the API for staff without finance.view (finance_visible=false).
+  finance_visible: boolean;
+  users_total: number; users_today: number; orders_total: number; orders_today: number; sales_today?: string; sales_month?: string;
+  revenue_total?: string; profit_estimate?: string; orders_pending: number; orders_failed: number; payments_success?: number;
+  wallet_liability?: string; tickets_open: number;
+  providers: { code: string; name: string; active: boolean; ok: boolean | null; checked_at: string | null; balance: string | null; currency: string | null; error: string | null }[];
+  charts: {
+    daily: { date: string; orders: number; sales?: string; profit?: string }[];
+    monthly: { month: string; orders: number; sales: string }[];
+    new_users: { date: string; count: number }[];
+    top_products: { title: string; quantity: number; sales?: string }[];
+    payment_methods: { method: string; count: number; amount: string }[];
+  };
+  system: { status: string; env: string; services: Record<string, Svc> & { features: Record<string, boolean>; system?: Record<string, number> } };
+};
+
+const SVC_FA: Record<string, string> = { database: "پایگاه داده", redis: "Redis", worker: "پردازشگر صف", telegram_bot: "ربات تلگرام", bale_bot: "ربات بله" };
+const FEAT_FA: Record<string, string> = { zarinpal: "زرین‌پال", irmarket: "IRMarket", sms: "پیامک", ai: "هوش مصنوعی", email: "ایمیل", telegram: "تلگرام", bale: "بله" };
+const METHOD_FA: Record<string, string> = { wallet: "کیف پول", zarinpal: "زرین‌پال" };
+
+export default function DashboardPage() {
+  return <RequirePerm perm={["dashboard.view"]}><Dashboard /></RequirePerm>;
+}
+
+function Dashboard() {
+  const { href, can } = useAdmin();
+  const { data: d, error, loading, reload } = useAdminData<Dash>("/admin/dashboard");
+  const [range, setRange] = useState<7 | 30>(30);
+  if (loading && !d) return <Loading />;
+  if (error) return <ErrorLine text={error} onRetry={reload} />;
+  if (!d) return null;
+
+  const fin = d.finance_visible !== false;
+  const sales = fin
+    ? fillDays(d.charts.daily, range, (r) => ({ value: r ? Number(r.sales ?? 0) : 0, sub: r ? Number(r.profit ?? 0) : 0 }))
+    : fillDays(d.charts.daily, range, (r) => ({ value: r ? r.orders : 0 }));
+  const users = fillDays(d.charts.new_users, range, (r) => ({ value: r ? r.count : 0 }));
+  const s = d.system.services;
+
+  return (
+    <>
+      <PageHeader title="داشبورد" subtitle={`آخرین به‌روزرسانی: ${faDateTime(new Date().toISOString())}`}
+        actions={<button className="btn-outline h-10" onClick={reload}><Icon name="refresh" className="h-4 w-4" />به‌روزرسانی</button>} />
+
+      {d.system.status !== "ok" && <div className="mb-5"><ErrorLine text="برخی سرویس‌های اصلی در دسترس نیستند. بخش «وضعیت سیستم» را بررسی کنید." /></div>}
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {fin ? (
+          <>
+            <Kpi label="فروش امروز" value={toman(d.sales_today ?? "0")} hint={`${faDigits(d.orders_today)} سفارش امروز`} icon="coin" tone="brand" />
+            <Kpi label="فروش این ماه" value={toman(d.sales_month ?? "0")} hint="سفارش‌های پرداخت‌شده" icon="chart" tone="brand" />
+            <Kpi label="درآمد کل (تکمیل‌شده)" value={toman(d.revenue_total ?? "0")} hint={<>سود تخمینی: {toman(d.profit_estimate ?? "0")} · {faDigits(d.payments_success ?? 0)} پرداخت موفق</>} icon="wallet" />
+            <Kpi label="بدهی کیف پول کاربران" value={toman(d.wallet_liability ?? "0")} hint="مجموع موجودی کیف پول‌ها" icon="shield" tone="sun" />
+          </>
+        ) : (
+          <>
+            <Kpi label="سفارش امروز" value={faDigits(d.orders_today)} hint="ثبت‌شده از همه کانال‌ها" icon="coin" tone="brand" />
+            <Kpi label="کل سفارش‌ها" value={faDigits(d.orders_total)} hint="از ابتدای راه‌اندازی" icon="chart" tone="brand" />
+          </>
+        )}
+        <Kpi label="کاربران" value={faDigits(d.users_total)} hint={`${faDigits(d.users_today)} عضو جدید امروز`} icon="users" />
+        <Kpi label="سفارش در جریان" value={<Link href={href("/orders?status=processing")} className="hover:underline">{faDigits(d.orders_pending)}</Link>} hint="پرداخت‌شده / در حال پردازش" icon="clock" tone="sun" />
+        <Kpi label="سفارش ناموفق" value={<Link href={href("/orders?status=failed")} className="hover:underline">{faDigits(d.orders_failed)}</Link>} hint="نیازمند بررسی" icon="alert" tone={d.orders_failed ? "danger" : "ink"} />
+        <Kpi label="تیکت باز" value={<Link href={href("/tickets")} className="hover:underline">{faDigits(d.tickets_open)}</Link>} hint="باز یا در انتظار پاسخ پشتیبانی" icon="ticket" />
+      </div>
+
+      <div className="mt-5 grid gap-5 xl:grid-cols-3">
+        <Panel className="xl:col-span-2" title={fin ? "فروش و سود روزانه" : "تعداد سفارش روزانه"}
+          actions={<div className="flex rounded-lg bg-ink-100 p-0.5 text-xs">{([7, 30] as const).map((r) => (
+            <button key={r} onClick={() => setRange(r)} className={`rounded-md px-3 py-1 ${range === r ? "bg-white font-bold shadow-sm" : "text-ink-500"}`}>{faDigits(r)} روز</button>
+          ))}</div>}>
+          <AreaChart points={sales} format={(v) => (fin ? toman(Math.round(v)) : `${faDigits(v)} سفارش`)} />
+          {fin && <div className="mt-2 flex gap-4 text-xs text-ink-500">
+            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-4 rounded bg-brand-600" />فروش</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-0.5 w-4 border-t-2 border-dashed border-sun-500" />سود تخمینی</span>
+          </div>}
+        </Panel>
+        <Panel title="کاربران جدید">
+          <AreaChart points={users} height={260} format={(v) => `${faDigits(v)} کاربر`} />
+        </Panel>
+      </div>
+
+      <div className={`mt-5 grid gap-5 ${fin ? "lg:grid-cols-3" : "lg:grid-cols-1"}`}>
+        <Panel title="پرفروش‌ترین محصولات (تکمیل‌شده)">
+          <BarList rows={d.charts.top_products.map((p) => ({ label: p.title, value: p.quantity, extra: p.sales ? <span className="text-ink-400">· {toman(p.sales)}</span> : undefined }))} format={(v) => `${faDigits(v)} عدد`} />
+        </Panel>
+        {fin && <><Panel title="روش‌های پرداخت موفق">
+          <BarList rows={d.charts.payment_methods.map((m) => ({ label: METHOD_FA[m.method] || m.method, value: Number(m.amount), extra: <span className="text-ink-400">· {faDigits(m.count)} تراکنش</span> }))}
+            format={(v) => toman(v)} />
+        </Panel>
+        <Panel title="فروش ماهانه">
+          <BarList rows={d.charts.monthly.slice(-6).reverse().map((m) => ({ label: faDigits(m.month), value: Number(m.sales), extra: <span className="text-ink-400">· {faDigits(m.orders)} سفارش</span> }))}
+            format={(v) => toman(v)} />
+        </Panel></>}
+      </div>
+
+      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+        <Panel title="وضعیت سیستم" actions={<span className={`chip ${d.system.status === "ok" ? "bg-brand-50 text-brand-700" : "bg-danger-50 text-danger-600"}`}>{d.system.status === "ok" ? "سالم" : "اختلال"} · {d.system.env}</span>}>
+          <ul className="divide-y divide-ink-100 text-sm">
+            {Object.keys(SVC_FA).map((k) => {
+              const v = s[k] as Svc | undefined;
+              const st = v?.status || "unknown";
+              const tone = st === "ok" ? "bg-brand-500" : st === "disabled" ? "bg-ink-300" : st === "stale" ? "bg-sun-500" : "bg-danger-600";
+              return (
+                <li key={k} className="flex items-center justify-between py-2.5">
+                  <span className="flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-full ${tone}`} />{SVC_FA[k]}</span>
+                  <span className="text-xs text-ink-500">
+                    {st === "disabled" ? "پیکربندی نشده" : st === "ok" ? "فعال" : st === "stale" ? "تأخیر در پاسخ" : st === "down" ? "قطع" : "نامشخص"}
+                    {v?.latency_ms !== undefined && ` · ${faDigits(v.latency_ms)}ms`}
+                    {v?.queue && ` · صف: ${faDigits(v.queue.queued)} / ناموفق: ${faDigits(v.queue.failed)}`}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {s.system && "cpu_load_1m" in s.system && (
+            <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
+              <Meter label="بار CPU" value={(s.system.cpu_load_1m / Math.max(1, s.system.cpu_count)) * 100} text={faDigits(s.system.cpu_load_1m.toFixed(2))} />
+              <Meter label="حافظه" value={s.system.mem_used_percent} text={`${faDigits(s.system.mem_used_percent)}٪`} />
+              <Meter label="دیسک" value={s.system.disk_used_percent} text={`${faDigits(s.system.disk_used_percent)}٪ · ${faDigits(s.system.disk_free_gb)}GB آزاد`} />
+            </div>
+          )}
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {Object.entries(s.features).map(([k, on]) => (
+              <span key={k} className={`chip ${on ? "bg-brand-50 text-brand-700" : "bg-ink-100 text-ink-500"}`}>{FEAT_FA[k] || k}: {on ? "فعال" : "غیرفعال"}</span>
+            ))}
+          </div>
+        </Panel>
+        <ProvidersPanel providers={d.providers} canManage={can("providers.manage")} onChanged={reload} />
+      </div>
+    </>
+  );
+}
+
+function Meter({ label, value, text }: { label: string; value: number; text: string }) {
+  const tone = value > 85 ? "bg-danger-600" : value > 65 ? "bg-sun-500" : "bg-brand-500";
+  return (
+    <div className="rounded-xl bg-ink-50 p-3">
+      <div className="text-ink-500">{label}</div>
+      <div className="my-2 h-1.5 rounded-full bg-ink-200"><div className={`h-1.5 rounded-full ${tone}`} style={{ width: `${Math.min(100, value)}%` }} /></div>
+      <div className="ltr font-bold text-ink-800">{text}</div>
+    </div>
+  );
+}
+
+function ProvidersPanel({ providers, canManage, onChanged }: { providers: Dash["providers"]; canManage: boolean; onChanged: () => void }) {
+  const { href } = useAdmin();
+  const { run, busy } = useAction();
+  return (
+    <Panel title="تأمین‌کنندگان" actions={canManage && <Link href={href("/providers")} className="text-xs font-bold text-brand-700">مدیریت</Link>}>
+      {!providers.length ? <p className="text-sm text-ink-400">تأمین‌کننده‌ای ثبت نشده است.</p> : (
+        <ul className="space-y-3">
+          {providers.map((p) => (
+            <li key={p.code} className="rounded-xl border border-ink-100 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="font-bold">{p.name} <span className="ltr text-xs font-normal text-ink-400">{p.code}</span></div>
+                <span className={`chip ${!p.active ? "bg-ink-100 text-ink-500" : p.ok ? "bg-brand-50 text-brand-700" : p.ok === false ? "bg-danger-50 text-danger-600" : "bg-sun-100 text-sun-600"}`}>
+                  {!p.active ? "غیرفعال" : p.ok ? "متصل" : p.ok === false ? "خطا" : "بررسی نشده"}
+                </span>
+              </div>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-ink-500">
+                <span>موجودی: {p.balance !== null ? <b className="ltr text-ink-800">{groupDigits(p.balance)} {p.currency}</b> : "—"} · آخرین بررسی: {faDateTime(p.checked_at)}</span>
+                {canManage && <button className="btn-ghost h-8 px-2 text-xs" disabled={busy}
+                  onClick={async () => { if (await run(() => api(`/admin/providers/${p.code}/check`, { method: "POST" }), "بررسی انجام شد.")) onChanged(); }}>
+                  <Icon name="refresh" className="h-3.5 w-3.5" />بررسی اتصال
+                </button>}
+              </div>
+              {p.error && <div className="mt-2 rounded-lg bg-danger-50 p-2 text-xs text-danger-600">{p.error}</div>}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}

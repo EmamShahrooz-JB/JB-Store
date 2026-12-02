@@ -1,0 +1,126 @@
+"use client";
+import { useEffect, useState } from "react";
+import { RequirePerm } from "@/components/admin/AdminRoot";
+import { ErrorLine, Field, Loading, PageHeader, Panel, useAction, useAdminData } from "@/components/admin/kit";
+import { Icon } from "@/components/Icon";
+import { Spinner } from "@/components/ui";
+import { api } from "@/lib/api";
+
+type Banner = { title: string; subtitle?: string; link?: string; image_url?: string };
+type Contact = { phone?: string; email?: string; address?: string; hours?: string; telegram?: string; bale?: string };
+type PageC = { title: string; body: string };
+type Store = { banners: Banner[]; contact: Contact; pages: Record<string, PageC | string>; [k: string]: unknown };
+
+const PAGES: [string, string, string][] = [
+  ["about", "درباره ما", "پاراگراف‌ها را با یک خط خالی جدا کنید. «## » در ابتدای خط = تیتر."],
+  ["terms", "قوانین و مقررات", "«## » = تیتر، «- » = آیتم فهرست."],
+  ["privacy", "حریم خصوصی", "«## » = تیتر، «- » = آیتم فهرست."],
+  ["faq", "سؤالات متداول", "هر سؤال یک بلوک: خط اول سؤال، خطوط بعد پاسخ؛ بلوک‌ها را با یک خط خالی جدا کنید."],
+];
+
+export default function ContentPage() {
+  return <RequirePerm perm={["settings.manage"]}><Content /></RequirePerm>;
+}
+
+function Content() {
+  const { data, error, loading, reload } = useAdminData<{ store: Store }>("/admin/settings");
+  if (loading && !data) return <Loading />;
+  if (error || !data) return <ErrorLine text={error || "خطا"} onRetry={reload} />;
+  return <Editor store={data.store} onSaved={reload} />;
+}
+
+function Editor({ store, onSaved }: { store: Store; onSaved: () => void }) {
+  const [banners, setBanners] = useState<Banner[]>(store.banners || []);
+  const [contact, setContact] = useState<Contact>(store.contact || {});
+  const [pages, setPages] = useState<Record<string, PageC>>({});
+  const [tab, setTab] = useState("about");
+  const [loadedPages, setLoadedPages] = useState(false);
+  const { run, busy } = useAction();
+
+  // Prefill each page with what the store currently shows (owner override or built-in default).
+  useEffect(() => {
+    let alive = true;
+    Promise.all(PAGES.map(([k]) => api<{ content: PageC | string }>(`/pages/${k}`).then((r) => [k, r.content] as const).catch(() => [k, ""] as const))).then((rows) => {
+      if (!alive) return;
+      const out: Record<string, PageC> = {};
+      rows.forEach(([k, c]) => { out[k] = typeof c === "string" ? { title: PAGES.find((p) => p[0] === k)![1], body: c } : c; });
+      setPages(out);
+      setLoadedPages(true);
+    });
+    return () => { alive = false; };
+  }, []);
+
+  const save = async (patch: Partial<Store>, msg: string) => {
+    // PUT replaces the whole "store" value, so always send every sub-key.
+    const value = { ...store, banners, contact, pages: { ...(store.pages || {}) }, ...patch };
+    if (await run(() => api("/admin/settings/store", { method: "PUT", body: { value } }), msg)) onSaved();
+  };
+  const cleanBanners = banners.map((b) => Object.fromEntries(Object.entries(b).filter(([, v]) => v && String(v).trim())) as Banner).filter((b) => b.title);
+  const linkOk = (l?: string) => !l || l.startsWith("/") || /^https:\/\//.test(l);
+
+  return (
+    <>
+      <PageHeader title="محتوای فروشگاه" subtitle="تغییرات حداکثر ظرف ۲ دقیقه در فروشگاه نمایش داده می‌شود (کش صفحات)." />
+      <div className="grid gap-5 xl:grid-cols-2">
+        <Panel title="بنر صفحه اصلی" actions={<>
+          <button className="btn-ghost h-9 text-xs" onClick={() => setBanners([...banners, { title: "" }])}><Icon name="plus" className="h-4 w-4" />افزودن</button>
+          <button className="btn-primary h-9 text-xs" disabled={busy || !banners.every((b) => linkOk(b.link) && linkOk(b.image_url))} onClick={() => save({ banners: cleanBanners }, "بنرها ذخیره شد.")}>ذخیره</button>
+        </>}>
+          <p className="mb-3 text-xs leading-6 text-ink-500">اولین بنر در بخش بالای صفحه اصلی نمایش داده می‌شود. اگر بنری نباشد، متن پیش‌فرض نمایش داده می‌شود. لینک‌ها باید با «/» یا https شروع شوند.</p>
+          {!banners.length && <p className="text-sm text-ink-400">بنری تعریف نشده است.</p>}
+          <div className="space-y-3">
+            {banners.map((b, i) => {
+              const set = (p: Partial<Banner>) => setBanners(banners.map((x, j) => (j === i ? { ...x, ...p } : x)));
+              return (
+                <div key={i} className="rounded-xl border border-ink-100 p-3">
+                  <div className="mb-2 flex items-center justify-between text-xs font-bold text-ink-500">
+                    <span>بنر {i + 1}{i === 0 && " (نمایش در صفحه اصلی)"}</span>
+                    <div className="flex gap-1">
+                      {i > 0 && <button className="btn-ghost h-7 px-2" onClick={() => { const a = [...banners]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; setBanners(a); }} aria-label="بالا">↑</button>}
+                      <button className="btn-ghost h-7 px-2 text-danger-600" onClick={() => setBanners(banners.filter((_, j) => j !== i))} aria-label="حذف"><Icon name="trash" className="h-4 w-4" /></button>
+                    </div>
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <input className="input" placeholder="عنوان *" value={b.title} onChange={(e) => set({ title: e.target.value })} />
+                    <input className={`input ltr ${linkOk(b.link) ? "" : "border-danger-600"}`} placeholder="/products?category=..." value={b.link || ""} onChange={(e) => set({ link: e.target.value })} />
+                    <textarea className="input h-16 py-2 sm:col-span-2" placeholder="زیرعنوان" value={b.subtitle || ""} onChange={(e) => set({ subtitle: e.target.value })} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Panel>
+
+        <Panel title="اطلاعات تماس" actions={<button className="btn-primary h-9 text-xs" disabled={busy} onClick={() => save({ contact }, "اطلاعات تماس ذخیره شد.")}>ذخیره</button>}>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="تلفن"><input className="input ltr" value={contact.phone || ""} onChange={(e) => setContact({ ...contact, phone: e.target.value })} /></Field>
+            <Field label="ایمیل"><input className="input ltr" type="email" value={contact.email || ""} onChange={(e) => setContact({ ...contact, email: e.target.value })} /></Field>
+            <Field label="تلگرام (نام کاربری)"><input className="input ltr" value={contact.telegram || ""} onChange={(e) => setContact({ ...contact, telegram: e.target.value })} /></Field>
+            <Field label="بله (نام کاربری)"><input className="input ltr" value={contact.bale || ""} onChange={(e) => setContact({ ...contact, bale: e.target.value })} /></Field>
+            <Field label="ساعات پاسخگویی" className="sm:col-span-2"><input className="input" value={contact.hours || ""} onChange={(e) => setContact({ ...contact, hours: e.target.value })} /></Field>
+            <Field label="آدرس" className="sm:col-span-2"><textarea className="input h-20 py-2" value={contact.address || ""} onChange={(e) => setContact({ ...contact, address: e.target.value })} /></Field>
+          </div>
+        </Panel>
+      </div>
+
+      <Panel title="صفحات متنی" className="mt-5" actions={
+        <button className="btn-primary h-9 text-xs" disabled={busy || !loadedPages || !pages[tab]?.title?.trim() || !pages[tab]?.body?.trim()}
+          onClick={() => save({ pages: { ...(store.pages || {}), [tab]: pages[tab] } }, "صفحه ذخیره شد.")}>
+          {busy ? <Spinner className="h-4 w-4" /> : "ذخیره این صفحه"}
+        </button>}>
+        <div className="mb-4 flex flex-wrap gap-1">
+          {PAGES.map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`rounded-lg px-3 py-1.5 text-sm font-bold ${tab === k ? "bg-ink-950 text-white" : "bg-ink-50 text-ink-600"}`}>{l}</button>)}
+          <a className="btn-ghost mr-auto h-8 text-xs" href={`/${tab}`} target="_blank" rel="noreferrer"><Icon name="external" className="h-4 w-4" />مشاهده</a>
+        </div>
+        {!loadedPages ? <Loading /> : (
+          <div className="grid gap-3">
+            <Field label="عنوان"><input className="input" value={pages[tab]?.title || ""} onChange={(e) => setPages({ ...pages, [tab]: { ...pages[tab], title: e.target.value } })} /></Field>
+            <Field label="متن" hint={PAGES.find((p) => p[0] === tab)?.[2]}>
+              <textarea className="input h-96 py-3 leading-8" value={pages[tab]?.body || ""} onChange={(e) => setPages({ ...pages, [tab]: { ...pages[tab], body: e.target.value } })} />
+            </Field>
+          </div>
+        )}
+      </Panel>
+    </>
+  );
+}
