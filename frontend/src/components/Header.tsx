@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { NAV_FALLBACK, isExternal, type NavLink } from "@/lib/navigation";
 import type { Category } from "@/lib/types";
 import { faDigits } from "@/lib/format";
 import { Icon } from "./Icon";
@@ -9,7 +10,12 @@ import { LiveSearch } from "./LiveSearch";
 import { Logo } from "./Logo";
 import { useSession } from "./providers";
 
-export function Header({ categories }: { categories: Category[] }) {
+// Fixed utility destinations in the mobile drawer (the admin-editable header links are listed above them).
+const DRAWER_TOOLS: [string, string][] = [["/categories", "همه دسته‌بندی‌ها"], ["/brands", "برندها"], ["/new", "تازه‌ها"], ["/offers", "پیشنهادهای ویژه"],
+  ["/campaigns", "جشنواره‌ها"], ["/coupons", "کدهای تخفیف"], ["/compare", "مقایسهٔ محصولات"], ["/recently-viewed", "بازدیدهای اخیر"], ["/track", "پیگیری سفارش"],
+  ["/support/chat", "پشتیبانی آنلاین"], ["/faq", "سؤالات متداول"], ["/about", "درباره ما"], ["/contact", "تماس با ما"]];
+
+export function Header({ categories, links = NAV_FALLBACK.header_links }: { categories: Category[]; links?: NavLink[] }) {
   const { user, loading, cartCount, unread, logout } = useSession();
   const router = useRouter();
   const pathname = usePathname();
@@ -109,14 +115,17 @@ export function Header({ categories }: { categories: Category[] }) {
             </Link>
           ))}
           <span className="mr-auto" />
-          <Link href="/best-sellers" className={`flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold transition ${pathname === "/best-sellers" ? "bg-brand-50 text-brand-700" : "text-ink-500 hover:bg-white hover:shadow-[var(--shadow-soft)]"}`}>
-            <Icon name="fire" className="h-4 w-4 text-danger-500" /> پرفروش‌ها
-          </Link>
-          <Link href="/sale" className="flex items-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-l from-danger-50 to-sun-100 px-3.5 py-1.5 font-bold text-danger-600 transition hover:scale-105">
-            <Icon name="percent" className="h-4 w-4" /> حراج و تخفیف‌ها
-          </Link>
-          <Link href="/blog" className={`whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold transition ${pathname?.startsWith("/blog") ? "bg-brand-50 text-brand-700" : "text-ink-500 hover:bg-white hover:shadow-[var(--shadow-soft)]"}`}>مجله</Link>
-          <Link href="/help" className={`flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold transition ${pathname === "/help" ? "bg-brand-50 text-brand-700" : "text-ink-500 hover:bg-white hover:shadow-[var(--shadow-soft)]"}`}><Icon name="question" className="h-4 w-4" />راهنما</Link>
+          {links.map((l) => {
+            const ext = isExternal(l.href);
+            const active = !ext && (l.href === "/" ? pathname === "/" : pathname === l.href || pathname?.startsWith(l.href + "/"));
+            const cls = l.highlight
+              ? "flex items-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-l from-danger-50 to-sun-100 px-3.5 py-1.5 font-bold text-danger-600 transition hover:scale-105"
+              : `flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold transition ${active ? "bg-brand-50 text-brand-700" : "text-ink-500 hover:bg-white hover:shadow-[var(--shadow-soft)]"}`;
+            const inner = <>{l.highlight && <Icon name="percent" className="h-4 w-4" />}{l.label}</>;
+            return ext
+              ? <a key={l.href + l.label} href={l.href} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>
+              : <Link key={l.href + l.label} href={l.href} className={cls} aria-current={active ? "page" : undefined}>{inner}</Link>;
+          })}
         </nav>
       </div>
 
@@ -136,8 +145,11 @@ export function Header({ categories }: { categories: Category[] }) {
                 <Link key={c.id} href={`/category/${c.slug}`} style={{ animationDelay: `${i * 50 + 120}ms` }} className="animate-rise block rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-700 transition hover:bg-white hover:shadow-[var(--shadow-soft)]">{c.name}</Link>
               ))}
               <div className="my-3 border-t-2 border-dashed border-ink-100" />
-              {[["/categories", "همه دسته‌بندی‌ها"], ["/best-sellers", "پرفروش‌ترین‌ها"], ["/new", "تازه‌ها"], ["/sale", "حراج و تخفیف‌ها"], ["/offers", "پیشنهادهای ویژه"],
-                ["/compare", "مقایسهٔ محصولات"], ["/recently-viewed", "بازدیدهای اخیر"], ["/blog", "مجلهٔ JB"], ["/track", "پیگیری سفارش"], ["/help", "مرکز راهنما"], ["/support/chat", "پشتیبانی آنلاین"], ["/faq", "سؤالات متداول"], ["/why-jb", "چرا JB Store"], ["/about", "درباره ما"], ["/contact", "تماس با ما"]].map(([h, l]) => (
+              {links.map((l) => isExternal(l.href)
+                ? <a key={l.href + l.label} href={l.href} target="_blank" rel="noopener noreferrer" className="block rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-700 transition hover:bg-white hover:shadow-[var(--shadow-soft)]">{l.label}</a>
+                : <Link key={l.href + l.label} href={l.href} className={`block rounded-2xl px-3 py-2.5 text-sm font-semibold transition hover:bg-white hover:shadow-[var(--shadow-soft)] ${l.highlight ? "text-danger-600" : "text-ink-700"}`}>{l.label}</Link>)}
+              <div className="my-3 border-t-2 border-dashed border-ink-100" />
+              {DRAWER_TOOLS.filter(([h]) => !links.some((l) => l.href === h)).map(([h, l]) => (
                 <Link key={h} href={h} className="block rounded-2xl px-3 py-2.5 text-sm text-ink-600 transition hover:bg-white hover:shadow-[var(--shadow-soft)]">{l}</Link>
               ))}
             </div>

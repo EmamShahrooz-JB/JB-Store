@@ -11,7 +11,7 @@ export const revalidate = 600;
 export default async function SitemapPage() {
   const [{ categories, products }, blogCats] = await Promise.all([catalogIndex(), serverGet<BlogCategory[]>("/blog/categories", 600)]);
   const groups = Array.from(new Set(STATIC_PAGES.map((p) => p.group)));
-  const account: [string, string][] = [["/login", "ورود / ثبت‌نام"], ["/account", "پیشخوان حساب"], ["/account/orders", "سفارش‌های من"], ["/account/wishlist", "علاقه‌مندی‌ها"],
+  const account: [string, string][] = [["/login", "ورود / ثبت‌نام"], ["/account", "پیشخوان حساب"], ["/account/orders", "سفارش‌های من"], ["/account/refunds", "بازگشت وجه"], ["/account/coupons", "کدهای تخفیف من"], ["/account/wishlist", "علاقه‌مندی‌ها"],
     ["/account/alerts", "اطلاع‌رسانی موجودی"], ["/account/wallet", "کیف پول"], ["/account/club", "باشگاه مشتریان"], ["/account/tickets", "تیکت‌های پشتیبانی"],
     ["/account/notifications", "اعلان‌ها"], ["/account/affiliate", "همکاری در فروش"], ["/account/security", "امنیت حساب"], ["/cart", "سبد خرید"], ["/compare", "مقایسهٔ محصولات"], ["/recently-viewed", "بازدیدهای اخیر"], ["/feedback?type=bug", "گزارش مشکل"]];
   const byCat = new Map<string, typeof products>();

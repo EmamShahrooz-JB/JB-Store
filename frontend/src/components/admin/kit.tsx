@@ -72,6 +72,8 @@ export function useAction() {
     try {
       const r = await fn();
       if (success) toast("success", success);
+      // Staff actions (approve, answer, decide…) change the sidebar counters — ask them to refresh now.
+      window.dispatchEvent(new Event("jb:badges"));
       return r;
     } catch (e) {
       maybeReauth(e);
@@ -340,7 +342,7 @@ export function ConfirmAction({ open, onClose, title, text, confirmLabel, danger
 }
 
 // ------------------------------------------------------------------ form helpers
-export function Field({ label, hint, children, className = "" }: { label: string; hint?: string; children: React.ReactNode; className?: string }) {
+export function Field({ label, hint, children, className = "" }: { label: string; hint?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
     <div className={className}>
       <label className="label">{label}</label>

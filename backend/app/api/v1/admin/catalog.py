@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from datetime import datetime
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, File, Query, Request, UploadFile
@@ -15,7 +14,6 @@ from app.api.v1.admin.common import log
 from app.core.database import get_db
 from app.core.errors import Conflict, NotFound
 from app.models import Category, Product, ProductImage, ProductVariant, Provider, ProviderProduct
-from app.providers.base import ProviderError
 from app.providers.registry import get_provider
 from app.schemas import serializers as S
 from app.services import pricing
@@ -66,6 +64,7 @@ class ProductIn(BaseModel):
     title: str = Field(min_length=2, max_length=200)
     slug: str | None = Field(default=None, max_length=160)
     category_id: int | None = None
+    brand_id: int | None = None
     short_description: str | None = Field(default=None, max_length=300)
     description: str | None = None
     image_url: str | None = Field(default=None, max_length=500)
@@ -100,7 +99,7 @@ def _admin_product(p: Product, q) -> dict:
               "discount_percent_manual": str(p.discount_percent) if p.discount_percent is not None else None, "stock": p.stock,
               "allow_quantity": p.allow_quantity, "max_per_order": p.max_per_order, "description": p.description,
               "specs": p.specs or [], "required_fields": p.required_fields or [], "sales_count": p.sales_count,
-              "category_id": p.category_id, "price_error": q.reason, "deleted": p.deleted_at is not None,
+              "category_id": p.category_id, "brand_id": p.brand_id, "price_error": q.reason, "deleted": p.deleted_at is not None,
               "images": [{"id": i.id, "url": i.url, "alt": i.alt} for i in p.images],
               "variants": [{"id": v.id, "title": v.title, "sku": v.sku, "provider_external_id": v.provider_external_id,
                             "cost_price": str(v.cost_price) if v.cost_price is not None else None, "fixed_price": S.money(v.fixed_price),
@@ -109,7 +108,7 @@ def _admin_product(p: Product, q) -> dict:
     return d
 
 
-_SNAPSHOT_FIELDS = ("title", "slug", "status", "is_visible", "is_featured", "category_id", "cost_price", "cost_currency",
+_SNAPSHOT_FIELDS = ("title", "slug", "status", "is_visible", "is_featured", "category_id", "brand_id", "cost_price", "cost_currency",
                    "profit_percent", "extra_fee", "fixed_price", "discount_percent", "compare_at_price", "stock",
                    "max_per_order", "fulfillment_type", "provider_id", "provider_product_id", "specs", "required_fields")
 
@@ -257,6 +256,11 @@ async def _apply(db: AsyncSession, p: Product, body: ProductIn) -> None:
         p.provider_id, p.provider_product_id = None, None
     if body.category_id and not await db.get(Category, body.category_id):
         raise NotFound("دسته‌بندی یافت نشد.")
+    if body.brand_id:
+        from app.models import Brand
+        b = await db.get(Brand, body.brand_id)
+        if not b or b.deleted_at is not None:
+            raise NotFound("برند یافت نشد.")
     existing = {v.id: v for v in p.variants} if p.id else {}
     keep = set()
     for vin in body.variants:

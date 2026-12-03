@@ -1,16 +1,14 @@
 """Public content: blog, help-center index, store status (maintenance) and public trust stats."""
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Query, Request
-from sqlalchemy import func, or_, select, update
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import client_ip
 from app.api.responses import ok, page_meta
 from app.api.v1.catalog import _cards, _visible, normalize_q
 from app.core.database import get_db
-from app.core.errors import NotFound, RateLimited
-from app.core.ratelimit import hit
+from app.core.errors import NotFound
 from app.models import BlogAuthor, BlogCategory, BlogPost, Category, Order, Product, ProductReview
 from app.services import blog, site
 from app.services.settings_service import DEFAULT_PAGES, get_setting
@@ -26,6 +24,11 @@ PUBLIC_PAGES = ("about", "faq", "guide", "delivery", "returns", "warranty", "pay
 @router.get("/site/status", summary="وضعیت فروشگاه (باز، در حال به‌روزرسانی، غیرفعال)")
 async def site_status(db: AsyncSession = Depends(get_db)):
     return ok(await site.status(db))
+
+
+@router.get("/site/navigation", summary="منوی سربرگ و ستون‌های فوتر")
+async def site_navigation(db: AsyncSession = Depends(get_db)):
+    return ok(await get_setting(db, "navigation"))
 
 
 @router.get("/stats/public", summary="آمار واقعی و عمومی فروشگاه برای صفحهٔ چرا JB")
@@ -95,16 +98,11 @@ async def blog_posts(db: AsyncSession = Depends(get_db), category: str | None = 
 
 
 @router.get("/blog/posts/{slug}", summary="جزئیات مقاله + مطالب و محصولات مرتبط")
-async def blog_post(slug: str, request: Request, db: AsyncSession = Depends(get_db)):
+async def blog_post(slug: str, db: AsyncSession = Depends(get_db)):
     p = (await db.execute(_public().where(BlogPost.slug == slug))).unique().scalar_one_or_none()
     if not p:
         raise NotFound("مقاله یافت نشد.")
-    try:  # one view per visitor per hour; never fails the request
-        await hit(f"blogview:{client_ip(request)}:{p.id}", 1, 3600)
-        await db.execute(update(BlogPost).where(BlogPost.id == p.id).values(views=BlogPost.views + 1))
-        await db.commit()
-    except RateLimited:
-        pass
+    # views are counted by the browser via POST /track (SSR responses are cached, so counting here would undercount)
     rel_stmt = _public().where(BlogPost.id != p.id)
     rel_stmt = rel_stmt.where(BlogPost.category_id == p.category_id) if p.category_id else rel_stmt
     related = (await db.execute(rel_stmt.order_by(BlogPost.published_at.desc()).limit(3))).unique().scalars().all()

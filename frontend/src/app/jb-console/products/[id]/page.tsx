@@ -10,13 +10,13 @@ import { faDigits, groupDigits, toLatinDigits, toman } from "@/lib/format";
 
 type Variant = { id?: number | null; title: string; sku: string; provider_external_id: string; cost_price: string; fixed_price: string; stock: string; is_active: boolean };
 type Form = {
-  title: string; slug: string; category_id: string; short_description: string; description: string; image_url: string; status: "active" | "inactive";
+  title: string; slug: string; category_id: string; brand_id: string; short_description: string; description: string; image_url: string; status: "active" | "inactive";
   is_visible: boolean; is_featured: boolean; fulfillment_type: "manual" | "provider"; provider_product_id: number | null; cost_price: string; cost_currency: string;
   profit_percent: string; extra_fee: string; fixed_price: string; compare_at_price: string; discount_percent: string; stock: string; allow_quantity: boolean;
   max_per_order: string; delivery_time: string; specs: { label: string; value: string }[]; required_fields: { key: string; label: string; required: boolean; type?: string; placeholder?: string }[]; variants: Variant[];
 };
 type Product = {
-  id: number; title: string; slug: string; category_id: number | null; short_description: string | null; description: string | null; image_url: string | null; status: "active" | "inactive";
+  id: number; title: string; slug: string; category_id: number | null; brand_id?: number | null; short_description: string | null; description: string | null; image_url: string | null; status: "active" | "inactive";
   is_visible: boolean; is_featured: boolean; fulfillment_type: "manual" | "provider"; provider_product_id: number | null; provider_external_id: string | null; cost_price: string | null;
   cost_currency: string; profit_percent: string | null; extra_fee: string | null; fixed_price: string | null; compare_at_price_manual: string | null; discount_percent_manual: string | null;
   stock: number | null; allow_quantity: boolean; max_per_order: number; delivery_time: string | null; specs: { label: string; value: string }[]; required_fields: { key: string; label: string; required: boolean; type?: string; placeholder?: string }[];
@@ -27,7 +27,7 @@ type Preview = { price: string | null; compare_at_price: string | null; discount
   variants: { price: string | null; error: string | null }[]; rates: Record<string, string>; config: Record<string, string> };
 
 const EMPTY: Form = {
-  title: "", slug: "", category_id: "", short_description: "", description: "", image_url: "", status: "active", is_visible: true, is_featured: false,
+  title: "", slug: "", category_id: "", brand_id: "", short_description: "", description: "", image_url: "", status: "active", is_visible: true, is_featured: false,
   fulfillment_type: "manual", provider_product_id: null, cost_price: "", cost_currency: "USD", profit_percent: "", extra_fee: "0", fixed_price: "", compare_at_price: "",
   discount_percent: "", stock: "", allow_quantity: true, max_per_order: "10", delivery_time: "", specs: [], required_fields: [], variants: [],
 };
@@ -37,7 +37,7 @@ const num = (v: string) => { const t = toLatinDigits(v).trim(); return t === "" 
 
 function toForm(p: Product): Form {
   return {
-    title: p.title, slug: p.slug, category_id: s(p.category_id), short_description: s(p.short_description), description: s(p.description), image_url: s(p.image_url),
+    title: p.title, slug: p.slug, category_id: s(p.category_id), brand_id: s(p.brand_id ?? null), short_description: s(p.short_description), description: s(p.description), image_url: s(p.image_url),
     status: p.status, is_visible: p.is_visible, is_featured: p.is_featured, fulfillment_type: p.fulfillment_type, provider_product_id: p.provider_product_id,
     cost_price: s(p.cost_price), cost_currency: p.cost_currency || "USD", profit_percent: s(p.profit_percent), extra_fee: s(p.extra_fee) || "0", fixed_price: s(p.fixed_price),
     compare_at_price: s(p.compare_at_price_manual), discount_percent: s(p.discount_percent_manual), stock: s(p.stock), allow_quantity: p.allow_quantity,
@@ -48,7 +48,7 @@ function toForm(p: Product): Form {
 
 function toBody(f: Form) {
   return {
-    title: f.title.trim(), slug: f.slug.trim() || null, category_id: f.category_id ? Number(f.category_id) : null, short_description: f.short_description || null,
+    title: f.title.trim(), slug: f.slug.trim() || null, category_id: f.category_id ? Number(f.category_id) : null, brand_id: f.brand_id ? Number(f.brand_id) : null, short_description: f.short_description || null,
     description: f.description || null, image_url: f.image_url || null, status: f.status, is_visible: f.is_visible, is_featured: f.is_featured,
     fulfillment_type: f.fulfillment_type, provider_product_id: f.fulfillment_type === "provider" ? f.provider_product_id : null,
     cost_price: num(f.cost_price), cost_currency: f.cost_currency.toUpperCase(), profit_percent: num(f.profit_percent), extra_fee: num(f.extra_fee) || "0",
@@ -71,6 +71,7 @@ function Editor() {
   const { href } = useAdmin();
   const { data: p, error, loading, reload } = useAdminData<Product>(isNew ? null : `/admin/products/${id}`);
   const { data: cats } = useAdminData<{ id: number; name: string; parent_id: number | null }[]>("/admin/categories");
+  const { data: brands } = useAdminData<{ id: number; name: string; name_en: string | null; is_active: boolean; deleted: boolean }[]>("/admin/brands");
   const [f, setF] = useState<Form>(EMPTY);
   const [dirty, setDirty] = useState(false);
   const { run, busy } = useAction();
@@ -143,6 +144,12 @@ function Editor() {
                 <select className="input" value={f.category_id} onChange={(e) => up("category_id", e.target.value)}>
                   <option value="">بدون دسته</option>
                   {(cats || []).map((c) => <option key={c.id} value={c.id}>{c.parent_id ? "— " : ""}{c.name}</option>)}
+                </select>
+              </Field>
+              <Field label="برند" hint="برندها در بخش «برندها» تعریف می‌شوند.">
+                <select className="input" value={f.brand_id} onChange={(e) => up("brand_id", e.target.value)}>
+                  <option value="">بدون برند</option>
+                  {(brands || []).filter((b) => !b.deleted || String(b.id) === f.brand_id).map((b) => <option key={b.id} value={b.id}>{b.name}{b.name_en ? ` (${b.name_en})` : ""}{!b.is_active ? " — غیرفعال" : ""}</option>)}
                 </select>
               </Field>
               <Field label="توضیح کوتاه" className="md:col-span-2"><input className="input" value={f.short_description} onChange={(e) => up("short_description", e.target.value)} maxLength={300} /></Field>

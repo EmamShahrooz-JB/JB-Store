@@ -20,7 +20,7 @@ from app.core.database import SessionLocal
 from app.core.logging import log_event, setup_logging
 from app.core.redis import get_redis
 from app.models import Job
-from app.services import engagement, fulfillment, jobs, notifications, orders, payments, provider_sync
+from app.services import engagement, fulfillment, jobs, marketing, notifications, orders, payments, provider_sync
 from app.services.common import utcnow
 
 setup_logging()
@@ -30,6 +30,7 @@ WORKER_ID = f"{socket.gethostname()}:{os.getpid()}"
 HANDLERS = {
     "fulfill_order": lambda db, p: fulfillment.process_order(db, int(p["order_id"])),
     "check_provider_order": lambda db, p: fulfillment.poll_order(db, int(p["order_id"])),
+    "broadcast": lambda db, p: marketing.process_broadcast(db, int(p["broadcast_id"])),
 }
 
 PERIODIC = [  # (name, interval seconds)

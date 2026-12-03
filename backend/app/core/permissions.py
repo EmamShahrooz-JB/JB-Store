@@ -19,6 +19,7 @@ PERMISSIONS: dict[str, str] = {
     "ai.use": "استفاده از دستیار هوش مصنوعی مدیریتی",
     "reviews.manage": "مدیریت نظرات، امتیازها و پرسش‌وپاسخ محصولات",
     "content.manage": "مدیریت وبلاگ و محتوای فروشگاه",
+    "notifications.send": "ارسال اعلان همگانی",
 }
 
 ROLES: dict[str, tuple[str, list[str]]] = {

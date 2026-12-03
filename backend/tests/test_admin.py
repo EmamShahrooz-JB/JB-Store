@@ -241,11 +241,11 @@ async def test_console_badges_follow_permissions(client):
     # Owner sees every counter; support only what it can act on; customers are refused.
     _, oh = await make_user(roles=("owner",), mfa=True)
     o = (await client.get("/api/v1/admin/badges", headers=oh)).json()["data"]
-    assert set(o) == {"orders_active", "orders_failed", "tickets_waiting", "payouts_requested", "reviews_pending", "questions_pending"}
+    assert set(o) == {"orders_active", "orders_failed", "refunds_pending", "tickets_waiting", "payouts_requested", "reviews_pending", "questions_pending"}
     assert all(isinstance(v, int) and v >= 0 for v in o.values())
     _, sh = await make_user(roles=("support",), mfa=True)
     s = (await client.get("/api/v1/admin/badges", headers=sh)).json()["data"]
-    assert set(s) == {"orders_active", "orders_failed", "tickets_waiting", "reviews_pending", "questions_pending"}
+    assert set(s) == {"orders_active", "orders_failed", "refunds_pending", "tickets_waiting", "reviews_pending", "questions_pending"}
     _, ch = await make_user()
     assert (await client.get("/api/v1/admin/badges", headers=ch)).status_code == 403
     _, nh = await make_user(roles=("owner",), mfa=False)

@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { ForYou } from "@/components/ForYou";
 import { Icon } from "@/components/Icon";
 import { OrderRow } from "@/components/OrderRow";
 import { useSession } from "@/components/providers";
@@ -59,6 +60,7 @@ export default function Dashboard() {
           : orders.data.length === 0 ? <p className="p-8 text-center text-sm text-ink-500">هنوز سفارشی ثبت نکرده‌اید. <Link href="/products" className="font-semibold text-brand-600">شروع خرید</Link></p>
           : <div className="divide-y divide-ink-100">{orders.data.map((o) => <OrderRow key={o.number} o={o} />)}</div>}
       </div>
+      <ForYou className="" limit={4} hideWhenPopular={false} />
     </div>
   );
 }

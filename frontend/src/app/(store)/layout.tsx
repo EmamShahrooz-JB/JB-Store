@@ -6,14 +6,16 @@ import { SiteGate, type SiteStatus } from "@/components/SiteGate";
 import { abs } from "@/lib/site";
 import { serverGet } from "@/lib/server";
 import type { Category } from "@/lib/types";
+import type { Navigation } from "@/lib/navigation";
 import type { Trust } from "@/lib/pages";
 
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
-  const [cats, home, status, trust] = await Promise.all([
+  const [cats, home, status, trust, nav] = await Promise.all([
     serverGet<Category[]>("/categories", 60),
     serverGet<{ bots: { telegram: string | null; bale: string | null } }>("/home", 60),
     serverGet<SiteStatus>("/site/status", 15),
     serverGet<{ trust?: Trust }>("/pages/trust", 300),
+    serverGet<Navigation>("/site/navigation", 60),
   ]);
   return (
     <>
@@ -24,9 +26,9 @@ export default async function StoreLayout({ children }: { children: React.ReactN
           potentialAction: { "@type": "SearchAction", target: { "@type": "EntryPoint", urlTemplate: abs("/search?q={search_term_string}") }, "query-input": "required name=search_term_string" } },
       ]} />
       <SiteGate status={status?.data || null}>
-        <Header categories={(cats?.data || []).filter((c) => !c.parent_id)} />
+        <Header categories={(cats?.data || []).filter((c) => !c.parent_id)} links={nav?.data.header_links} />
         <main className="min-h-[60vh]">{children}</main>
-        <Footer bots={home?.data.bots} trust={trust?.data.trust} />
+        <Footer bots={home?.data.bots} trust={trust?.data.trust} nav={nav?.data} />
         <MobileTabBar />
         <CookieNotice />
       </SiteGate>

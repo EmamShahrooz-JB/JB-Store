@@ -8,7 +8,7 @@ from app.api.responses import ok, page_meta
 from app.core.config import settings
 from app.core.database import get_db
 from app.core.errors import NotFound
-from app.models import Category, Product
+from app.models import Brand, Category, Product
 from app.schemas import serializers as S
 from app.services import engagement, pricing
 from app.services.settings_service import DEFAULT_PAGES, get_setting
@@ -68,7 +68,7 @@ MEMORY_CAP = 2000  # price/stock/sale are computed per product (live FX + provid
 
 @router.get("/products", summary="فهرست/جستجوی محصولات با فیلتر و مرتب‌سازی پیشرفته")
 async def products(db: AsyncSession = Depends(get_db), q: str | None = Query(default=None, max_length=100),
-                   category: str | None = None, featured: bool | None = None,
+                   category: str | None = None, brand: str | None = Query(default=None, max_length=80), featured: bool | None = None,
                    ids: str | None = Query(default=None, max_length=600, description="شناسه‌ها با کاما (حداکثر ۶۰)؛ ترتیب حفظ می‌شود"),
                    min_price: int | None = Query(default=None, ge=0), max_price: int | None = Query(default=None, ge=0),
                    in_stock: bool = False, on_sale: bool = False, min_rating: int | None = Query(default=None, ge=1, le=5),
@@ -92,6 +92,8 @@ async def products(db: AsyncSession = Depends(get_db), q: str | None = Query(def
             return ok([], page_meta(page, page_size, 0))
         child_ids = (await db.execute(select(Category.id).where(Category.parent_id == cat.id))).scalars().all()
         stmt = stmt.where(Product.category_id.in_([cat.id, *child_ids]))
+    if brand:
+        stmt = stmt.where(Product.brand_id.in_(select(Brand.id).where(Brand.slug == brand, Brand.is_active.is_(True), Brand.deleted_at.is_(None))))
     if featured is not None:
         stmt = stmt.where(Product.is_featured.is_(featured))
     if min_rating:

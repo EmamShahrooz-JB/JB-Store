@@ -59,6 +59,7 @@ class LoyaltySettings(_Strict):
 class OrdersSettings(_Strict):
     auto_refund_on_failure: bool
     max_fulfillment_attempts: int = Field(ge=1, le=20)
+    refund_request_days: int = Field(default=7, ge=0, le=90)
 
 
 class AffiliateSettings(_Strict):
@@ -138,6 +139,26 @@ class SiteSettings(_Strict):
     until: str | None = Field(default=None, max_length=40, pattern=r"^$|^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
 
 
+_NAV_HREF = r"^(/([^/\s][^\s]{0,198})?|https://[^\s]{1,300})$"  # site path (not //host) or https
+
+
+class NavLink(_Strict):
+    label: str = Field(min_length=1, max_length=40)
+    href: str = Field(pattern=_NAV_HREF)
+    highlight: bool = False
+
+
+class FooterColumn(_Strict):
+    title: str = Field(min_length=1, max_length=40)
+    links: list[NavLink] = Field(default_factory=list, max_length=12)
+
+
+class NavigationSettings(_Strict):
+    header_links: list[NavLink] = Field(default_factory=list, max_length=8)
+    footer_columns: list[FooterColumn] = Field(default_factory=list, max_length=5)
+    footer_tagline: str = Field(default="", max_length=300)
+
+
 class StoreSettings(BaseModel):
     model_config = ConfigDict(extra="allow")  # forward-compatible sub-keys, but known ones are strict
     banners: list[Banner] = Field(default_factory=list, max_length=12)
@@ -157,6 +178,7 @@ class StoreSettings(BaseModel):
 MODELS: dict[str, type[BaseModel]] = {
     "pricing": PricingSettings, "loyalty": LoyaltySettings, "orders": OrdersSettings,
     "affiliate": AffiliateSettings, "wallet": WalletSettings, "store": StoreSettings, "site": SiteSettings,
+    "navigation": NavigationSettings,
 }
 
 

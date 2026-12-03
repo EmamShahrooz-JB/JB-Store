@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { PhoneChange } from "@/components/PhoneChange";
 import { useSession, useToast } from "@/components/providers";
 import { Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -17,6 +18,7 @@ function activityInfo(action: string): { label: string; icon: string; tone: stri
   if (kind === "logout") return { label: "خروج از حساب", icon: "logout", tone: "bg-ink-100 text-ink-600" };
   if (kind === "session_revoked") return { label: "خروج از راه دور یک دستگاه", icon: "x", tone: "bg-sun-100 text-sun-600" };
   if (kind === "mfa_enabled") return { label: "فعال‌سازی تأیید دومرحله‌ای", icon: "shield", tone: "bg-mint-100 text-mint-600" };
+  if (kind === "phone_changed") return { label: "تغییر شمارهٔ موبایل", icon: "edit", tone: "bg-sun-100 text-sun-600" };
   if (kind === "account_linked") return { label: `اتصال حساب به ${PLATFORM_FA[sub] || "پیام‌رسان"}`, icon: "link", tone: "bg-brand-50 text-brand-700" };
   return { label: action, icon: "info", tone: "bg-ink-100 text-ink-600" };
 }
@@ -59,9 +61,9 @@ export default function SecurityPage() {
       <h1 className="text-2xl font-black">امنیت و اتصال‌ها</h1>
       <form onSubmit={save} className="card grid gap-4 p-5 md:grid-cols-2">
         <h2 className="font-bold md:col-span-2">اطلاعات حساب</h2>
-        <div><label className="label">شماره موبایل</label><input className="input ltr bg-ink-50" value={faDigits(user?.phone || "")} disabled /></div>
+        <PhoneChange />
         <div><label className="label" htmlFor="nm">نام و نام خانوادگی</label><input id="nm" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></div>
-        <div className="md:col-span-2"><label className="label" htmlFor="em">ایمیل (برای دریافت اعلان‌ها)</label><input id="em" type="email" className="input ltr" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={200} /></div>
+        <div><label className="label" htmlFor="em">ایمیل (برای دریافت اعلان‌ها)</label><input id="em" type="email" className="input ltr" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={200} /></div>
         <div className="md:col-span-2"><button className="btn-primary" disabled={saving}>{saving ? <Spinner /> : "ذخیره"}</button></div>
       </form>
 

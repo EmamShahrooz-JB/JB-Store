@@ -1,5 +1,5 @@
 /** Console navigation — single source for the sidebar, breadcrumbs, page-header icons and the command palette. */
-export type BadgeKey = "orders_active" | "orders_failed" | "tickets_waiting" | "payouts_requested" | "reviews_pending" | "questions_pending";
+export type BadgeKey = "orders_active" | "orders_failed" | "refunds_pending" | "tickets_waiting" | "payouts_requested" | "reviews_pending" | "questions_pending";
 export type Badges = Partial<Record<BadgeKey, number>>;
 
 export type NavItem = {
@@ -7,6 +7,8 @@ export type NavItem = {
   label: string;
   icon: string;
   perm?: string[];
+  /** Visible when the admin has ANY of these (on top of `perm`, which requires all). */
+  anyPerm?: string[];
   /** Counter shown next to the item (from GET /admin/badges). */
   badge?: { key: BadgeKey; tone: "brand" | "sun" | "danger"; hint: string }[];
   /** Extra words the command palette matches on. */
@@ -19,13 +21,19 @@ export const NAV: NavGroup[] = [
   { group: "فروش", items: [
     { path: "/orders", label: "سفارش‌ها", icon: "cart", perm: ["orders.view"], keywords: "سفارش خرید",
       badge: [{ key: "orders_failed", tone: "danger", hint: "سفارش ناموفق" }, { key: "orders_active", tone: "sun", hint: "سفارش در جریان" }] },
+    { path: "/refunds", label: "درخواست‌های بازپرداخت", icon: "refresh", perm: ["orders.view"], keywords: "مرجوعی بازگشت وجه استرداد",
+      badge: [{ key: "refunds_pending", tone: "sun", hint: "درخواست بازپرداخت در انتظار" }] },
+    { path: "/payments", label: "پرداخت‌ها", icon: "wallet", perm: ["finance.view"], keywords: "تراکنش درگاه زرین‌پال کد رهگیری" },
     { path: "/tickets", label: "تیکت‌ها", icon: "ticket", perm: ["tickets.manage"], keywords: "پشتیبانی پیام",
       badge: [{ key: "tickets_waiting", tone: "brand", hint: "تیکت در انتظار پاسخ" }] },
     { path: "/users", label: "کاربران", icon: "users", perm: ["users.view"], keywords: "مشتری کارمند" },
+    { path: "/behavior", label: "رفتار کاربران", icon: "chart", perm: ["users.view"], keywords: "تحلیل قیف بازدید جستجو سبد رهاشده" },
   ] },
   { group: "کاتالوگ", items: [
     { path: "/products", label: "محصولات", icon: "box", perm: ["products.manage"], keywords: "کالا قیمت" },
     { path: "/categories", label: "دسته‌بندی‌ها", icon: "layers", perm: ["products.manage"], keywords: "دسته" },
+    { path: "/brands", label: "برندها", icon: "badge", perm: ["products.manage"], keywords: "برند سازنده" },
+    { path: "/inventory", label: "موجودی انبار", icon: "grid", perm: ["products.manage"], keywords: "موجودی انبار ناموجود کم" },
     { path: "/providers", label: "تأمین‌کنندگان", icon: "server", perm: ["providers.manage"], keywords: "irmarket api" },
     { path: "/reviews", label: "نظرات و امتیازها", icon: "star", perm: ["reviews.manage"], keywords: "نظر دیدگاه امتیاز ستاره",
       badge: [{ key: "reviews_pending", tone: "sun", hint: "نظر در انتظار بررسی" }] },
@@ -34,13 +42,17 @@ export const NAV: NavGroup[] = [
   ] },
   { group: "مالی و بازاریابی", items: [
     { path: "/finance", label: "گزارش‌های مالی", icon: "coin", perm: ["finance.view"], keywords: "مالی گزارش دفتر کل پرداخت" },
+    { path: "/campaigns", label: "کمپین‌ها و جشنواره‌ها", icon: "fire", perm: ["coupons.manage"], keywords: "جشنواره کمپین حراج" },
     { path: "/coupons", label: "کدهای تخفیف", icon: "percent", perm: ["coupons.manage"], keywords: "کوپن تخفیف" },
     { path: "/giftcards", label: "گیفت کارت", icon: "gift", perm: ["coupons.manage"], keywords: "کارت هدیه" },
     { path: "/affiliates", label: "همکاری در فروش", icon: "share", perm: ["affiliates.manage"], keywords: "همکار کمیسیون تسویه",
       badge: [{ key: "payouts_requested", tone: "sun", hint: "درخواست تسویه" }] },
+    { path: "/broadcasts", label: "اعلان همگانی", icon: "send", perm: ["notifications.send"], keywords: "پیامک اعلان ارسال گروهی" },
   ] },
   { group: "محتوا", items: [
     { path: "/blog", label: "مجله و وبلاگ", icon: "edit", perm: ["content.manage"], keywords: "وبلاگ مقاله مطلب مجله نویسنده" },
+    { path: "/navigation", label: "منوها و فوتر", icon: "list", perm: ["content.manage"], keywords: "منو فوتر لینک سربرگ" },
+    { path: "/files", label: "مدیریت فایل‌ها", icon: "paperclip", anyPerm: ["content.manage", "products.manage"], keywords: "فایل تصویر رسانه آپلود" },
     { path: "/content", label: "صفحات، بنرها و نمادها", icon: "file", perm: ["settings.manage"], keywords: "بنر صفحه درباره تماس قوانین راهنما اینماد نماد" },
   ] },
   { group: "سیستم", items: [

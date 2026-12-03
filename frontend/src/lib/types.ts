@@ -4,7 +4,18 @@ export type ProductCard = {
   id: number; slug: string; title: string; short_description: string | null; image_url: string | null; category: Category | null;
   price: string | null; compare_at_price: string | null; discount_percent: number | null; available: boolean;
   stock_state: "in_stock" | "low" | "out_of_stock"; is_featured: boolean; delivery_time: string | null; has_variants: boolean;
-  rating?: string | null; review_count?: number; needs_input?: boolean;
+  rating?: string | null; review_count?: number; needs_input?: boolean; brand?: { slug: string; name: string } | null;
+};
+
+export type Brand = { id: number; slug: string; name: string; name_en: string | null; logo_url: string | null; product_count?: number; description?: string | null };
+export type CampaignState = "live" | "upcoming" | "ended" | "inactive";
+export type Campaign = {
+  id: number; slug: string; title: string; subtitle: string | null; banner_url: string | null; accent: string | null;
+  starts_at: string | null; ends_at: string | null; state: CampaignState; coupon_code: string | null;
+};
+export type PublicCoupon = {
+  code: string; type: "percent" | "fixed"; value: string; max_discount: string | null; min_order_amount: string | null;
+  ends_at: string | null; description: string | null; scope: string[]; remaining: number | null; personal?: boolean;
 };
 
 export type RequiredField = { key: string; label: string; type?: string; required?: boolean; placeholder?: string; pattern?: string };

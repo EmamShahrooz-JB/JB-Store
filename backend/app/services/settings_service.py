@@ -15,12 +15,14 @@ DEFAULTS: dict = {
                           {"code": "silver", "name": "نقره‌ای", "min_points": 500, "multiplier": "1.2"},
                           {"code": "gold", "name": "طلایی", "min_points": 2000, "multiplier": "1.5"},
                           {"code": "vip", "name": "VIP", "min_points": 6000, "multiplier": "2"}]},
-    "orders": {"auto_refund_on_failure": True, "max_fulfillment_attempts": 6},
+    "orders": {"auto_refund_on_failure": True, "max_fulfillment_attempts": 6, "refund_request_days": 7},
     "affiliate": {"enabled": True, "default_commission_percent": "5", "min_payout_toman": "200000", "cookie_days": 30},
     "wallet": {"min_topup_toman": "10000", "max_topup_toman": "50000000"},
     "store": {"banners": [], "contact": {}, "pages": {}, "trust": {}},
     # Storefront availability: open | maintenance (temporary) | closed (store disabled). Staff always pass.
     "site": {"mode": "open", "message": "", "until": None},
+    # Header quick links + footer columns (editable from the console: content -> menus)
+    "navigation": {"header_links": [{"label": "پرفروش‌ها", "href": "/best-sellers"}, {"label": "حراج", "href": "/sale", "highlight": True}, {"label": "جشنواره‌ها", "href": "/campaigns"}, {"label": "مجله", "href": "/blog"}, {"label": "راهنما", "href": "/help"}], "footer_columns": [{"title": "فروشگاه", "links": [{"label": "دسته‌بندی‌ها", "href": "/categories"}, {"label": "برندها", "href": "/brands"}, {"label": "پرفروش‌ترین‌ها", "href": "/best-sellers"}, {"label": "تازه‌ها", "href": "/new"}, {"label": "حراج و تخفیف‌ها", "href": "/sale"}, {"label": "جشنواره‌ها", "href": "/campaigns"}, {"label": "کدهای تخفیف", "href": "/coupons"}, {"label": "مجلهٔ JB", "href": "/blog"}]}, {"title": "خدمات مشتریان", "links": [{"label": "مرکز راهنما", "href": "/help"}, {"label": "راهنمای خرید", "href": "/guide"}, {"label": "سؤالات متداول", "href": "/faq"}, {"label": "پیگیری سفارش", "href": "/track"}, {"label": "ارسال و تحویل", "href": "/delivery"}, {"label": "بازگشت و بازپرداخت", "href": "/returns"}, {"label": "پشتیبانی آنلاین", "href": "/support/chat"}]}, {"title": "قوانین", "links": [{"label": "قوانین و مقررات", "href": "/terms"}, {"label": "شرایط خرید و فروش", "href": "/terms-of-sale"}, {"label": "حریم خصوصی", "href": "/privacy"}, {"label": "سیاست کوکی‌ها", "href": "/cookies"}, {"label": "ضمانت و گارانتی", "href": "/warranty"}, {"label": "لغو سفارش", "href": "/cancellation"}, {"label": "رسیدگی به شکایات", "href": "/disputes"}]}, {"title": "جی‌بی استور", "links": [{"label": "درباره ما", "href": "/about"}, {"label": "چرا JB Store", "href": "/why-jb"}, {"label": "تماس با ما", "href": "/contact"}, {"label": "شکایات و پیشنهادات", "href": "/feedback"}, {"label": "مجوزها و نمادها", "href": "/trust"}, {"label": "همکاری در فروش", "href": "/account/affiliate"}, {"label": "نقشهٔ سایت", "href": "/sitemap"}]}], "footer_tagline": "خرید گیفت‌کارت، اشتراک و خدمات دیجیتال با قیمت شفاف تومانی، پرداخت امن و تحویل سریع؛ از وب‌سایت، تلگرام یا بله."},
 }
 EDITABLE_KEYS = set(DEFAULTS)
 

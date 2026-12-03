@@ -64,6 +64,8 @@ async def badges(auth: Auth = Depends(require_staff()), db: AsyncSession = Depen
         out["orders_active"] = await count(select(func.count()).select_from(Order)
                                            .where(Order.status.in_(("paid", "processing", "submitted_to_provider"))))
         out["orders_failed"] = await count(select(func.count()).select_from(Order).where(Order.status == "failed"))
+        from app.models import RefundRequest
+        out["refunds_pending"] = await count(select(func.count()).select_from(RefundRequest).where(RefundRequest.status == "pending"))
     if "tickets.manage" in perms:
         out["tickets_waiting"] = await count(select(func.count()).select_from(Ticket).where(Ticket.status.in_(("open", "waiting"))))
     if "reviews.manage" in perms:

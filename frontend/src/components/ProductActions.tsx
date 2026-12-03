@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { track } from "@/lib/track";
 import { api } from "@/lib/api";
 import { COMPARE_KEY, COMPARE_MAX, pushRecent, toggleCompare, useLocalIds } from "@/lib/local";
 import type { ProductMe } from "@/lib/types";
@@ -20,7 +21,7 @@ export function ProductActions({ id, slug, title, available }: { id: number; slu
   const { ids: compareIds } = useLocalIds(COMPARE_KEY);
   const inCompare = compareIds.includes(id);
 
-  useEffect(() => { pushRecent(id); }, [id]);
+  useEffect(() => { pushRecent(id); track({ type: "product_view", id }); }, [id]);
   useEffect(() => {
     if (!user) { setMe(null); return; }
     api<ProductMe>(`/products/${encodeURIComponent(slug)}/me`).then(setMe).catch(() => setMe(null));

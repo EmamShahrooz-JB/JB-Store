@@ -4,6 +4,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useToast } from "@/components/providers";
+import { RefundRequestBox } from "@/components/RefundRequestBox";
 import { CopyButton, ErrorBox, PageLoader, StatusBadge, ConfirmDialog } from "@/components/ui";
 import { api } from "@/lib/api";
 import { faDateTime, faDigits, toman } from "@/lib/format";
@@ -135,6 +136,7 @@ function Detail() {
           </ol>
         </div>
       )}
+      <RefundRequestBox orderNumber={o.number} orderStatus={o.status} />
       <div className="flex justify-center">
         <Link href={`/account/tickets/new?order=${o.number}`} className="btn-outline"><Icon name="ticket" className="h-4 w-4" /> مشکلی در این سفارش دارید؟</Link>
       </div>

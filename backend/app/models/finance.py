@@ -126,6 +126,7 @@ class Coupon(IdMixin, TimestampMixin, Base):
     user_ids: Mapped[list | None] = mapped_column(JSONB)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
     description: Mapped[str | None] = mapped_column(String(200))
+    is_public: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")  # listed on /coupons
 
 
 class CouponUsage(IdMixin, CreatedMixin, Base):

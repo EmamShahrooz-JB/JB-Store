@@ -278,8 +278,10 @@ function useBadges(pathname: string) {
     load();
     const tick = () => { if (document.visibilityState === "visible") load(); };
     const t = setInterval(tick, 60_000);
+    const soon = () => { if (Date.now() - last.current > 1_500) load(); };
     window.addEventListener("focus", tick);
-    return () => { clearInterval(t); window.removeEventListener("focus", tick); };
+    window.addEventListener("jb:badges", soon);
+    return () => { clearInterval(t); window.removeEventListener("focus", tick); window.removeEventListener("jb:badges", soon); };
   }, [load]);
   // Refresh after navigating (e.g. right after answering a ticket), throttled.
   useEffect(() => { if (Date.now() - last.current > 8_000) load(); }, [pathname, load]);
@@ -386,7 +388,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
         <nav className="flex-1 overflow-y-auto px-3 pb-4 pt-1" aria-label="منوی مدیریت">
           {NAV.map((g) => {
-            const items = g.items.filter((i) => !i.perm || can(...i.perm));
+            const items = g.items.filter((i) => (!i.perm || can(...i.perm)) && (!i.anyPerm || i.anyPerm.some((x) => can(x))));
             if (!items.length) return null;
             return (
               <div key={g.group || "root"} className="mt-4 first:mt-2">
@@ -458,9 +460,9 @@ function Shell({ children }: { children: React.ReactNode }) {
 }
 
 /** Wrap page content that needs a permission; shows a clear message instead of a broken page. */
-export function RequirePerm({ perm, children }: { perm: string[]; children: React.ReactNode }) {
+export function RequirePerm({ perm, any, children }: { perm: string[]; any?: string[]; children: React.ReactNode }) {
   const { can } = useAdmin();
-  if (!can(...perm)) {
+  if (!can(...perm) || (any && !any.some((x) => can(x)))) {
     return (
       <div className="card p-10 text-center">
         <Icon name="lock" className="mx-auto h-10 w-10 text-ink-300" />

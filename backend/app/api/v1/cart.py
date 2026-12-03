@@ -9,7 +9,7 @@ from app.api.responses import ok
 from app.core.database import get_db
 from app.core.money import D
 from app.schemas import serializers as S
-from app.services import cart as cart_service
+from app.services import marketing, cart as cart_service
 from app.services import coupons, loyalty
 from app.services.settings_service import get_setting
 
@@ -65,6 +65,7 @@ async def get_cart(auth: Auth = Depends(current_auth), db: AsyncSession = Depend
 @router.post("/items")
 async def add(body: AddItem, auth: Auth = Depends(current_auth), db: AsyncSession = Depends(get_db)):
     await cart_service.add_item(db, auth.user.id, body.product_id, body.variant_id, body.quantity, body.customer_input)
+    await marketing.bump(db, "cart_add", str(body.product_id))
     data = await render(db, auth.user.id)
     await db.commit()
     return ok(data)

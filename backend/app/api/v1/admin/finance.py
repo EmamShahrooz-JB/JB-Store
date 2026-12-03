@@ -65,6 +65,7 @@ class CouponIn(BaseModel):
     category_ids: list[int] | None = None
     user_ids: list[int] | None = None
     is_active: bool = True
+    is_public: bool = False
     description: str | None = Field(default=None, max_length=200)
 
     @model_validator(mode="after")

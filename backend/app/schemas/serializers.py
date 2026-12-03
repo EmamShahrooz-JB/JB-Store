@@ -38,6 +38,7 @@ def product_card(p: Product, q: Quote) -> dict:
     return {
         "id": p.id, "slug": p.slug, "title": p.title, "short_description": p.short_description,
         "image_url": p.image_url, "category": category(p.category) if p.category else None,
+        "brand": {"slug": p.brand.slug, "name": p.brand.name} if p.brand and p.brand.is_active and p.brand.deleted_at is None else None,
         "price": money(q.unit_price) if q.available else None, "compare_at_price": money(q.compare_at),
         "discount_percent": q.discount_percent, "available": q.available and stock_state(p) != "out_of_stock",
         "stock_state": stock_state(p), "is_featured": p.is_featured, "delivery_time": p.delivery_time,
@@ -126,4 +127,4 @@ def coupon(c: Coupon) -> dict:
             "min_order_amount": money(c.min_order_amount), "starts_at": dt(c.starts_at), "ends_at": dt(c.ends_at),
             "usage_limit": c.usage_limit, "per_user_limit": c.per_user_limit, "used_count": c.used_count,
             "product_ids": c.product_ids, "category_ids": c.category_ids, "user_ids": c.user_ids, "is_active": c.is_active,
-            "description": c.description}
+            "description": c.description, "is_public": c.is_public}

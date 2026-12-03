@@ -38,7 +38,7 @@ function productLd(p: Detail) {
   const ld: Record<string, unknown> = {
     "@context": "https://schema.org", "@type": "Product", name: p.title, description: p.short_description || p.description?.slice(0, 300) || undefined,
     sku: String(p.id), url, image: images.length ? images : undefined, category: p.category?.name,
-    brand: { "@type": "Brand", name: "JB Store" },
+    brand: { "@type": "Brand", name: p.brand?.name || "JB Store" },
   };
   if (p.price) {
     ld.offers = {
@@ -72,7 +72,10 @@ export default async function ProductPage({ params }: Props) {
         <ProductGallery images={gallery} title={p.title} discount={p.discount_percent} />
         <Reveal from="left">
           <div>
-            {p.category && <Link href={`/category/${p.category.slug}`} className="chip bg-brand-50 text-brand-700 transition hover:scale-105">{p.category.name}</Link>}
+            <div className="flex flex-wrap gap-2">
+              {p.category && <Link href={`/category/${p.category.slug}`} className="chip bg-brand-50 text-brand-700 transition hover:scale-105">{p.category.name}</Link>}
+              {p.brand && <Link href={`/brand/${encodeURIComponent(p.brand.slug)}`} className="chip bg-white text-ink-600 shadow-[var(--shadow-soft)] transition hover:scale-105 hover:text-brand-700"><Icon name="badge" className="h-3.5 w-3.5" /> برند: {p.brand.name}</Link>}
+            </div>
             <h1 className="mt-3 text-2xl font-black leading-[1.7] md:text-3xl">{p.title}</h1>
             <a href="#reviews" className="mt-2 inline-flex items-center gap-2 text-sm text-ink-500 transition hover:text-brand-600">
               {p.rating && p.review_count ? (

@@ -2,6 +2,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { request } from "@/lib/api";
+import { track } from "@/lib/track";
 import { faDigits, groupDigits, toLatinDigits, toman } from "@/lib/format";
 import type { ProductCard } from "@/lib/types";
 import { Icon } from "./Icon";
@@ -52,7 +53,10 @@ export function CatalogBrowser({ category, locked, defaultSort = "newest", hideS
     setError(null);
     setItems(null);
     request<ProductCard[]>(`/products?${params}`, { signal: ctrl.signal })
-      .then((r) => { setItems(r.data); setMeta({ total: r.meta?.total ?? 0, pages: r.meta?.pages ?? 1 }); })
+      .then((r) => {
+        setItems(r.data); setMeta({ total: r.meta?.total ?? 0, pages: r.meta?.pages ?? 1 });
+        if (q && page === 1) track({ type: "search", q: q.trim().toLowerCase().slice(0, 100), results: r.meta?.total ?? r.data.length });
+      })
       .catch((e) => { if (e.name !== "AbortError") setError(e.message); });
     return () => ctrl.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -30,6 +30,7 @@ export function CommandPalette({ open, onClose, onGo, can, href }: {
     const out: Cmd[] = [];
     for (const g of NAV) for (const i of g.items) {
       if (i.perm && !can(...i.perm)) continue;
+      if (i.anyPerm && !i.anyPerm.some((x) => can(x))) continue;
       out.push({ id: "p" + i.path, label: i.label, hint: [g.group, i.keywords].filter(Boolean).join(" "), icon: i.icon, href: href(i.path), group: "صفحه‌ها" });
     }
     if (can("products.manage")) out.push({ id: "new-product", label: "افزودن محصول جدید", hint: "ساخت محصول", icon: "plus", href: href("/products/new"), group: "اقدام سریع" });

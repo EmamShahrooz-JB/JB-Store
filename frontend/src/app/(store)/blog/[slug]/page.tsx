@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { BlogCard, Meta } from "@/components/blog/BlogCard";
 import { decodeSlug } from "@/components/blog/BlogListing";
 import { ShareBar } from "@/components/blog/ShareBar";
+import { TrackView } from "@/components/TrackView";
 import { Video } from "@/components/blog/Video";
 import { Toc } from "@/components/content/Toc";
 import { Icon } from "@/components/Icon";
@@ -87,6 +88,7 @@ export default async function BlogPostPage({ params }: Props) {
           )}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-ink-100 pt-6">
             <ShareBar title={p.title} />
+            <TrackView type="blog_view" id={p.id} />
             <span className="inline-flex items-center gap-1.5 text-xs text-ink-400"><Icon name="eye" className="h-4 w-4" />{faDigits(p.views)} بازدید</span>
           </div>
           {p.author && (

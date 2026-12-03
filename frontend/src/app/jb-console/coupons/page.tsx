@@ -11,7 +11,7 @@ import { tehranParts, tehranToIso } from "@/lib/jalali";
 
 type Coupon = { id: number; code: string; type: "percent" | "fixed"; value: string; max_discount: string | null; min_order_amount: string | null; starts_at: string | null;
   ends_at: string | null; usage_limit: number | null; per_user_limit: number | null; used_count: number; product_ids: number[] | null; category_ids: number[] | null;
-  user_ids: number[] | null; is_active: boolean; description: string | null };
+  user_ids: number[] | null; is_active: boolean; is_public?: boolean; description: string | null };
 
 export default function CouponsPage() {
   return <RequirePerm perm={["coupons.manage"]}><Coupons /></RequirePerm>;
@@ -48,7 +48,7 @@ function Coupons() {
             { key: "use", label: "استفاده", render: (c) => <span>{faDigits(c.used_count)}{c.usage_limit !== null && ` / ${faDigits(c.usage_limit)}`}</span> },
             { key: "scope", label: "محدوده", render: (c) => <span className="text-xs">{[c.product_ids?.length && `${faDigits(c.product_ids.length)} محصول`, c.category_ids?.length && `${faDigits(c.category_ids.length)} دسته`, c.user_ids?.length && `${faDigits(c.user_ids.length)} کاربر`].filter(Boolean).join("، ") || "همه"}</span> },
             { key: "d", label: "اعتبار", render: (c) => <span className="text-xs text-ink-500">{c.starts_at ? faDate(c.starts_at) : "—"} تا {c.ends_at ? faDate(c.ends_at) : "نامحدود"}</span> },
-            { key: "s", label: "وضعیت", render: (c) => { const [t, cls] = state(c); return <span className={`chip ${cls}`}>{t}</span>; } },
+            { key: "s", label: "وضعیت", render: (c) => { const [t, cls] = state(c); return <span className="flex flex-wrap gap-1"><span className={`chip ${cls}`}>{t}</span>{c.is_public && <span className="chip bg-mint-100 text-mint-600">عمومی</span>}</span>; } },
             { key: "a", label: "", render: (c) => (
               <div className="flex gap-1">
                 <button className="btn-ghost h-8 w-8 p-0" aria-label="ویرایش" onClick={() => setEdit(c)}><Icon name="edit" className="h-4 w-4" /></button>
@@ -81,7 +81,7 @@ function CouponDialog({ c, onClose, onDone }: { c: Coupon | null; onClose: () =>
     start_date: local(c?.starts_at || null).date, start_time: local(c?.starts_at || null).time || "00:00",
     end_date: local(c?.ends_at || null).date, end_time: local(c?.ends_at || null).time || "23:59", usage_limit: c?.usage_limit ? String(c.usage_limit) : "",
     per_user_limit: c ? (c.per_user_limit ? String(c.per_user_limit) : "") : "1", product_ids: (c?.product_ids || []).join(", "), category_ids: (c?.category_ids || []).join(", "),
-    user_ids: (c?.user_ids || []).join(", "), is_active: c?.is_active ?? true, description: c?.description || "",
+    user_ids: (c?.user_ids || []).join(", "), is_active: c?.is_active ?? true, is_public: c?.is_public ?? false, description: c?.description || "",
   });
   const set = (k: keyof typeof f, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
   const save = async () => {
@@ -89,7 +89,7 @@ function CouponDialog({ c, onClose, onDone }: { c: Coupon | null; onClose: () =>
       code: f.code.trim(), type: f.type, value: num(f.value), max_discount: f.type === "percent" ? num(f.max_discount) : null, min_order_amount: num(f.min_order_amount),
       starts_at: toIso(f.start_date, f.start_time, "00:00"), ends_at: toIso(f.end_date, f.end_time, "23:59"),
       usage_limit: num(f.usage_limit) ? Number(num(f.usage_limit)) : null, per_user_limit: num(f.per_user_limit) ? Number(num(f.per_user_limit)) : null,
-      product_ids: ids(f.product_ids), category_ids: ids(f.category_ids), user_ids: ids(f.user_ids), is_active: f.is_active, description: f.description || null,
+      product_ids: ids(f.product_ids), category_ids: ids(f.category_ids), user_ids: ids(f.user_ids), is_active: f.is_active, is_public: f.is_public, description: f.description || null,
     };
     if (await run(() => api(c ? `/admin/coupons/${c.id}` : "/admin/coupons", { method: c ? "PUT" : "POST", body }), "کد تخفیف ذخیره شد.")) onDone();
   };
@@ -124,8 +124,12 @@ function CouponDialog({ c, onClose, onDone }: { c: Coupon | null; onClose: () =>
         <Field label="فقط برای محصولات (شناسه)" hint="با کاما جدا کنید؛ خالی = همه"><input className="input ltr" value={f.product_ids} onChange={(e) => set("product_ids", e.target.value)} /></Field>
         <Field label="فقط برای دسته‌ها (شناسه)"><input className="input ltr" value={f.category_ids} onChange={(e) => set("category_ids", e.target.value)} /></Field>
         <Field label="فقط برای کاربران (شناسه)"><input className="input ltr" value={f.user_ids} onChange={(e) => set("user_ids", e.target.value)} /></Field>
-        <Field label="توضیح داخلی"><input className="input" value={f.description} onChange={(e) => set("description", e.target.value)} maxLength={200} /></Field>
-        <Toggle checked={f.is_active} onChange={(v) => set("is_active", v)} label="فعال" />
+        <Field label={f.is_public ? "توضیح (به مشتری نمایش داده می‌شود)" : "توضیح داخلی"}><input className="input" value={f.description} onChange={(e) => set("description", e.target.value)} maxLength={200} /></Field>
+        <div className="flex flex-wrap items-center gap-6">
+          <Toggle checked={f.is_active} onChange={(v) => set("is_active", v)} label="فعال" />
+          <Toggle checked={f.is_public} onChange={(v) => set("is_public", v)} label="نمایش در صفحهٔ کدهای تخفیف" />
+        </div>
+        {f.is_public && ids(f.user_ids) && <p className="text-xs text-sun-700 md:col-span-2">کدهای مخصوص کاربران مشخص هرگز در صفحهٔ عمومی نمایش داده نمی‌شوند؛ فقط در حساب همان کاربران دیده می‌شوند.</p>}
       </div>
       <div className="mt-5 flex gap-2">
         <button className="btn-primary" disabled={busy || f.code.length < 3 || !num(f.value)} onClick={save}>{busy ? <Spinner /> : "ذخیره"}</button>

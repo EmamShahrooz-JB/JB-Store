@@ -2,12 +2,16 @@ from __future__ import annotations
 
 from datetime import datetime
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, ForeignMoney, IdMixin, Money, TimestampMixin
+
+if TYPE_CHECKING:  # pragma: no cover
+    from app.models.marketing import Brand
 
 
 class Category(IdMixin, TimestampMixin, Base):
@@ -60,6 +64,7 @@ class Product(IdMixin, TimestampMixin, Base):
         Index("ix_products_listing", "status", "is_visible", "category_id"),
     )
     category_id: Mapped[int | None] = mapped_column(ForeignKey("categories.id", ondelete="SET NULL"))
+    brand_id: Mapped[int | None] = mapped_column(ForeignKey("brands.id", ondelete="SET NULL"), index=True)
     slug: Mapped[str] = mapped_column(String(160), unique=True)
     title: Mapped[str] = mapped_column(String(200))
     short_description: Mapped[str | None] = mapped_column(String(300))
@@ -88,6 +93,7 @@ class Product(IdMixin, TimestampMixin, Base):
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     category: Mapped[Category | None] = relationship(lazy="joined")
+    brand: Mapped["Brand | None"] = relationship(lazy="joined")  # noqa: F821
     images: Mapped[list["ProductImage"]] = relationship(lazy="selectin", order_by="ProductImage.sort_order")
     variants: Mapped[list["ProductVariant"]] = relationship(lazy="selectin", order_by="ProductVariant.sort_order")
     provider: Mapped[Provider | None] = relationship(lazy="joined")

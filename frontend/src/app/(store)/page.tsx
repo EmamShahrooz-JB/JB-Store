@@ -1,11 +1,13 @@
 import Link from "next/link";
+import { ForYou } from "@/components/ForYou";
 import { HomeCta } from "@/components/HomeCta";
 import { Icon } from "@/components/Icon";
 import { CountUp, Parallax, Reveal, Tilt } from "@/components/motion";
 import { ProductGrid } from "@/components/ProductCard";
+import { CampaignCard } from "@/components/promo";
 import { CatIcon, SectionTitle } from "@/components/ui";
 import { serverGet } from "@/lib/server";
-import type { Category, ProductCard } from "@/lib/types";
+import type { Campaign, Category, ProductCard } from "@/lib/types";
 
 type Home = {
   banners: { title: string; subtitle?: string; link?: string; image_url?: string }[];
@@ -73,7 +75,8 @@ function Hero({ banner }: { banner?: Home["banners"][number] }) {
 }
 
 export default async function HomePage() {
-  const res = await serverGet<Home>("/home", 30);
+  const [res, camps] = await Promise.all([serverGet<Home>("/home", 30), serverGet<Campaign[]>("/campaigns?home=true", 60)]);
+  const campaigns = (camps?.data || []).slice(0, 3);
   const h = res?.data;
   const banner = h?.banners?.[0];
   const empty = h && !h.featured.length && !h.bestsellers.length && !h.newest.length;
@@ -131,6 +134,14 @@ export default async function HomePage() {
         </section>
       )}
 
+      {campaigns.length > 0 && (
+        <section className="mt-16">
+          <Reveal><SectionTitle title="جشنواره‌های در جریان" subtitle="مجموعه‌های ویژه با زمان محدود" href="/campaigns" /></Reveal>
+          <div className="flex flex-wrap justify-center gap-4 [&>*]:w-full sm:[&>*]:w-[calc(50%-0.5rem)] lg:[&>*]:w-[calc(33.333%-0.7rem)]">
+            {campaigns.map((c) => <CampaignCard key={c.id} c={c} />)}
+          </div>
+        </section>
+      )}
       {h && h.offers.length > 0 && (
         <Reveal className="mt-16">
           <section className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#ffe9f1] via-[#fff1dc] to-[#ffe3b8] p-5 shadow-[var(--shadow-soft)] md:p-8">
@@ -143,6 +154,7 @@ export default async function HomePage() {
           </section>
         </Reveal>
       )}
+      <ForYou />
       {h && h.featured.length > 0 && (
         <section className="mt-16"><Reveal><SectionTitle title="منتخب جی‌بی استور" href="/products?featured=true" /></Reveal><ProductGrid items={h.featured.slice(0, 8)} /></section>
       )}
