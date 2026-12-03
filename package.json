@@ -1,0 +1,13 @@
+{
+  "name": "jb-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JB-Store — one-app deploy from the repository root (Next.js storefront + FastAPI API + job worker). See docs/DEPLOY_ALTARE.md.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node deploy/altare/build.mjs",
+    "start": "node deploy/altare/start.mjs"
+  }
+}
