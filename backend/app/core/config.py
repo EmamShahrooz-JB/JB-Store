@@ -6,7 +6,7 @@ import re
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _INSECURE = {"", "change-me", "changeme", "secret", "dev", "test"}
@@ -119,6 +119,39 @@ class Settings(BaseSettings):
     RATE_LIMIT_ENABLED: bool = True
     TRUSTED_PROXY_COUNT: int = 1
     WORKER_POLL_SECONDS: float = 2.0
+
+    @field_validator("DATABASE_URL", mode="after")
+    @classmethod
+    def _asyncpg_url(cls, v: str) -> str:
+        """Accept the plain libpq URLs managed hosts hand out (e.g. Altare's `postgresql://…?sslmode=require`).
+
+        The app only ships the asyncpg driver, so the scheme is pinned to `postgresql+asyncpg://` and the libpq
+        `sslmode` query parameter is renamed to asyncpg's `ssl`. URLs already in asyncpg form pass through unchanged.
+        """
+        v = (v or "").strip()
+        for prefix in ("postgres://", "postgresql://"):
+            if v.startswith(prefix):
+                v = "postgresql+asyncpg://" + v[len(prefix):]
+                break
+        if v.startswith("postgresql+asyncpg://") and "?" in v:
+            base, _, query = v.partition("?")
+            params = [p for p in query.split("&") if p]
+            renamed = ["ssl=" + p.split("=", 1)[1] if p.startswith("sslmode=") else p for p in params]
+            v = base + "?" + "&".join(renamed)
+        return v
+
+    @field_validator("REDIS_URL", mode="after")
+    @classmethod
+    def _redis_tls_url(cls, v: str) -> str:
+        """Managed Valkey/Redis (`rediss://`) uses a per-instance certificate that public CAs don't sign.
+
+        Unless the URL already says how to check certificates, encrypt without verifying the chain — the same as
+        `redis-cli --tls --insecure` / `sslmode=require` for Postgres.
+        """
+        v = (v or "").strip()
+        if v.startswith("rediss://") and "ssl_cert_reqs=" not in v:
+            v += ("&" if "?" in v else "?") + "ssl_cert_reqs=none"
+        return v
 
     @property
     def is_production(self) -> bool:
