@@ -59,7 +59,7 @@ function QuestionRow({ q, onChange }: { q: Row; onChange: () => void }) {
       <p className="mt-2 font-bold leading-7">{q.question}</p>
       {editing ? (
         <div className="mt-3 space-y-2">
-          <textarea className="input min-h-20 py-2.5 text-sm" value={answer} onChange={(e) => setAnswer(e.target.value)} maxLength={3000} placeholder="پاسخ کارشناس (عمومی منتشر می‌شود)" />
+          <textarea aria-label="پاسخ کارشناس" className="input min-h-20 py-2.5 text-sm" value={answer} onChange={(e) => setAnswer(e.target.value)} maxLength={3000} placeholder="پاسخ کارشناس (عمومی منتشر می‌شود)" />
           <div className="flex flex-wrap gap-2">
             <button className="btn-primary h-9 px-4 text-xs" disabled={busy || answer.trim().length < 2} onClick={() => patch({ answer }, "پاسخ منتشر شد.")}><Icon name="send" className="h-4 w-4" /> انتشار پاسخ</button>
             {q.answer && <button className="btn-ghost h-9 px-3 text-xs" onClick={() => { setAnswer(q.answer || ""); setEditing(false); }}>انصراف</button>}

@@ -51,7 +51,7 @@ export function ProductPicker({ value, onChange, max = 60 }: { value: number[]; 
         <input className="input pr-9" value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => hits.length && setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 150)} placeholder="جست‌وجوی نام محصول برای افزودن…" aria-label="جست‌وجوی محصول" />
         {open && hits.length > 0 && (
-          <ul className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-xl border border-ink-100 bg-white p-1 shadow-[var(--shadow-lift)]">
+          <ul className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-xl border border-ink-100 bg-surface p-1 shadow-[var(--shadow-lift)]">
             {hits.map((h) => (
               <li key={h.id}>
                 <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => add(h)} disabled={value.includes(h.id)}

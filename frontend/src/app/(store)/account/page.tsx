@@ -31,7 +31,7 @@ export default function Dashboard() {
         </Link>
       )}
       <div className="grid gap-4 sm:grid-cols-3">
-        <Link href="/account/wallet" className="relative overflow-hidden rounded-[var(--radius-card)] bg-ink-900 p-5 text-white shadow-[var(--shadow-lift)]">
+        <Link href="/account/wallet" className="on-dark relative overflow-hidden rounded-[var(--radius-card)] bg-night-900 p-5 text-white shadow-[var(--shadow-lift)]">
           <svg viewBox="0 0 200 100" className="absolute inset-0 h-full w-full opacity-60" preserveAspectRatio="none" aria-hidden="true"><circle cx="20" cy="0" r="70" fill="#7c5cff" /></svg>
           <div className="relative">
             <div className="flex items-center gap-2 text-sm text-ink-300"><Icon name="wallet" className="h-4 w-4" /> موجودی کیف پول</div>

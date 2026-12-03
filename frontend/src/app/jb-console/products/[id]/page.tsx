@@ -171,12 +171,12 @@ function Editor() {
               <Field label="درصد تخفیف"><input className="input ltr text-left" inputMode="decimal" value={f.discount_percent} onChange={(e) => up("discount_percent", e.target.value)} /></Field>
               <Field label="قیمت قبل از تخفیف (دستی)" hint="فقط برای نمایش؛ وقتی درصد تخفیف خالی است."><input className="input ltr text-left" inputMode="numeric" value={f.compare_at_price} onChange={(e) => up("compare_at_price", e.target.value)} /></Field>
             </div>
-            <div className={`mt-4 rounded-2xl p-4 ${preview?.error || previewErr ? "bg-danger-50" : "bg-ink-950 text-white"}`}>
+            <div className={`mt-4 rounded-2xl p-4 ${preview?.error || previewErr ? "bg-danger-50" : "on-dark bg-night-950 text-white"}`}>
               {previewErr ? <span className="text-sm text-danger-600">مقادیر قیمت نامعتبر است: {previewErr}</span> : !preview ? <span className="text-sm text-ink-400">در حال محاسبه…</span> : preview.error ? <span className="text-sm text-danger-600">{preview.error}</span> : (
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
                     <div className="text-xs text-ink-300">قیمت فروش (محاسبه سرور)</div>
-                    <div className="text-2xl font-black">{toman(preview.price)} {preview.discount_percent > 0 && <span className="chip mr-2 bg-danger-600 text-white">٪{faDigits(preview.discount_percent)}</span>}</div>
+                    <div className="text-2xl font-black">{toman(preview.price)} {preview.discount_percent > 0 && <span className="chip mr-2 bg-danger-solid text-white">٪{faDigits(preview.discount_percent)}</span>}</div>
                     {preview.compare_at_price && <div className="text-xs text-ink-400 line-through">{toman(preview.compare_at_price)}</div>}
                   </div>
                   <div className="text-left text-xs leading-6 text-ink-300">
@@ -196,11 +196,11 @@ function Editor() {
                   const pv = preview?.variants?.[i];
                   return (
                     <div key={v.id || `n${i}`} className={`grid gap-2 rounded-xl border p-3 md:grid-cols-12 ${v.is_active ? "border-ink-100" : "border-dashed border-ink-200 opacity-60"}`}>
-                      <input className="input md:col-span-3" placeholder="عنوان *" value={v.title} onChange={(e) => set({ title: e.target.value })} required />
-                      <input className="input ltr md:col-span-2" placeholder="بها (ارزی)" value={v.cost_price} onChange={(e) => set({ cost_price: e.target.value })} />
-                      <input className="input ltr md:col-span-2" placeholder="قیمت ثابت" value={v.fixed_price} onChange={(e) => set({ fixed_price: e.target.value })} />
-                      <input className="input ltr md:col-span-1" placeholder="موجودی" value={v.stock} onChange={(e) => set({ stock: e.target.value })} />
-                      <input className="input ltr md:col-span-2" placeholder="شناسه تأمین‌کننده" value={v.provider_external_id} onChange={(e) => set({ provider_external_id: e.target.value })} />
+                      <input className="input md:col-span-3" aria-label="عنوان تنوع" placeholder="عنوان *" value={v.title} onChange={(e) => set({ title: e.target.value })} required />
+                      <input className="input ltr md:col-span-2" aria-label="بها (ارزی)" placeholder="بها (ارزی)" value={v.cost_price} onChange={(e) => set({ cost_price: e.target.value })} />
+                      <input className="input ltr md:col-span-2" aria-label="قیمت ثابت" placeholder="قیمت ثابت" value={v.fixed_price} onChange={(e) => set({ fixed_price: e.target.value })} />
+                      <input className="input ltr md:col-span-1" aria-label="موجودی" placeholder="موجودی" value={v.stock} onChange={(e) => set({ stock: e.target.value })} />
+                      <input className="input ltr md:col-span-2" aria-label="شناسه تأمین‌کننده" placeholder="شناسه تأمین‌کننده" value={v.provider_external_id} onChange={(e) => set({ provider_external_id: e.target.value })} />
                       <div className="flex items-center justify-between gap-2 md:col-span-2">
                         <span className="text-xs font-bold">{pv?.error ? <span className="text-danger-600" title={pv.error}>خطا</span> : pv?.price ? toman(pv.price, false) : "—"}</span>
                         <Toggle checked={v.is_active} onChange={(x) => set({ is_active: x })} label="" ariaLabel="فعال بودن این گزینه" />
@@ -218,8 +218,8 @@ function Editor() {
             <Panel title="مشخصات" actions={<button type="button" className="btn-ghost h-8 text-xs" onClick={() => up("specs", [...f.specs, { label: "", value: "" }])}><Icon name="plus" className="h-4 w-4" />افزودن</button>}>
               {!f.specs.length ? <p className="text-sm text-ink-400">مثال: منطقه = آمریکا</p> : f.specs.map((x, i) => (
                 <div key={i} className="mb-2 flex gap-2">
-                  <input className="input" placeholder="عنوان" value={x.label} onChange={(e) => up("specs", f.specs.map((y, j) => (j === i ? { ...y, label: e.target.value } : y)))} />
-                  <input className="input" placeholder="مقدار" value={x.value} onChange={(e) => up("specs", f.specs.map((y, j) => (j === i ? { ...y, value: e.target.value } : y)))} />
+                  <input className="input" aria-label="عنوان" placeholder="عنوان" value={x.label} onChange={(e) => up("specs", f.specs.map((y, j) => (j === i ? { ...y, label: e.target.value } : y)))} />
+                  <input className="input" aria-label="مقدار" placeholder="مقدار" value={x.value} onChange={(e) => up("specs", f.specs.map((y, j) => (j === i ? { ...y, value: e.target.value } : y)))} />
                   <button type="button" className="text-danger-600" aria-label="حذف" onClick={() => up("specs", f.specs.filter((_, j) => j !== i))}><Icon name="trash" className="h-4 w-4" /></button>
                 </div>
               ))}
@@ -227,9 +227,9 @@ function Editor() {
             <Panel title="اطلاعات موردنیاز از مشتری" actions={<button type="button" className="btn-ghost h-8 text-xs" onClick={() => up("required_fields", [...f.required_fields, { key: "", label: "", required: true, type: "text" }])}><Icon name="plus" className="h-4 w-4" />افزودن</button>}>
               {!f.required_fields.length ? <p className="text-sm text-ink-400">مثال: email = ایمیل حساب</p> : f.required_fields.map((x, i) => (
                 <div key={i} className="mb-2 flex items-center gap-2">
-                  <input className="input ltr w-28" placeholder="key" value={x.key} onChange={(e) => up("required_fields", f.required_fields.map((y, j) => (j === i ? { ...y, key: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "") } : y)))} />
-                  <input className="input" placeholder="برچسب" value={x.label} onChange={(e) => up("required_fields", f.required_fields.map((y, j) => (j === i ? { ...y, label: e.target.value } : y)))} />
-                  <select className="input h-11 w-24 text-xs" value={x.type || "text"} onChange={(e) => up("required_fields", f.required_fields.map((y, j) => (j === i ? { ...y, type: e.target.value } : y)))}>
+                  <input className="input ltr w-28" aria-label="کلید فیلد" placeholder="key" value={x.key} onChange={(e) => up("required_fields", f.required_fields.map((y, j) => (j === i ? { ...y, key: e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, "") } : y)))} />
+                  <input className="input" aria-label="برچسب" placeholder="برچسب" value={x.label} onChange={(e) => up("required_fields", f.required_fields.map((y, j) => (j === i ? { ...y, label: e.target.value } : y)))} />
+                  <select aria-label="نوع فیلد" className="input h-11 w-24 text-xs" value={x.type || "text"} onChange={(e) => up("required_fields", f.required_fields.map((y, j) => (j === i ? { ...y, type: e.target.value } : y)))}>
                     <option value="text">متن</option><option value="email">ایمیل</option><option value="url">لینک</option><option value="tel">تلفن</option><option value="number">عدد</option>
                   </select>
                   <Toggle checked={x.required} onChange={(v) => up("required_fields", f.required_fields.map((y, j) => (j === i ? { ...y, required: v } : y)))} label="الزامی" />
@@ -300,8 +300,8 @@ function Images({ product, onChanged }: { product: Product; onChanged: () => voi
           {product.images.map((im) => (
             <div key={im.id} className="group relative overflow-hidden rounded-xl border border-ink-100">
               <img src={im.url} alt={im.alt || ""} className="aspect-square w-full object-cover" />
-              {product.image_url === im.url && <span className="chip absolute right-1 top-1 bg-brand-600 text-[10px] text-white">اصلی</span>}
-              <button type="button" className="absolute bottom-1 left-1 grid h-7 w-7 place-items-center rounded-lg bg-white/90 text-danger-600 opacity-0 transition group-hover:opacity-100" aria-label="حذف تصویر"
+              {product.image_url === im.url && <span className="chip absolute right-1 top-1 bg-brand-solid text-[10px] text-white">اصلی</span>}
+              <button type="button" className="absolute bottom-1 left-1 grid h-7 w-7 place-items-center rounded-lg bg-surface/90 text-danger-600 opacity-0 transition group-hover:opacity-100" aria-label="حذف تصویر"
                 onClick={async () => { if (await run(() => api(`/admin/products/${product.id}/images/${im.id}`, { method: "DELETE" }), "تصویر حذف شد.")) onChanged(); }}>
                 <Icon name="trash" className="h-4 w-4" />
               </button>
@@ -323,10 +323,10 @@ function ProviderPicker({ onClose, onPick }: { onClose: () => void; onPick: (p: 
   return (
     <Modal open onClose={onClose} title="انتخاب محصول تأمین‌کننده" wide>
       <div className="flex flex-wrap gap-2">
-        <select className="input w-auto" value={code} onChange={(e) => setCode(e.target.value)}>
+        <select aria-label="تأمین‌کننده" className="input w-auto" value={code} onChange={(e) => setCode(e.target.value)}>
           {(providers || []).map((p) => <option key={p.code} value={p.code}>{p.name}{p.configured ? "" : " (پیکربندی نشده)"}</option>)}
         </select>
-        <input className="input flex-1" placeholder="جست‌وجوی عنوان" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input aria-label="جست‌وجوی عنوان" className="input flex-1" placeholder="جست‌وجوی عنوان" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <div className="mt-3 max-h-96 overflow-y-auto">
         {loading ? <div className="py-8 text-center"><Spinner /></div> : !rows?.length ? (

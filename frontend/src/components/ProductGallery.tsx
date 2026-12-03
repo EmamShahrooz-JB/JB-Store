@@ -17,7 +17,7 @@ export function ProductGallery({ images, title, discount }: { images: Img[]; tit
             <div className="h-full w-full overflow-hidden rounded-[1.5rem] shadow-[0_12px_24px_-14px_rgb(82_48_214/0.6)]">
               <ProductImage src={images[active]?.url ?? null} title={title} />
             </div>
-            {discount ? <span className="chip animate-pop absolute right-7 top-7 bg-danger-600 text-sm text-white">٪{percent(discount)} تخفیف</span> : null}
+            {discount ? <span className="chip animate-pop absolute right-7 top-7 bg-danger-solid text-sm text-white">٪{percent(discount)} تخفیف</span> : null}
           </div>
         </Tilt>
         {images.length > 1 && (

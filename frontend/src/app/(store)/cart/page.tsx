@@ -91,6 +91,7 @@ function CartView() {
   if (!cart.items.length) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-10">
+        <h1 className="sr-only">سبد خرید</h1>
         <EmptyState icon="cart" title="سبد خرید شما خالی است" text="محصولات دلخواه خود را پیدا کنید و به سبد اضافه کنید."
           action={<Link href="/products" className="btn-primary">مشاهده محصولات</Link>} />
       </div>
@@ -166,7 +167,7 @@ function CartView() {
               <span>استفاده از {faDigits(cart.loyalty.usable_points)} امتیاز <span className="text-ink-400">({toman(cart.loyalty.usable_value)})</span></span>
             </label>
           )}
-          <textarea className="input mt-4 h-20 resize-none py-2.5" maxLength={500} placeholder="توضیحات سفارش (اختیاری)" value={note} onChange={(e) => setNote(e.target.value)} />
+          <textarea className="input mt-4 h-20 resize-none py-2.5" aria-label="توضیحات سفارش" maxLength={500} placeholder="توضیحات سفارش (اختیاری)" value={note} onChange={(e) => setNote(e.target.value)} />
           <div className="stub -mx-5 my-5" />
           <div className="flex items-end justify-between">
             <span className="text-sm text-ink-500">مبلغ قابل پرداخت</span>

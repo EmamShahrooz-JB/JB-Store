@@ -114,9 +114,9 @@ export default function SupportChatPage() {
     <div className="mx-auto max-w-4xl px-3 py-6 md:px-4 md:py-8">
       <PageTitle title="پشتیبانی آنلاین" icon="chat" crumbs={[["/help", "مرکز راهنما"]]} subtitle="پاسخ فوری به سؤال‌های رایج و ارجاع گفتگو به کارشناس پشتیبانی." />
       <section className="card flex h-[min(70vh,640px)] flex-col overflow-hidden p-0" aria-label="گفتگو">
-        <header className="flex items-center gap-3 border-b border-ink-100 bg-gradient-to-l from-brand-50 to-white px-4 py-3">
-          <span className="relative grid h-11 w-11 place-items-center rounded-2xl bg-brand-600 text-white"><Icon name={smart ? "sparkle" : "chat"} className="h-5 w-5" />
-            <span className="absolute -bottom-0.5 -left-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-mint-500" aria-hidden="true" /></span>
+        <header className="flex items-center gap-3 border-b border-ink-100 bg-gradient-to-l from-brand-50 to-surface px-4 py-3">
+          <span className="relative grid h-11 w-11 place-items-center rounded-2xl bg-brand-solid text-white"><Icon name={smart ? "sparkle" : "chat"} className="h-5 w-5" />
+            <span className="absolute -bottom-0.5 -left-0.5 h-3.5 w-3.5 rounded-full border-2 border-surface bg-mint-500" aria-hidden="true" /></span>
           <div className="min-w-0 flex-1">
             <p className="font-black">{smart ? "دستیار هوشمند JB" : "پاسخ‌گوی خودکار JB"}</p>
             <p className="text-xs text-ink-500">{smart ? "پاسخ با هوش مصنوعی · ارجاع به کارشناس در هر لحظه" : "پاسخ از سؤالات متداول · ارجاع به کارشناس در هر لحظه"}</p>
@@ -128,21 +128,21 @@ export default function SupportChatPage() {
         <div className="flex-1 space-y-3 overflow-y-auto bg-ink-50/50 p-4" aria-live="polite">
           {msgs.map((m, i) => (
             <div key={i} className={`flex ${m.from === "me" ? "justify-start" : "justify-end"}`}>
-              <div className={`animate-rise max-w-[85%] rounded-3xl px-4 py-3 text-sm leading-7 ${m.from === "me" ? "rounded-br-lg bg-brand-600 text-white" : "rounded-bl-lg bg-white text-ink-800 ring-1 ring-ink-100"}`}>
+              <div className={`animate-rise max-w-[85%] rounded-3xl px-4 py-3 text-sm leading-7 ${m.from === "me" ? "rounded-br-lg bg-brand-solid text-white" : "rounded-bl-lg bg-surface text-ink-800 ring-1 ring-ink-100"}`}>
                 <p className="whitespace-pre-line">{m.text}</p>
                 {m.link && <Link href={m.link.href} className={`mt-2 inline-flex items-center gap-1 text-xs font-bold ${m.from === "me" ? "text-white" : "text-brand-700"}`}><Icon name="link" className="h-3.5 w-3.5" />{m.link.label}</Link>}
               </div>
             </div>
           ))}
-          {busy && <div className="flex justify-end"><div className="flex gap-1 rounded-3xl bg-white px-4 py-4 ring-1 ring-ink-100" aria-label="در حال نوشتن">{[0, 1, 2].map((d) => <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-brand-400" style={{ animationDelay: `${d * 120}ms` }} />)}</div></div>}
+          {busy && <div className="flex justify-end"><div className="flex gap-1 rounded-3xl bg-surface px-4 py-4 ring-1 ring-ink-100" aria-label="در حال نوشتن">{[0, 1, 2].map((d) => <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-brand-400" style={{ animationDelay: `${d * 120}ms` }} />)}</div></div>}
           {msgs.length <= 1 && suggestions.length > 0 && (
             <div className="flex flex-wrap justify-end gap-2 pt-2">
-              {suggestions.map((s) => <button key={s} onClick={() => send(s)} className="rounded-full bg-white px-3.5 py-2 text-xs font-semibold text-brand-700 ring-1 ring-brand-200 transition hover:bg-brand-50">{s}</button>)}
+              {suggestions.map((s) => <button key={s} onClick={() => send(s)} className="rounded-full bg-surface px-3.5 py-2 text-xs font-semibold text-brand-700 ring-1 ring-brand-200 transition hover:bg-brand-50">{s}</button>)}
             </div>
           )}
           <div ref={end} />
         </div>
-        <form onSubmit={(e) => { e.preventDefault(); send(text); }} className="flex items-center gap-2 border-t border-ink-100 bg-white p-3">
+        <form onSubmit={(e) => { e.preventDefault(); send(text); }} className="flex items-center gap-2 border-t border-ink-100 bg-surface p-3">
           <input value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} placeholder="سؤال خود را بنویسید…" aria-label="پیام" className="input h-12 flex-1" />
           <button className="btn-primary h-12 w-12 shrink-0 p-0" disabled={busy || text.trim().length < 2} aria-label="ارسال"><Icon name="send" className="h-5 w-5" /></button>
         </form>

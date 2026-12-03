@@ -16,7 +16,7 @@ export function ShareBar({ title }: { title: string }) {
     await navigator.clipboard?.writeText(url).catch(() => {});
     toast("success", "پیوند مقاله کپی شد");
   };
-  const btn = "grid h-10 w-10 place-items-center rounded-xl bg-white text-ink-600 ring-1 ring-ink-100 transition hover:-translate-y-0.5 hover:text-brand-700";
+  const btn = "grid h-10 w-10 place-items-center rounded-xl bg-surface text-ink-600 ring-1 ring-ink-100 transition hover:-translate-y-0.5 hover:text-brand-700";
   return (
     <div className="flex items-center gap-2">
       <span className="text-xs font-bold text-ink-400">اشتراک‌گذاری</span>

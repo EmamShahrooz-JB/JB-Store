@@ -24,7 +24,7 @@ export default async function SearchPage({ searchParams }: Props) {
       {!term && cats.length > 0 && (
         <div className="mb-6 flex flex-wrap gap-2">
           <span className="text-sm font-bold text-ink-500">دسته‌های پرطرفدار:</span>
-          {cats.map((c) => <Link key={c.id} href={`/category/${c.slug}`} className="chip bg-white text-ink-700 shadow-[var(--shadow-soft)] transition hover:text-brand-700">{c.name}</Link>)}
+          {cats.map((c) => <Link key={c.id} href={`/category/${c.slug}`} className="chip bg-surface text-ink-700 shadow-[var(--shadow-soft)] transition hover:text-brand-700">{c.name}</Link>)}
         </div>
       )}
       <Suspense fallback={<PageLoader />}>

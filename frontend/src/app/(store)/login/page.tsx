@@ -125,7 +125,7 @@ function LoginInner() {
               value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={14} autoFocus required />
             <details className="mt-4 text-sm">
               <summary className="cursor-pointer text-ink-500">کد معرف دارید؟</summary>
-              <input className="input mt-2 ltr" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="کد معرف (اختیاری)" maxLength={20} />
+              <input className="input mt-2 ltr" aria-label="کد معرف" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="کد معرف (اختیاری)" maxLength={20} />
             </details>
             {error && <p className="mt-4 rounded-xl bg-danger-50 p-3 text-sm text-danger-600">{error}</p>}
             <button className="btn-primary mt-6 h-12 w-full text-base" disabled={busy || toLatinDigits(phone).replace(/\D/g, "").length < 10}>
@@ -159,7 +159,7 @@ function LoginInner() {
         )}
         {step === "mfa" && (
           <form onSubmit={verifyMfa}>
-            <span className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-ink-900 text-white"><Icon name="lock" /></span>
+            <span className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-inverse text-on-inverse"><Icon name="lock" /></span>
             <h2 className="text-xl font-extrabold">تأیید دومرحله‌ای</h2>
             <p className="mt-2 text-sm text-ink-500">کد ۶ رقمی اپلیکیشن احراز هویت (Authenticator) را وارد کنید.</p>
             <input className="input mt-6 h-14 text-center text-2xl font-bold tracking-[0.6em] ltr" inputMode="numeric" maxLength={6} autoFocus

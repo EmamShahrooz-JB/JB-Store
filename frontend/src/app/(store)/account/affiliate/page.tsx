@@ -71,8 +71,8 @@ export default function AffiliatePage() {
         ))}
       </div>
       <form onSubmit={payout} className="card grid gap-3 p-5 md:grid-cols-[1fr_1.5fr_auto] md:items-end">
-        <div><label className="label">مبلغ (تومان)</label><input className="input ltr" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} required /></div>
-        <div><label className="label">شماره شبا</label><input className="input ltr" placeholder="IR000000000000000000000000" value={iban} onChange={(e) => setIban(e.target.value)} maxLength={34} required /></div>
+        <div><label htmlFor="payout-amount" className="label">مبلغ (تومان)</label><input id="payout-amount" className="input ltr" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} required /></div>
+        <div><label htmlFor="payout-iban" className="label">شماره شبا</label><input id="payout-iban" className="input ltr" placeholder="IR000000000000000000000000" value={iban} onChange={(e) => setIban(e.target.value)} maxLength={34} required /></div>
         <button className="btn-dark" disabled={busy}>{busy ? <Spinner /> : "درخواست تسویه"}</button>
       </form>
       <div className="grid gap-4 md:grid-cols-2">

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { PhoneChange } from "@/components/PhoneChange";
 import { useSession, useToast } from "@/components/providers";
+import { ThemeSegmented } from "@/components/ThemeToggle";
 import { Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { faDateTime, faDigits, timeAgo } from "@/lib/format";
@@ -67,6 +68,14 @@ export default function SecurityPage() {
         <div className="md:col-span-2"><button className="btn-primary" disabled={saving}>{saving ? <Spinner /> : "ذخیره"}</button></div>
       </form>
 
+      <section className="card flex flex-wrap items-center justify-between gap-4 p-5" aria-labelledby="theme-h">
+        <div>
+          <h2 id="theme-h" className="font-bold">حالت نمایش</h2>
+          <p className="mt-1 text-sm text-ink-500">انتخاب شما روی همین مرورگر ذخیره می‌شود؛ «مطابق دستگاه» از تنظیم سیستم‌عامل پیروی می‌کند.</p>
+        </div>
+        <ThemeSegmented />
+      </section>
+
       <div className="card p-5">
         <h2 className="font-bold">اتصال به ربات تلگرام و بله</h2>
         <p className="mt-2 text-sm leading-7 text-ink-500">با اتصال حساب، سفارش‌ها، کیف پول و تیکت‌ها در ربات‌ها هم در دسترس خواهند بود و اعلان‌ها را در پیام‌رسان دریافت می‌کنید.</p>
@@ -80,7 +89,7 @@ export default function SecurityPage() {
         ) : null}
         <div className="mt-4">
           {link && left > 0 ? (
-            <div className="rounded-2xl bg-ink-900 p-5 text-white">
+            <div className="on-dark rounded-2xl bg-night-900 p-5 text-white">
               <div className="text-sm text-ink-300">در ربات این دستور را ارسال کنید:</div>
               <div className="ltr mt-2 text-center text-2xl font-black tracking-widest">/link {link.code}</div>
               <div className="mt-2 text-center text-xs text-ink-300">اعتبار: {faDigits(Math.floor(left / 60))}:{faDigits(String(left % 60).padStart(2, "0"))}</div>

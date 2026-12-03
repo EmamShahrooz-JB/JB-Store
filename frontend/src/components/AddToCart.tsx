@@ -64,7 +64,7 @@ export function AddToCart({ product: p }: { product: ProductDetail }) {
             {activeVariants.map((x) => (
               <button key={x.id} type="button" disabled={!x.available} onClick={() => setVariant(x.id)}
                 className={`rounded-2xl px-4 py-2.5 text-sm transition-all duration-300 disabled:cursor-not-allowed disabled:opacity-40 ${
-                  variant === x.id ? "-translate-y-0.5 bg-gradient-to-b from-brand-400 to-brand-600 font-bold text-white shadow-[0_12px_18px_-8px_rgb(101_66_245/0.75),inset_0_2px_3px_rgb(255_255_255/0.45),inset_0_-4px_7px_rgb(44_26_122/0.35)]" : "clay-in font-semibold text-ink-700 hover:-translate-y-0.5 hover:bg-white"
+                  variant === x.id ? "-translate-y-0.5 bg-gradient-to-b from-brand-400 to-brand-solid font-bold text-white shadow-[0_12px_18px_-8px_rgb(101_66_245/0.75),inset_0_2px_3px_rgb(255_255_255/0.45),inset_0_-4px_7px_rgb(44_26_122/0.35)]" : "clay-in font-semibold text-ink-700 hover:-translate-y-0.5 hover:bg-surface"
                 }`}>
                 {x.title}
               </button>

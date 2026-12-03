@@ -13,7 +13,7 @@ export function PageLoader() {
   return (
     <div className="grid min-h-[40vh] place-items-center" role="status" aria-label="در حال بارگذاری">
       <div className="flex items-end gap-2.5">
-        {["from-brand-400 to-brand-600", "from-bubble-500 to-danger-500", "from-sun-400 to-sun-500"].map((g, i) => (
+        {["from-brand-400 to-brand-solid", "from-bubble-500 to-danger-500", "from-sun-400 to-sun-500"].map((g, i) => (
           <span key={i} className={`h-5 w-5 rounded-full bg-gradient-to-b ${g} shadow-[0_8px_12px_-4px_rgb(82_48_214/0.45),inset_0_2px_3px_rgb(255_255_255/0.6)] animate-bounce`} style={{ animationDelay: `${i * 0.15}s` }} />
         ))}
       </div>
@@ -63,8 +63,8 @@ export function EmptyState({ icon = "box", title, text, action }: { icon?: strin
 
 export function ErrorBox({ text, onRetry }: { text: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="animate-rise flex items-start gap-3 rounded-3xl bg-gradient-to-br from-danger-50 to-white p-4 text-sm text-danger-600 shadow-[var(--shadow-soft)]">
-      <span className="clay-icon h-10 w-10 bg-white"><Icon name="alert" className="h-5 w-5" /></span>
+    <div role="alert" className="animate-rise flex items-start gap-3 rounded-3xl bg-gradient-to-br from-danger-50 to-surface p-4 text-sm text-danger-600 shadow-[var(--shadow-soft)]">
+      <span className="clay-icon h-10 w-10 bg-surface"><Icon name="alert" className="h-5 w-5" /></span>
       <div className="flex-1 self-center leading-7">{text}</div>
       {onRetry && <button onClick={onRetry} className="btn-danger h-9 self-center px-3 text-xs">تلاش مجدد</button>}
     </div>
@@ -155,7 +155,7 @@ export function ConfirmDialog({ open, title, text, confirmLabel = "تأیید", 
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[100] grid place-items-center bg-ink-900/40 p-4 backdrop-blur-sm" onClick={() => !busy && onCancel()}
+    <div className="fixed inset-0 z-[100] grid place-items-center bg-night-900/40 p-4 backdrop-blur-sm" onClick={() => !busy && onCancel()}
       onKeyDown={(e) => { if (e.key === "Escape" && !busy) onCancel(); }}>
       <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" className="card animate-pop w-full max-w-sm p-6" onClick={(e) => e.stopPropagation()}>
         <div className={`clay-icon mb-4 h-12 w-12 ${danger ? "bg-danger-50 text-danger-600" : "bg-brand-50 text-brand-600"}`}><Icon name={danger ? "alert" : "info"} className="h-6 w-6" /></div>

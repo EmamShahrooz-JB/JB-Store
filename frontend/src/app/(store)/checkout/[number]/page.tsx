@@ -58,6 +58,7 @@ function Checkout() {
   if (order.status !== "pending_payment") {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
+        <h1 className="mb-4 text-xl font-black">سفارش <bdi dir="ltr">{number}</bdi></h1>
         <StatusBadge status={order.status} label={order.status_label} />
         <p className="mt-4 text-ink-500">این سفارش در وضعیت پرداخت نیست.</p>
         <Link href={`/account/orders/${number}`} className="btn-primary mt-6">مشاهده سفارش</Link>
@@ -72,7 +73,7 @@ function Checkout() {
       <div className="mb-6 flex items-center gap-3 text-sm text-ink-400">
         <span className="chip bg-brand-100 text-brand-700"><Icon name="check" className="h-3.5 w-3.5" /> سبد خرید</span>
         <span className="h-px w-8 bg-ink-200" />
-        <span className="chip bg-ink-900 text-white">پرداخت</span>
+        <span className="chip bg-inverse text-on-inverse">پرداخت</span>
         <span className="h-px w-8 bg-ink-200" />
         <span>تحویل</span>
       </div>
@@ -83,7 +84,7 @@ function Checkout() {
           <div className="mt-6 space-y-3">
             <label className={`flex cursor-pointer items-center gap-4 rounded-2xl border p-4 transition ${method === "wallet" ? "border-brand-500 bg-brand-50/50 ring-4 ring-brand-100" : "border-ink-200"} ${!walletEnough || wallet.is_frozen ? "opacity-60" : ""}`}>
               <input type="radio" name="m" className="h-4 w-4 accent-brand-600" checked={method === "wallet"} onChange={() => setMethod("wallet")} disabled={!walletEnough || wallet.is_frozen} />
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-ink-900 text-white"><Icon name="wallet" /></span>
+              <span className="grid h-11 w-11 place-items-center rounded-xl bg-inverse text-on-inverse"><Icon name="wallet" /></span>
               <span className="flex-1">
                 <span className="block font-bold">کیف پول</span>
                 <span className="text-sm text-ink-500">موجودی: {toman(wallet.balance)}</span>

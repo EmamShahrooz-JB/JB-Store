@@ -65,7 +65,7 @@ export default function TicketDetailPage() {
           const mine = m.sender_type === "user";
           return (
             <div key={m.id} className={`flex ${mine ? "justify-start" : "justify-end"}`}>
-              <div className={`max-w-[85%] rounded-3xl px-5 py-4 ${mine ? "rounded-tr-md bg-white ring-1 ring-ink-100" : m.sender_type === "system" ? "bg-ink-100 text-ink-600" : "rounded-tl-md bg-ink-900 text-white"}`}>
+              <div className={`max-w-[85%] rounded-3xl px-5 py-4 ${mine ? "rounded-tr-md bg-surface ring-1 ring-ink-100" : m.sender_type === "system" ? "bg-ink-100 text-ink-600" : "on-dark rounded-tl-md bg-night-900 text-white"}`}>
                 <div className={`mb-1 text-xs ${mine ? "text-ink-400" : "text-ink-300"}`}>{mine ? "شما" : m.sender_type === "system" ? "سیستم" : "پشتیبانی جی‌بی استور"} · {faDateTime(m.created_at)}</div>
                 <div className="whitespace-pre-line text-sm leading-7">{m.body}</div>
                 {m.attachment && (
@@ -81,7 +81,7 @@ export default function TicketDetailPage() {
       </div>
       {t.status !== "closed" ? (
         <form onSubmit={reply} className="card p-4">
-          <textarea className="input h-28 resize-y py-3" placeholder="پاسخ خود را بنویسید…" value={body} onChange={(e) => setBody(e.target.value)} maxLength={5000} required />
+          <textarea className="input h-28 resize-y py-3" aria-label="متن پاسخ" placeholder="پاسخ خود را بنویسید…" value={body} onChange={(e) => setBody(e.target.value)} maxLength={5000} required />
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <label className="btn-ghost cursor-pointer text-ink-500">
               <Icon name="paperclip" className="h-4 w-4" /> {file ? <span className="max-w-40 truncate">{file.name}</span> : "پیوست"}

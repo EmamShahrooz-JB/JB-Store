@@ -91,13 +91,13 @@ export function CatalogBrowser({ category, locked, defaultSort = "newest", hideS
         )}
         <div className={`flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none ${hideSearch ? "flex-1" : ""}`}>
           <button onClick={() => setPanel((v) => !v)} aria-expanded={panel} aria-controls="catalog-filters"
-            className={`relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-2xl px-4 py-2 text-sm font-bold transition ${panel || activeFilters.length ? "bg-ink-900 text-white" : "card text-ink-700 hover:-translate-y-0.5"}`}>
+            className={`relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-2xl px-4 py-2 text-sm font-bold transition ${panel || activeFilters.length ? "bg-inverse text-on-inverse" : "card text-ink-700 hover:-translate-y-0.5"}`}>
             <Icon name="filter" className="h-4 w-4" /> فیلترها
-            {activeFilters.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-sun-400 px-1 text-[11px] text-ink-900">{faDigits(activeFilters.length)}</span>}
+            {activeFilters.length > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-sun-400 px-1 text-[11px] text-night-900">{faDigits(activeFilters.length)}</span>}
           </button>
           {SORTS.map(([k, label]) => (
             <button key={k} onClick={() => setParam("sort", k === defaultSort ? null : k)} aria-pressed={sort === k}
-              className={`whitespace-nowrap rounded-2xl px-4 py-2 text-sm transition-all duration-300 ${sort === k ? "-translate-y-0.5 bg-gradient-to-b from-brand-400 to-brand-600 font-bold text-white shadow-[0_10px_16px_-8px_rgb(101_66_245/0.75),inset_0_2px_3px_rgb(255_255_255/0.45),inset_0_-4px_6px_rgb(44_26_122/0.35)]" : "card font-semibold text-ink-600 hover:-translate-y-0.5 hover:text-brand-700"}`}>
+              className={`whitespace-nowrap rounded-2xl px-4 py-2 text-sm transition-all duration-300 ${sort === k ? "-translate-y-0.5 bg-gradient-to-b from-brand-400 to-brand-solid font-bold text-white shadow-[0_10px_16px_-8px_rgb(101_66_245/0.75),inset_0_2px_3px_rgb(255_255_255/0.45),inset_0_-4px_6px_rgb(44_26_122/0.35)]" : "card font-semibold text-ink-600 hover:-translate-y-0.5 hover:text-brand-700"}`}>
               {label}
             </button>
           ))}
@@ -131,7 +131,7 @@ export function CatalogBrowser({ category, locked, defaultSort = "newest", hideS
             <div className="flex flex-wrap gap-1.5">
               {["", "4", "3", "2"].map((v) => (
                 <button key={v || "all"} onClick={() => setParam("min_rating", v || null)} aria-pressed={filters.min_rating === v}
-                  className={`rounded-xl px-3 py-2 text-xs font-bold transition ${filters.min_rating === v ? "bg-sun-400 text-ink-900 shadow-[inset_0_2px_3px_rgb(255_255_255/0.5)]" : "bg-ink-50 text-ink-600 hover:bg-sun-100"}`}>
+                  className={`rounded-xl px-3 py-2 text-xs font-bold transition ${filters.min_rating === v ? "bg-sun-400 text-night-900 shadow-[inset_0_2px_3px_rgb(255_255_255/0.5)]" : "bg-ink-50 text-ink-600 hover:bg-sun-100"}`}>
                   {v ? `${faDigits(v)} ★ به بالا` : "همه"}
                 </button>
               ))}

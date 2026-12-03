@@ -140,8 +140,8 @@ function Editor() {
 
           <Panel title="متن مطلب" subtitle={`${faDigits(words)} واژه · حدود ${faDigits(Math.max(1, Math.round(words / 200)))} دقیقه مطالعه`}
             actions={<div className="flex rounded-xl bg-ink-50 p-1 text-xs font-bold">
-              <button className={`rounded-lg px-3 py-1.5 ${!preview ? "bg-white shadow" : "text-ink-500"}`} onClick={() => setPreview(false)}>نوشتن</button>
-              <button className={`rounded-lg px-3 py-1.5 ${preview ? "bg-white shadow" : "text-ink-500"}`} onClick={() => setPreview(true)}>پیش‌نمایش</button>
+              <button className={`rounded-lg px-3 py-1.5 ${!preview ? "bg-surface shadow" : "text-ink-500"}`} onClick={() => setPreview(false)}>نوشتن</button>
+              <button className={`rounded-lg px-3 py-1.5 ${preview ? "bg-surface shadow" : "text-ink-500"}`} onClick={() => setPreview(true)}>پیش‌نمایش</button>
             </div>}>
             {preview ? (
               <div className="min-h-[24rem] rounded-2xl border border-ink-100 p-5">{p.body.trim() ? <RichText body={p.body} /> : <p className="text-ink-400">متنی برای پیش‌نمایش وجود ندارد.</p>}</div>
@@ -154,7 +154,7 @@ function Editor() {
                     <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f, "body"); e.target.value = ""; }} />
                   </label>
                 </div>
-                <textarea ref={bodyRef} className="input min-h-[28rem] py-3 text-sm leading-8" value={p.body} onChange={(e) => set({ body: e.target.value })} dir="rtl"
+                <textarea ref={bodyRef} aria-label="متن مطلب" className="input min-h-[28rem] py-3 text-sm leading-8" value={p.body} onChange={(e) => set({ body: e.target.value })} dir="rtl"
                   placeholder={"## عنوان بخش\nمتن پاراگراف…\n\n- مورد فهرست\n> نکته"} />
                 <p className="mt-2 text-xs leading-6 text-ink-400">قالب: <code>##</code> عنوان، <code>###</code> زیرعنوان، <code>-</code> فهرست، <code>&gt;</code> نکته، <code>**پررنگ**</code>، <code>[متن](/آدرس)</code>، <code>![توضیح](آدرس تصویر)</code>، <code>---</code> جداکننده. عنوان‌ها فهرست مطالب را می‌سازند.</p>
               </>
@@ -166,7 +166,7 @@ function Editor() {
               <Field label={`عنوان سئو (${faDigits(p.seo_title.length)}/۶۰)`}><input className="input text-sm" value={p.seo_title} maxLength={200} onChange={(e) => set({ seo_title: e.target.value })} /></Field>
               <Field label={`توضیحات متا (${faDigits(p.seo_description.length)}/۱۶۰)`}><textarea className="input h-20 py-2 text-sm" value={p.seo_description} maxLength={320} onChange={(e) => set({ seo_description: e.target.value })} /></Field>
               <div className="rounded-2xl bg-ink-50/70 p-4 text-sm" aria-label="پیش‌نمایش نتیجهٔ جست‌وجو">
-                <p className="truncate font-bold text-[#1a0dab]">{p.seo_title || p.title || "عنوان مطلب"}</p>
+                <p className="truncate font-bold text-[#1a0dab] dark:text-[#8ab4f8]">{p.seo_title || p.title || "عنوان مطلب"}</p>
                 <p className="ltr truncate text-right text-xs text-mint-600">/blog/{p.slug || "…"}</p>
                 <p className="mt-1 line-clamp-2 text-xs leading-6 text-ink-500">{p.seo_description || p.excerpt || "خلاصهٔ مطلب اینجا نمایش داده می‌شود."}</p>
               </div>
@@ -203,7 +203,7 @@ function Editor() {
                 </select>
               </Field>
               <Field label={`برچسب‌ها (${faDigits(p.tags.length)}/۱۲)`}>
-                <div className="flex gap-2"><input className="input text-sm" value={tagInput} maxLength={40} onChange={(e) => setTagInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addTag(); } }} placeholder="Enter برای افزودن" />
+                <div className="flex gap-2"><input aria-label="برچسب جدید" className="input text-sm" value={tagInput} maxLength={40} onChange={(e) => setTagInput(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === ",") { e.preventDefault(); addTag(); } }} placeholder="Enter برای افزودن" />
                   <button type="button" className="btn-outline h-11 px-3" onClick={addTag} aria-label="افزودن برچسب"><Icon name="plus" className="h-4 w-4" /></button></div>
                 {p.tags.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{p.tags.map((t) => <span key={t} className="chip bg-brand-50 text-brand-700">#{t}<button onClick={() => set({ tags: p.tags.filter((x) => x !== t) })} aria-label={`حذف ${t}`}><Icon name="x" className="h-3 w-3" /></button></span>)}</div>}
               </Field>
@@ -218,7 +218,7 @@ function Editor() {
                   <img src={p.cover_url} alt="" className="mb-2 aspect-video w-full rounded-xl object-cover" />
                 )}
                 <div className="flex gap-2">
-                  <input className="input ltr text-xs" value={p.cover_url} onChange={(e) => set({ cover_url: e.target.value })} placeholder="https://… یا بارگذاری" />
+                  <input aria-label="آدرس تصویر کاور" className="input ltr text-xs" value={p.cover_url} onChange={(e) => set({ cover_url: e.target.value })} placeholder="https://… یا بارگذاری" />
                   <label className="btn-outline h-11 shrink-0 cursor-pointer px-3" aria-label="بارگذاری کاور">
                     {uploading === "cover" ? <Spinner className="h-4 w-4" /> : <Icon name="paperclip" className="h-4 w-4" />}
                     <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f, "cover"); e.target.value = ""; }} />
@@ -230,7 +230,7 @@ function Editor() {
           </Panel>
 
           <Panel title={`محصولات مرتبط (${faDigits(p.product_ids.length)}/۸)`}>
-            <input className="input text-sm" value={prodQ} onChange={(e) => setProdQ(e.target.value)} placeholder="جست‌وجوی محصول…" />
+            <input aria-label="جست‌وجوی محصول مرتبط" className="input text-sm" value={prodQ} onChange={(e) => setProdQ(e.target.value)} placeholder="جست‌وجوی محصول…" />
             {prodQ.trim().length >= 2 && (
               <ul className="mt-2 divide-y divide-ink-100 rounded-xl border border-ink-100 text-sm">
                 {(prodSearch.data || []).filter((x) => !p.product_ids.includes(x.id)).map((x) => (

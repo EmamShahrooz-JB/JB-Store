@@ -78,7 +78,7 @@ export default async function BlogPostPage({ params }: Props) {
           <img src={p.cover_url} alt={p.title} className="mx-auto mb-10 aspect-[21/9] w-full max-w-5xl rounded-[2rem] object-cover shadow-[var(--shadow-soft)]" />
         )}
 
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_260px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_260px]">
         <article className="card min-w-0 p-5 md:p-10">
           <RichText body={p.body} className="text-[1.02rem]" />
           {p.tags.length > 0 && (
@@ -92,7 +92,7 @@ export default async function BlogPostPage({ params }: Props) {
             <span className="inline-flex items-center gap-1.5 text-xs text-ink-400"><Icon name="eye" className="h-4 w-4" />{faDigits(p.views)} بازدید</span>
           </div>
           {p.author && (
-            <Link href={`/blog/author/${encodeURIComponent(p.author.slug)}`} className="mt-8 flex items-center gap-4 rounded-3xl bg-gradient-to-br from-brand-50 to-white p-5 ring-1 ring-brand-100 transition hover:shadow-md">
+            <Link href={`/blog/author/${encodeURIComponent(p.author.slug)}`} className="mt-8 flex items-center gap-4 rounded-3xl bg-gradient-to-br from-brand-50 to-surface p-5 ring-1 ring-brand-100 transition hover:shadow-md">
               <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-brand-100 text-xl font-black text-brand-700">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 {p.author.avatar_url ? <img src={p.author.avatar_url} alt="" className="h-full w-full object-cover" /> : p.author.name.slice(0, 1)}

@@ -125,7 +125,7 @@ function Actions({ children }: { children: React.ReactNode }) {
 }
 
 function Shell({ tone, icon, title, subtitle, children }: { tone: Tone; icon: string; title: string; subtitle?: string; children: React.ReactNode }) {
-  const c = { ok: "from-mint-500 to-brand-500", wait: "from-sun-400 to-[#ff8a3d]", cancel: "from-ink-400 to-ink-600", danger: "from-danger-500 to-bubble-500" }[tone];
+  const c = { ok: "from-mint-500 to-brand-500", wait: "from-sun-400 to-[#ff8a3d]", cancel: "from-ink-400 to-night-600", danger: "from-danger-500 to-bubble-500" }[tone];
   const glow = { ok: "bg-mint-500/20", wait: "bg-sun-400/25", cancel: "bg-ink-300/30", danger: "bg-danger-500/15" }[tone];
   return (
     <div className="mx-auto max-w-xl px-4 py-10 md:py-14">

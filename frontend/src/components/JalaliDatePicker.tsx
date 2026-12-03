@@ -63,7 +63,7 @@ export function JalaliDatePicker({ value, onChange, placeholder = "انتخاب 
         <Icon name="calendar" className="h-4 w-4 shrink-0 text-ink-400" />
       </button>
       {open && (
-        <div ref={pop} role="dialog" aria-label="تقویم" className={`absolute left-0 z-50 w-64 ${up ? "bottom-full mb-1" : "top-full mt-1"} rounded-2xl border border-ink-100 bg-white p-3 text-sm shadow-xl`}>
+        <div ref={pop} role="dialog" aria-label="تقویم" className={`absolute left-0 z-50 w-64 ${up ? "bottom-full mb-1" : "top-full mt-1"} rounded-2xl border border-ink-100 bg-surface p-3 text-sm shadow-xl`}>
           <div className="mb-2 flex items-center justify-between">
             <button type="button" className="grid h-8 w-8 place-items-center rounded-lg hover:bg-ink-50" aria-label="ماه قبل" onClick={() => shift(-1)}>
               <Icon name="chevron" className="h-4 w-4 rotate-180" />
@@ -87,7 +87,7 @@ export function JalaliDatePicker({ value, onChange, placeholder = "انتخاب 
               const active = iso === value, isToday = iso === today;
               return (
                 <button key={iso} type="button" disabled={disabled} onClick={() => { onChange(iso); setOpen(false); }}
-                  className={`h-8 rounded-lg text-xs transition ${active ? "bg-brand-600 font-bold text-white" : isToday ? "bg-brand-50 font-bold text-brand-700" : "hover:bg-ink-50"} ${disabled ? "cursor-not-allowed opacity-30" : ""}`}>
+                  className={`h-8 rounded-lg text-xs transition ${active ? "bg-brand-solid font-bold text-white" : isToday ? "bg-brand-50 font-bold text-brand-700" : "hover:bg-ink-50"} ${disabled ? "cursor-not-allowed opacity-30" : ""}`}>
                   {faDigits(d)}
                 </button>
               );

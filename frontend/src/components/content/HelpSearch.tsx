@@ -46,14 +46,14 @@ export function HelpSearch({ pages }: { pages: ContentPage[] }) {
 
   return (
     <div className="relative mx-auto max-w-2xl">
-      <label className="flex items-center gap-3 rounded-[1.6rem] bg-white px-5 py-4 shadow-[0_24px_48px_-24px_rgb(28_22_66/0.45)] ring-1 ring-white/60 transition focus-within:ring-4 focus-within:ring-white/40">
+      <label className="flex items-center gap-3 rounded-[1.6rem] bg-surface px-5 py-4 shadow-[0_24px_48px_-24px_rgb(28_22_66/0.45)] ring-1 ring-white/60 transition focus-within:ring-4 focus-within:ring-white/40">
         <Icon name="search" className="h-6 w-6 shrink-0 text-brand-600" />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="مثلاً: بازگشت وجه، زمان تحویل، کیف پول…" aria-label="جستجو در مرکز راهنما"
           className="w-full bg-transparent text-base text-ink-900 outline-none placeholder:text-ink-400 bare-input" />
         {q && <button onClick={() => setQ("")} aria-label="پاک کردن" className="text-ink-400 hover:text-ink-700"><Icon name="x" className="h-5 w-5" /></button>}
       </label>
       {q.trim().length > 1 && (
-        <div className="animate-fade absolute inset-x-0 top-full z-20 mt-3 max-h-[60vh] overflow-y-auto rounded-3xl bg-white p-2 text-right shadow-[0_30px_60px_-20px_rgb(28_22_66/0.5)] ring-1 ring-ink-100" role="listbox">
+        <div className="animate-fade absolute inset-x-0 top-full z-20 mt-3 max-h-[60vh] overflow-y-auto rounded-3xl bg-surface p-2 text-right shadow-[0_30px_60px_-20px_rgb(28_22_66/0.5)] ring-1 ring-ink-100" role="listbox">
           {hits.length === 0 ? (
             <div className="p-6 text-center text-sm text-ink-500">
               نتیجه‌ای پیدا نشد.

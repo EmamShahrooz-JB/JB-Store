@@ -2,7 +2,7 @@
 import { Switch } from "../Switch";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { cloneElement, isValidElement, useCallback, useEffect, useId, useRef, useState } from "react";
 import { ApiError, request, type Meta } from "@/lib/api";
 import { faDayMonth, faDigits, toman } from "@/lib/format";
 import { Icon } from "@/components/Icon";
@@ -196,7 +196,7 @@ export function Loading() {
 export function ErrorLine({ text, onRetry }: { text: string; onRetry?: () => void }) {
   return (
     <div className="flex items-center gap-3 rounded-2xl border border-danger-600/15 bg-danger-50/80 p-4 text-sm text-danger-600" role="alert">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white text-danger-600 shadow-sm"><Icon name="alert" className="h-5 w-5" /></span>
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-surface text-danger-600 shadow-sm"><Icon name="alert" className="h-5 w-5" /></span>
       <span className="flex-1 leading-6">{text}</span>
       {onRetry && <button className="btn-outline h-9 px-3 text-xs" onClick={onRetry}><Icon name="refresh" className="h-3.5 w-3.5" />تلاش مجدد</button>}
     </div>
@@ -261,7 +261,7 @@ export function Pager({ meta, onPage }: { meta?: Meta; onPage: (p: number) => vo
         {pageWindow(meta.page, meta.pages).map((p, i) => p === "…"
           ? <span key={`g${i}`} className="px-1 text-ink-300">…</span>
           : <button key={p} onClick={() => onPage(p)} aria-current={p === meta.page ? "page" : undefined}
-              className={`${btn} ${p === meta.page ? "bg-brand-600 text-white shadow-[0_6px_12px_-6px_rgb(101_66_245/0.8)]" : "text-ink-600 hover:bg-ink-100"}`}>{faDigits(p)}</button>)}
+              className={`${btn} ${p === meta.page ? "bg-brand-solid text-white shadow-[0_6px_12px_-6px_rgb(101_66_245/0.8)]" : "text-ink-600 hover:bg-ink-100"}`}>{faDigits(p)}</button>)}
         <button className={`${btn} text-ink-600 hover:bg-ink-100`} disabled={meta.page >= meta.pages} onClick={() => onPage(meta.page + 1)} aria-label="صفحه بعد"><Icon name="chevron" className="h-4 w-4" /></button>
       </nav>
     </div>
@@ -303,10 +303,10 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="animate-fade fixed inset-0 z-50 flex items-end justify-center bg-ink-950/45 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title}
+    <div className="animate-fade fixed inset-0 z-50 flex items-end justify-center bg-night-950/45 p-0 backdrop-blur-sm sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-label={title}
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className={`animate-rise max-h-[92vh] w-full overflow-y-auto rounded-t-[1.5rem] bg-white shadow-[0_30px_80px_-20px_rgb(18_13_43/0.5)] ring-1 ring-ink-950/5 sm:rounded-[1.35rem] ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"}`}>
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-ink-950/[0.06] bg-white/95 px-5 py-4 backdrop-blur">
+      <div className={`animate-rise max-h-[92vh] w-full overflow-y-auto rounded-t-[1.5rem] bg-surface shadow-[0_30px_80px_-20px_rgb(18_13_43/0.5)] ring-1 ring-ink-950/5 sm:rounded-[1.35rem] ${wide ? "sm:max-w-3xl" : "sm:max-w-lg"}`}>
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-ink-950/[0.06] bg-surface/95 px-5 py-4 backdrop-blur">
           <h3 className="text-base font-extrabold text-ink-900">{title}</h3>
           <button className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-ink-500 transition hover:bg-ink-100 hover:text-ink-900" onClick={onClose} aria-label="بستن"><Icon name="x" className="h-4 w-4" /></button>
         </div>
@@ -328,12 +328,12 @@ export function ConfirmAction({ open, onClose, title, text, confirmLabel, danger
       {text && <div className="text-sm leading-7 text-ink-600">{text}</div>}
       {reason && (
         <div className="mt-4">
-          <label className="label">{reasonLabel}</label>
-          <textarea className="input h-24 py-2" value={r} onChange={(e) => setR(e.target.value)} minLength={3} />
+          <label htmlFor="confirm-reason" className="label">{reasonLabel}</label>
+          <textarea id="confirm-reason" className="input h-24 py-2" value={r} onChange={(e) => setR(e.target.value)} minLength={3} />
         </div>
       )}
       <div className="mt-5 flex gap-2">
-        <button className={danger ? "btn bg-danger-600 text-white hover:bg-danger-600/90" : "btn-primary"} disabled={busy || (reason && r.trim().length < 3)}
+        <button className={danger ? "btn bg-danger-solid text-white hover:bg-danger-solid/90" : "btn-primary"} disabled={busy || (reason && r.trim().length < 3)}
           onClick={() => onConfirm(r.trim())}>{busy ? <Spinner /> : confirmLabel}</button>
         <button className="btn-ghost" onClick={onClose}>انصراف</button>
       </div>
@@ -342,12 +342,32 @@ export function ConfirmAction({ open, onClose, title, text, confirmLabel, danger
 }
 
 // ------------------------------------------------------------------ form helpers
+const NATIVE_FIELDS = new Set(["input", "select", "textarea"]);
+
+/**
+ * Labelled form row. A single native input/select/textarea child is wired to the label
+ * (id/htmlFor, existing ids are respected); composite children get role="group" +
+ * aria-labelledby so screen readers still announce the label.
+ */
 export function Field({ label, hint, children, className = "" }: { label: string; hint?: React.ReactNode; children: React.ReactNode; className?: string }) {
+  const uid = useId();
+  const labelId = `${uid}-l`;
+  const hintId = hint ? `${uid}-h` : undefined;
+  let control: React.ReactNode = children;
+  let forId: string | undefined;
+  if (isValidElement(children) && typeof children.type === "string" && NATIVE_FIELDS.has(children.type)) {
+    const props = children.props as { id?: string; "aria-describedby"?: string };
+    forId = props.id || `${uid}-c`;
+    control = cloneElement(children as React.ReactElement<Record<string, unknown>>, {
+      id: forId,
+      "aria-describedby": [props["aria-describedby"], hintId].filter(Boolean).join(" ") || undefined,
+    });
+  }
   return (
-    <div className={className}>
-      <label className="label">{label}</label>
-      {children}
-      {hint && <p className="mt-1 text-xs leading-6 text-ink-400">{hint}</p>}
+    <div className={className} {...(forId ? {} : { role: "group", "aria-labelledby": labelId })}>
+      <label id={labelId} className="label" htmlFor={forId}>{label}</label>
+      {control}
+      {hint && <p id={hintId} className="mt-1 text-xs leading-6 text-ink-500">{hint}</p>}
     </div>
   );
 }
@@ -499,7 +519,7 @@ export function AreaChart({ points, height = 220, format = (v: number) => faDigi
         </svg>
       )}
       {h && (
-        <div className="pointer-events-none absolute top-0 min-w-[9rem] rounded-xl bg-ink-950/95 px-3 py-2 text-xs text-white shadow-xl ring-1 ring-white/10" dir="rtl"
+        <div className="pointer-events-none absolute top-0 min-w-[9rem] rounded-xl bg-night-950/95 px-3 py-2 text-xs text-white shadow-xl ring-1 ring-white/10" dir="rtl"
           style={{ left: tipX, transform: "translateX(-50%)" }}>
           <div className="mb-1 font-bold text-ink-200">{h.label}</div>
           <div className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-brand-400" />{format(h.value)}</div>
@@ -527,7 +547,7 @@ export function BarList({ rows, format = (v: number) => faDigits(v.toLocaleStrin
             <span className="shrink-0 text-xs font-semibold text-ink-600">{format(r.value)} {r.extra}</span>
           </div>
           <div className="h-2 overflow-hidden rounded-full bg-ink-100/80">
-            <div className="h-full rounded-full bg-gradient-to-l from-brand-400 to-brand-600 transition-[width] duration-700" style={{ width: `${Math.max(2, (r.value / max) * 100)}%` }} />
+            <div className="h-full rounded-full bg-gradient-to-l from-brand-400 to-brand-solid transition-[width] duration-700" style={{ width: `${Math.max(2, (r.value / max) * 100)}%` }} />
           </div>
         </li>
       ))}
@@ -591,7 +611,7 @@ export function ColumnChart({ rows, format, height = 210 }: { rows: { label: str
           <div key={r.label} className="group flex min-w-0 flex-1 flex-col items-center gap-2" title={`${r.label}: ${format(r.value)}${r.note ? ` · ${r.note}` : ""}`}>
             <div className={`text-[11px] font-bold ${top ? "text-brand-700" : "text-ink-500"}`}>{compactFa(r.value)}</div>
             <div className="flex w-full flex-1 items-end justify-center">
-              <div className={`w-full max-w-11 rounded-t-xl rounded-b-md transition-all duration-700 ${top ? "bg-gradient-to-t from-brand-700 to-brand-400 shadow-[0_10px_20px_-10px_rgb(101_66_245/0.8)]" : "bg-gradient-to-t from-brand-300 to-brand-100 group-hover:from-brand-400"}`}
+              <div className={`w-full max-w-11 rounded-t-xl rounded-b-md transition-all duration-700 ${top ? "bg-gradient-to-t from-royal-700 to-brand-400 shadow-[0_10px_20px_-10px_rgb(101_66_245/0.8)]" : "bg-gradient-to-t from-brand-300 to-brand-100 group-hover:from-brand-400"}`}
                 style={{ height: `${Math.max(3, (r.value / max) * 100)}%` }} />
             </div>
             <div className="w-full truncate text-center text-[11px] font-semibold text-ink-500">{r.label}</div>
@@ -618,5 +638,5 @@ export function fillDays<T extends { date: string }>(rows: T[], days: number, pi
 
 export function Json({ value }: { value: unknown }) {
   if (value === null || value === undefined) return <span className="text-ink-300">—</span>;
-  return <pre className="ltr max-h-64 overflow-auto rounded-xl bg-ink-950 p-3 text-left text-[11px] leading-5 text-brand-100">{JSON.stringify(value, null, 2)}</pre>;
+  return <pre className="ltr max-h-64 overflow-auto rounded-xl bg-night-950 p-3 text-left text-[11px] leading-5 text-brand-100">{JSON.stringify(value, null, 2)}</pre>;
 }

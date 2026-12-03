@@ -74,7 +74,7 @@ export default async function ProductPage({ params }: Props) {
           <div>
             <div className="flex flex-wrap gap-2">
               {p.category && <Link href={`/category/${p.category.slug}`} className="chip bg-brand-50 text-brand-700 transition hover:scale-105">{p.category.name}</Link>}
-              {p.brand && <Link href={`/brand/${encodeURIComponent(p.brand.slug)}`} className="chip bg-white text-ink-600 shadow-[var(--shadow-soft)] transition hover:scale-105 hover:text-brand-700"><Icon name="badge" className="h-3.5 w-3.5" /> برند: {p.brand.name}</Link>}
+              {p.brand && <Link href={`/brand/${encodeURIComponent(p.brand.slug)}`} className="chip bg-surface text-ink-600 shadow-[var(--shadow-soft)] transition hover:scale-105 hover:text-brand-700"><Icon name="badge" className="h-3.5 w-3.5" /> برند: {p.brand.name}</Link>}
             </div>
             <h1 className="mt-3 text-2xl font-black leading-[1.7] md:text-3xl">{p.title}</h1>
             <a href="#reviews" className="mt-2 inline-flex items-center gap-2 text-sm text-ink-500 transition hover:text-brand-600">
@@ -86,10 +86,10 @@ export default async function ProductPage({ params }: Props) {
             </a>
             {p.short_description && <p className="mt-3 leading-8 text-ink-500">{p.short_description}</p>}
             <div className="mt-5 flex flex-wrap gap-2 text-xs">
-              {p.delivery_time && <span className="chip bg-white text-ink-600"><Icon name="clock" className="h-3.5 w-3.5 text-brand-500" /> تحویل: {p.delivery_time}</span>}
+              {p.delivery_time && <span className="chip bg-surface text-ink-600"><Icon name="clock" className="h-3.5 w-3.5 text-brand-500" /> تحویل: {p.delivery_time}</span>}
               {p.stock !== null && p.stock > 0 && <span className="chip bg-sun-100 text-sun-700">فقط {faDigits(p.stock)} عدد باقی مانده</span>}
               {!p.available && <span className="chip bg-ink-100 text-ink-600">فعلاً ناموجود</span>}
-              <span className="chip bg-white text-ink-600"><Icon name="shield" className="h-3.5 w-3.5 text-mint-600" /> بازگشت وجه در صورت عدم تحویل</span>
+              <span className="chip bg-surface text-ink-600"><Icon name="shield" className="h-3.5 w-3.5 text-mint-600" /> بازگشت وجه در صورت عدم تحویل</span>
             </div>
             <AddToCart product={p} />
             <ProductActions id={p.id} slug={p.slug} title={p.title} available={p.available} />

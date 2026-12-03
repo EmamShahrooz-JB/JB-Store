@@ -27,7 +27,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
       ]} />
       <SiteGate status={status?.data || null}>
         <Header categories={(cats?.data || []).filter((c) => !c.parent_id)} links={nav?.data.header_links} />
-        <main className="min-h-[60vh]">{children}</main>
+        <main id="main" tabIndex={-1} className="min-h-[60vh] outline-none">{children}</main>
         <Footer bots={home?.data.bots} trust={trust?.data.trust} nav={nav?.data} />
         <MobileTabBar />
         <CookieNotice />

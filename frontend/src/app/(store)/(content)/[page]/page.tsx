@@ -32,7 +32,7 @@ async function load(key: string) {
 export async function generateMetadata({ params }: Props) {
   const { page } = await params;
   const c = await load(page);
-  if (!c) return { title: "صفحه" };
+  if (!c) return { title: "صفحه پیدا نشد", robots: { index: false } };
   const description = page === "faq" ? faqItems(c.body).slice(0, 3).map((x) => x.q).join(" ") : plainText(c.body).slice(0, 160);
   return { title: c.title, description, alternates: { canonical: `/${page}` }, openGraph: { title: c.title, description } };
 }
@@ -59,7 +59,7 @@ export default async function ContentPage({ params }: Props) {
       ] }} />
       <PageTitle title={c.title} subtitle={info.desc} icon={info.icon} crumbs={crumbs} tone={info.group === "legal" ? "mint" : "brand"} />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <article className="card min-w-0 p-5 md:p-9">
           {page === "trust" && <TrustBadges trust={c.trust} />}
           {isFaq ? <FaqList body={c.body} /> : <RichText body={c.body} />}
@@ -74,7 +74,7 @@ export default async function ContentPage({ params }: Props) {
                 {group.map((g) => (
                   <li key={g.key}>
                     <Link href={`/${g.key}`} aria-current={g.key === page ? "page" : undefined}
-                      className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm transition ${g.key === page ? "bg-brand-600 font-bold text-white shadow-md" : "text-ink-600 hover:bg-brand-50 hover:text-brand-700"}`}>
+                      className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-sm transition ${g.key === page ? "bg-brand-solid font-bold text-white shadow-md" : "text-ink-600 hover:bg-brand-50 hover:text-brand-700"}`}>
                       <Icon name={g.icon} className="h-4 w-4 shrink-0" />{g.label}
                     </Link>
                   </li>

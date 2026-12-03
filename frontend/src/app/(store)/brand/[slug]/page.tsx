@@ -28,7 +28,7 @@ export default async function BrandPage({ params }: Props) {
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Brand", name: b.name_en || b.name, alternateName: b.name, url: abs(`/brand/${b.slug}`), logo: b.logo_url || undefined }} />
       <nav className="mb-4 text-sm text-ink-400" aria-label="مسیر"><Link href="/" className="hover:text-brand-600">خانه</Link> / <Link href="/brands" className="hover:text-brand-600">برندها</Link> / <span className="font-semibold text-ink-600">{b.name}</span></nav>
       <div className="card relative mb-8 flex items-center gap-4 overflow-hidden p-5 md:gap-6 md:p-8">
-        <span className="clay-icon relative z-10 grid h-16 w-16 shrink-0 place-items-center overflow-hidden bg-gradient-to-br from-white to-brand-50 text-2xl font-black text-brand-700 md:h-20 md:w-20">
+        <span className="clay-icon relative z-10 grid h-16 w-16 shrink-0 place-items-center overflow-hidden bg-gradient-to-br from-surface to-brand-50 text-2xl font-black text-brand-700 md:h-20 md:w-20">
           {b.logo_url
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={b.logo_url} alt={`لوگوی ${b.name}`} className="h-full w-full object-contain p-2.5" />

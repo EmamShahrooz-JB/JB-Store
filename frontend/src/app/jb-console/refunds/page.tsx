@@ -32,7 +32,7 @@ function Refunds() {
           const active = (k || "all") === (f.status || "pending");
           return (
             <button key={l} onClick={() => set({ status: k || "all" })} aria-pressed={active}
-              className={`chip py-2 transition ${active ? "bg-brand-600 text-white" : "bg-white text-ink-600 shadow-[var(--shadow-soft)] hover:text-brand-700"}`}>
+              className={`chip py-2 transition ${active ? "bg-brand-solid text-white" : "bg-surface text-ink-600 shadow-[var(--shadow-soft)] hover:text-brand-700"}`}>
               {l}{k && counts[k] ? ` (${faDigits(counts[k])})` : ""}
             </button>
           );

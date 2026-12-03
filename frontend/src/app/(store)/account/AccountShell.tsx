@@ -26,7 +26,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <aside className="min-w-0 scrollbar-none lg:sticky lg:top-44 lg:max-h-[calc(100dvh-12rem)] lg:self-start lg:overflow-y-auto lg:pb-2">
         <div className="card hidden p-5 lg:block">
           <div className="flex items-center gap-3">
-            <span className="clay-icon h-12 w-12 bg-gradient-to-br from-brand-400 to-brand-700 text-lg font-black text-white">{(user?.full_name || "ک").charAt(0)}</span>
+            <span className="on-dark clay-icon h-12 w-12 bg-gradient-to-br from-brand-400 to-royal-700 text-lg font-black text-white">{(user?.full_name || "ک").charAt(0)}</span>
             <div className="min-w-0">
               <div className="truncate font-bold">{user?.full_name || "کاربر جی‌بی استور"}</div>
               <div className="ltr text-right text-xs text-ink-400">{maskPhone(user?.phone)}</div>
@@ -39,9 +39,9 @@ function Shell({ children }: { children: React.ReactNode }) {
             return (
               <Link key={href} href={href}
                 className={`flex shrink-0 items-center gap-3 whitespace-nowrap rounded-xl px-3.5 py-2.5 text-sm transition ${
-                  active ? "bg-gradient-to-b from-brand-400 to-brand-600 font-bold text-white shadow-[0_10px_16px_-8px_rgb(101_66_245/0.75),inset_0_2px_3px_rgb(255_255_255/0.45),inset_0_-4px_6px_rgb(44_26_122/0.35)]" : "bg-white/70 font-semibold text-ink-600 shadow-[var(--shadow-soft)] hover:-translate-y-0.5 hover:text-brand-700 lg:bg-transparent lg:shadow-none lg:hover:translate-y-0 lg:hover:bg-brand-50"}`}>
+                  active ? "bg-gradient-to-b from-brand-400 to-brand-solid font-bold text-white shadow-[0_10px_16px_-8px_rgb(101_66_245/0.75),inset_0_2px_3px_rgb(255_255_255/0.45),inset_0_-4px_6px_rgb(44_26_122/0.35)]" : "bg-surface/70 font-semibold text-ink-600 shadow-[var(--shadow-soft)] hover:-translate-y-0.5 hover:text-brand-700 lg:bg-transparent lg:shadow-none lg:hover:translate-y-0 lg:hover:bg-brand-50"}`}>
                 <Icon name={icon} className="h-[18px] w-[18px]" /> {label}
-                {href === "/account/notifications" && unread > 0 && <span className="mr-auto h-2 w-2 rounded-full bg-danger-600" />}
+                {href === "/account/notifications" && unread > 0 && <span className="mr-auto h-2 w-2 rounded-full bg-danger-solid" />}
               </Link>
             );
           })}

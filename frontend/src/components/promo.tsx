@@ -45,7 +45,7 @@ export function CouponCard({ c, applyHref = "/cart" }: { c: PublicCoupon; applyH
   const soon = c.ends_at && new Date(c.ends_at).getTime() - Date.now() < 3 * 86400_000;
   return (
     <article className="card group relative flex min-w-0 overflow-hidden transition hover:-translate-y-0.5">
-      <div className={`flex w-28 shrink-0 flex-col items-center justify-center gap-1 bg-gradient-to-b p-3 text-center text-white sm:w-32 ${c.personal ? "from-bubble-500 to-brand-700" : "from-brand-500 to-brand-700"}`}>
+      <div className={`on-dark flex w-28 shrink-0 flex-col items-center justify-center gap-1 bg-gradient-to-b p-3 text-center text-white sm:w-32 ${c.personal ? "from-bubble-500 to-royal-700" : "from-brand-500 to-royal-700"}`}>
         <Icon name={c.personal ? "gift" : "percent"} className="h-6 w-6 opacity-90" />
         <b className="text-lg leading-7">{c.type === "percent" ? percent(c.value) : toman(c.value, false)}</b>
         <span className="text-[11px] opacity-85">{c.type === "percent" ? "تخفیف" : "تومان تخفیف"}</span>

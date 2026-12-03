@@ -41,7 +41,7 @@ export function ProductTabs({ slug, description, specs, summary }: {
         {tabs.map(([k, label, icon]) => (
           <button key={k} role="tab" id={`tab-${k}`} aria-selected={tab === k} aria-controls={`panel-${k}`}
             onClick={() => { setTab(k); history.replaceState(null, "", `#${k}`); }}
-            className={`flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-4 py-3 text-sm transition-all duration-300 ${tab === k ? "bg-gradient-to-b from-brand-400 to-brand-600 font-bold text-white shadow-[0_10px_16px_-8px_rgb(101_66_245/0.75),inset_0_2px_3px_rgb(255_255_255/0.45)]" : "font-semibold text-ink-500 hover:bg-brand-50 hover:text-brand-700"}`}>
+            className={`flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-2xl px-4 py-3 text-sm transition-all duration-300 ${tab === k ? "bg-gradient-to-b from-brand-400 to-brand-solid font-bold text-white shadow-[0_10px_16px_-8px_rgb(101_66_245/0.75),inset_0_2px_3px_rgb(255_255_255/0.45)]" : "font-semibold text-ink-500 hover:bg-brand-50 hover:text-brand-700"}`}>
             <Icon name={icon} className="h-4 w-4" /> {label}
           </button>
         ))}
@@ -140,7 +140,7 @@ function Reviews({ slug, initial }: { slug: string; initial: RatingSummary }) {
         <div className="mb-4 flex flex-wrap items-center gap-2">
           {([["newest", "جدیدترین"], ["highest", "بیشترین امتیاز"], ["lowest", "کمترین امتیاز"]] as const).map(([k, l]) => (
             <button key={k} onClick={() => { setPage(1); setFilter((f) => ({ ...f, sort: k })); }}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${filter.sort === k ? "bg-ink-900 text-white" : "bg-white text-ink-500 shadow-[var(--shadow-soft)] hover:text-ink-900"}`}>{l}</button>
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${filter.sort === k ? "bg-inverse text-on-inverse" : "bg-surface text-ink-500 shadow-[var(--shadow-soft)] hover:text-ink-900"}`}>{l}</button>
           ))}
           <label className="mr-auto inline-flex cursor-pointer items-center gap-2 text-xs font-bold text-ink-600">
             <input type="checkbox" className="h-4 w-4 accent-[var(--color-brand-600)]" checked={filter.verified} onChange={(e) => { setPage(1); setFilter((f) => ({ ...f, verified: e.target.checked })); }} />

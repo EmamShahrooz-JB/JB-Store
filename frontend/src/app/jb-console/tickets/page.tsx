@@ -7,7 +7,7 @@ import { StatusBadge } from "@/components/ui";
 import { faDigits, timeAgo } from "@/lib/format";
 
 type Row = { number: string; subject: string; category: string; priority: string; status: string; channel: string; updated_at: string; user_phone: string | null; ai_category: string | null; rating: number | null };
-const PRI_STYLE: Record<string, string> = { urgent: "bg-danger-600 text-white", high: "bg-danger-50 text-danger-600", normal: "bg-ink-100 text-ink-600", low: "bg-ink-50 text-ink-400" };
+const PRI_STYLE: Record<string, string> = { urgent: "bg-danger-solid text-white", high: "bg-danger-50 text-danger-600", normal: "bg-ink-100 text-ink-600", low: "bg-ink-50 text-ink-400" };
 
 export default function TicketsPage() {
   return <RequirePerm perm={["tickets.manage"]}><Suspense fallback={<Loading />}><Tickets /></Suspense></RequirePerm>;

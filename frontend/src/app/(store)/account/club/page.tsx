@@ -10,7 +10,7 @@ type Loyalty = {
   history: { points: number; reason: string; description: string | null; created_at: string }[];
 };
 const TIER_STYLE: Record<string, string> = {
-  normal: "from-ink-700 to-ink-500", silver: "from-slate-500 to-slate-300", gold: "from-sun-600 to-sun-500", vip: "from-brand-800 to-brand-500",
+  normal: "from-night-700 to-night-500", silver: "from-slate-500 to-slate-300", gold: "from-sun-600 to-sun-500", vip: "from-royal-800 to-brand-500",
 };
 
 export default function ClubPage() {
@@ -38,7 +38,7 @@ export default function ClubPage() {
         {l.next_tier && (
           <div className="relative mt-6">
             <div className="mb-2 flex justify-between text-xs opacity-90"><span>{faDigits(l.lifetime_points)} امتیاز کل</span><span>تا سطح {l.next_tier.name}: {faDigits(l.next_tier.min_points - l.lifetime_points)}</span></div>
-            <div className="h-2 overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-white" style={{ width: `${progress}%` }} /></div>
+            <div className="h-2 overflow-hidden rounded-full bg-white/25"><div className="h-full rounded-full bg-surface" style={{ width: `${progress}%` }} /></div>
           </div>
         )}
       </div>

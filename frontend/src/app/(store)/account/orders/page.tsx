@@ -43,7 +43,7 @@ function Orders() {
           const on = group === t.k;
           return (
             <button key={t.k} role="tab" aria-selected={on} onClick={() => go(t.k)}
-              className={`inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm transition ${on ? "bg-ink-900 font-semibold text-white shadow-md" : "bg-white text-ink-600 ring-1 ring-ink-100 hover:text-brand-700"}`}>
+              className={`inline-flex items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm transition ${on ? "bg-inverse font-semibold text-on-inverse shadow-md" : "bg-surface text-ink-600 ring-1 ring-ink-100 hover:text-brand-700"}`}>
               {t.label}
               {typeof n === "number" && n > 0 && <span className={`grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-bold ${on ? "bg-white/20" : "bg-ink-50 text-ink-500"}`}>{faDigits(n)}</span>}
             </button>

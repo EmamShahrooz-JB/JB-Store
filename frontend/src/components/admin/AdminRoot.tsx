@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { api, ApiError } from "@/lib/api";
 import { faDigits, toLatinDigits } from "@/lib/format";
 import { Icon } from "@/components/Icon";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { BrandMark } from "@/components/Logo";
 import { Spinner } from "@/components/ui";
 import { useSession, useToast } from "@/components/providers";
@@ -83,13 +84,13 @@ export function AdminRoot({ base, children }: { base: string; children: React.Re
 
 function Center({ children }: { children: React.ReactNode }) {
   return (
-    <div className="console-aside relative grid min-h-screen place-items-center overflow-hidden px-4 py-10">
+    <main id="main" tabIndex={-1} className="console-aside relative grid min-h-screen place-items-center overflow-hidden px-4 py-10 outline-none">
       {/* soft aurora + hairline grid; purely decorative */}
       <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[0.07] [background-image:linear-gradient(rgb(255_255_255)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255)_1px,transparent_1px)] [background-size:44px_44px] [mask-image:radial-gradient(60%_50%_at_50%_40%,#000,transparent)]" />
-      <div aria-hidden className="animate-blob pointer-events-none absolute -top-40 right-[-10%] h-[28rem] w-[28rem] rounded-full bg-brand-600/30 blur-3xl" />
+      <div aria-hidden className="animate-blob pointer-events-none absolute -top-40 right-[-10%] h-[28rem] w-[28rem] rounded-full bg-brand-solid/30 blur-3xl" />
       <div aria-hidden className="animate-blob pointer-events-none absolute -bottom-48 left-[-8%] h-[26rem] w-[26rem] rounded-full bg-bubble-500/15 blur-3xl [animation-delay:-6s]" />
       <div className="relative w-full">{children}</div>
-    </div>
+    </main>
   );
 }
 
@@ -107,7 +108,7 @@ function GateCard({ title, subtitle, children }: { title: string; subtitle?: str
             <div className="mt-1 inline-flex items-center gap-1.5 text-xs text-ink-300"><Icon name="lock" className="h-3.5 w-3.5" />اتصال امن · ویژه کارکنان</div>
           </div>
         </div>
-        <div className="jb-console-gate rounded-[1.5rem] bg-white p-6 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.6)] ring-1 ring-white/10 sm:p-7">
+        <div className="jb-console-gate rounded-[1.5rem] bg-surface p-6 shadow-[0_40px_80px_-30px_rgb(0_0_0/0.6)] ring-1 ring-white/10 sm:p-7">
           <h1 className="text-lg font-black text-ink-900">{title}</h1>
           {subtitle && <p className="mt-1.5 text-sm leading-7 text-ink-500">{subtitle}</p>}
           <div className="mt-5">{children}</div>
@@ -259,7 +260,7 @@ function MfaVerify({ onDone }: { onDone: () => void }) {
 
 // ------------------------------------------------------------------ shell
 const COLLAPSE_KEY = "jb-console-rail";
-const BADGE_TONE = { brand: "bg-brand-500 text-white", sun: "bg-sun-500 text-ink-950", danger: "bg-danger-500 text-white" } as const;
+const BADGE_TONE = { brand: "bg-brand-500 text-white", sun: "bg-sun-500 text-night-950", danger: "bg-danger-500 text-white" } as const;
 const DOT_TONE = { brand: "bg-brand-400", sun: "bg-sun-500", danger: "bg-danger-500" } as const;
 
 /** Lightweight counters for the sidebar (items waiting for staff). Best-effort: failures never disturb the page. */
@@ -403,7 +404,7 @@ function Shell({ children }: { children: React.ReactNode }) {
         <div className="shrink-0 border-t border-white/[0.07] p-3">
           <div className={`flex items-center gap-2.5 rounded-xl bg-white/[0.04] p-2 ${rail ? "lg:flex-col lg:bg-transparent lg:p-0" : ""}`}>
             <Link href={href("/security")} title={`${displayName} — امنیت حساب من`}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-bubble-500 to-brand-600 text-sm font-black text-white ring-2 ring-white/10 transition hover:ring-brand-300/60">
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-bubble-500 to-brand-solid text-sm font-black text-white ring-2 ring-white/10 transition hover:ring-brand-300/60">
               {initial}
             </Link>
             <div className={`min-w-0 flex-1 leading-tight ${R}`}>
@@ -422,10 +423,10 @@ function Shell({ children }: { children: React.ReactNode }) {
           </button>
         </div>
       </aside>
-      {open && <button className="animate-fade fixed inset-0 z-40 bg-ink-950/50 backdrop-blur-[2px] lg:hidden" aria-label="بستن منو" onClick={() => setOpen(false)} />}
+      {open && <button className="animate-fade fixed inset-0 z-40 bg-night-950/50 backdrop-blur-[2px] lg:hidden" aria-label="بستن منو" onClick={() => setOpen(false)} />}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 border-b border-ink-950/[0.06] bg-white/80 px-3 backdrop-blur-xl sm:gap-3 md:px-8">
+        <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 border-b border-ink-950/[0.06] bg-surface/80 px-3 backdrop-blur-xl sm:gap-3 md:px-8">
           <button className="btn-ghost h-10 w-10 shrink-0 p-0 lg:hidden" onClick={() => setOpen(true)} aria-label="منو"><Icon name="menu" className="h-5 w-5" /></button>
           <nav aria-label="مسیر" className="flex min-w-0 items-center gap-1.5 text-sm">
             <Link href={href()} className="hidden shrink-0 text-ink-400 transition hover:text-brand-700 sm:block" aria-label="داشبورد"><Icon name="home" className="h-4 w-4" /></Link>
@@ -442,16 +443,17 @@ function Shell({ children }: { children: React.ReactNode }) {
           </nav>
           <div className="flex-1" />
           <button type="button" onClick={() => setPalette(true)}
-            className="hidden h-10 w-60 shrink-0 items-center gap-2.5 rounded-xl bg-ink-50/80 px-3 text-sm text-ink-400 ring-1 ring-ink-950/[0.06] transition hover:bg-white hover:ring-brand-300 md:flex xl:w-72">
+            className="hidden h-10 w-60 shrink-0 items-center gap-2.5 rounded-xl bg-ink-50/80 px-3 text-sm text-ink-400 ring-1 ring-ink-950/[0.06] transition hover:bg-surface hover:ring-brand-300 md:flex xl:w-72">
             <Icon name="search" className="h-4 w-4" /><span className="flex-1 text-right">جست‌وجوی سریع…</span><span className="kbd">Ctrl K</span>
           </button>
           <button className="btn-ghost h-10 w-10 shrink-0 p-0 md:hidden" onClick={() => setPalette(true)} aria-label="جست‌وجوی سریع"><Icon name="search" className="h-5 w-5" /></button>
           {today && <span className="hidden shrink-0 items-center gap-1.5 text-xs font-semibold text-ink-500 2xl:inline-flex"><Icon name="calendar" className="h-4 w-4 text-ink-400" />{today}</span>}
+          <ThemeToggle className="btn-ghost h-10 w-10 shrink-0 p-0" />
           <a href="/" target="_blank" rel="noopener" className="btn-outline h-10 shrink-0 px-3 text-xs" title="مشاهده فروشگاه در زبانه جدید">
             <Icon name="external" className="h-4 w-4" /><span className="hidden sm:inline">فروشگاه</span>
           </a>
         </header>
-        <main key={pathname} className="animate-console mx-auto w-full max-w-[1440px] flex-1 px-3 py-6 sm:px-4 md:px-8 md:py-8">{children}</main>
+        <main id="main" tabIndex={-1} key={pathname} className="outline-none animate-console mx-auto w-full max-w-[1440px] flex-1 px-3 py-6 sm:px-4 md:px-8 md:py-8">{children}</main>
       </div>
 
       <CommandPalette open={palette} onClose={() => setPalette(false)} onGo={go} can={can} href={href} />

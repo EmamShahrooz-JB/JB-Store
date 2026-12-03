@@ -15,8 +15,8 @@ type Home = {
 };
 
 const CAT_TINTS = [
-  "from-brand-50 to-brand-100 text-brand-700", "from-sun-100 to-[#ffe0a8] text-sun-700", "from-sky-50 to-sky-100 text-sky-700",
-  "from-bubble-100 to-[#ffc9e0] text-danger-600", "from-mint-100 to-[#b4f3de] text-mint-600", "from-violet-50 to-violet-100 text-violet-700",
+  "from-brand-50 to-brand-100 text-brand-700", "from-sun-100 to-sun-200 text-sun-700", "from-sky-50 to-sky-100 text-sky-700",
+  "from-bubble-100 to-bubble-200 text-danger-600", "from-mint-100 to-mint-200 text-mint-600", "from-violet-50 to-violet-100 text-violet-700",
 ];
 
 function Orb({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
@@ -30,7 +30,7 @@ function Hero({ banner }: { banner?: Home["banners"][number] }) {
     ["rotate-[-3deg] translate-x-2 translate-y-[6.5rem]", "from-[#ff8fc3] to-[#e0305b]", "هوش مصنوعی", "sparkle", "animate-float-slow"],
   ];
   return (
-    <section className="relative mt-5 overflow-hidden rounded-[2.75rem] bg-gradient-to-br from-brand-500 via-brand-600 to-brand-800 text-white shadow-[0_50px_80px_-40px_rgb(81_48_212/0.85),inset_0_6px_12px_rgb(255_255_255/0.35),inset_0_-12px_24px_rgb(44_26_122/0.5)]">
+    <section className="on-dark relative mt-5 overflow-hidden rounded-[2.75rem] bg-gradient-to-br from-brand-500 via-brand-solid to-royal-800 text-white shadow-[0_50px_80px_-40px_rgb(81_48_212/0.85),inset_0_6px_12px_rgb(255_255_255/0.35),inset_0_-12px_24px_rgb(44_26_122/0.5)]">
       <Parallax speed={-0.06} className="pointer-events-none absolute inset-0">
         <Orb className="-left-14 -top-8 h-28 w-28 md:-left-10 md:top-10 md:h-40 md:w-40 animate-float-slow bg-gradient-to-br from-[#ff9ccb] to-[#e0305b] opacity-90" />
         <Orb className="bottom-4 left-4 h-10 w-10 md:bottom-10 md:left-1/3 md:h-16 md:w-16 animate-float-rev bg-gradient-to-br from-[#ffd36b] to-[#ff9a3d]" />
@@ -47,7 +47,7 @@ function Hero({ banner }: { banner?: Home["banners"][number] }) {
             {banner?.subtitle || "گیفت‌کارت، اشتراک و خدمات ارزی با قیمت شفاف و نهایی؛ پرداخت با درگاه بانکی یا کیف پول، پیگیری در وب، تلگرام و بله."}
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={banner?.link || "/products"} className="btn h-13 bg-gradient-to-b from-white to-brand-50 px-7 text-base text-brand-700 shadow-[0_16px_24px_-10px_rgb(28_22_66/0.6),inset_0_2px_3px_#fff,inset_0_-5px_8px_rgb(124_92_255/0.25)] hover:-translate-y-1">
+            <Link href={banner?.link || "/products"} className="btn h-13 bg-gradient-to-b from-surface to-brand-50 px-7 text-base text-brand-700 shadow-[0_16px_24px_-10px_rgb(28_22_66/0.6),inset_0_2px_3px_#fff,inset_0_-5px_8px_rgb(124_92_255/0.25)] hover:-translate-y-1">
               مشاهده محصولات <Icon name="chevron" className="h-4 w-4" />
             </Link>
             <Link href="/track" className="btn h-13 bg-white/15 px-7 text-base text-white ring-1 ring-white/35 backdrop-blur hover:-translate-y-1 hover:bg-white/25">پیگیری سفارش</Link>
@@ -88,8 +88,8 @@ export default async function HomePage() {
 
       {/* Trust strip */}
       <section className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-5">
-        {[["shield", "پرداخت امن", "تأیید سمت سرور هر تراکنش", "from-brand-50 to-brand-100 text-brand-600"], ["bolt", "تحویل سریع", "بیشتر سفارش‌ها خودکار", "from-sun-100 to-[#ffe0a8] text-sun-700"],
-          ["wallet", "بازگشت وجه", "در صورت عدم تحویل به کیف پول", "from-mint-100 to-[#b4f3de] text-mint-600"], ["chat", "پشتیبانی واقعی", "تیکت در وب، تلگرام و بله", "from-bubble-100 to-[#ffc9e0] text-danger-600"]].map(([icon, t, s, tint], i) => (
+        {[["shield", "پرداخت امن", "تأیید سمت سرور هر تراکنش", "from-brand-50 to-brand-100 text-brand-600"], ["bolt", "تحویل سریع", "بیشتر سفارش‌ها خودکار", "from-sun-100 to-sun-200 text-sun-700"],
+          ["wallet", "بازگشت وجه", "در صورت عدم تحویل به کیف پول", "from-mint-100 to-mint-200 text-mint-600"], ["chat", "پشتیبانی واقعی", "تیکت در وب، تلگرام و بله", "from-bubble-100 to-bubble-200 text-danger-600"]].map(([icon, t, s, tint], i) => (
           <Reveal key={t} delay={i * 90} className="h-full">
             <div className="card card-hover flex h-full flex-col items-start gap-3 p-4 md:p-5 lg:flex-row lg:items-center lg:gap-4">
               <span className={`clay-icon h-12 w-12 bg-gradient-to-br ${tint}`}><Icon name={icon} className="h-6 w-6" /></span>
@@ -105,7 +105,7 @@ export default async function HomePage() {
           <div className="marquee clay-in overflow-hidden py-4" aria-hidden="true">
             <div className="marquee-track">
               {[...marquee, ...marquee].map((m, i) => (
-                <span key={i} className="mx-5 inline-flex items-center gap-2 whitespace-nowrap text-lg font-black text-ink-300 transition hover:text-brand-500">
+                <span key={i} className="mx-5 inline-flex items-center gap-2 whitespace-nowrap text-lg font-black text-ink-500 transition hover:text-brand-600">
                   <span className="h-2 w-2 rounded-full bg-brand-300" />{m}
                 </span>
               ))}
@@ -144,7 +144,7 @@ export default async function HomePage() {
       )}
       {h && h.offers.length > 0 && (
         <Reveal className="mt-16">
-          <section className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#ffe9f1] via-[#fff1dc] to-[#ffe3b8] p-5 shadow-[var(--shadow-soft)] md:p-8">
+          <section className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-[#ffe9f1] via-[#fff1dc] to-[#ffe3b8] p-5 dark:from-[#2a1430] dark:via-[#251a26] dark:to-[#2e2111] shadow-[var(--shadow-soft)] md:p-8">
             <Orb className="-right-6 -top-6 h-24 w-24 animate-float-slow bg-gradient-to-br from-[#ffd36b] to-[#ff9a3d] opacity-80" />
             <Orb className="-bottom-6 left-10 h-14 w-14 animate-float-rev bg-gradient-to-br from-[#ff9ccb] to-[#e0305b] opacity-80" />
             <div className="relative">
@@ -176,8 +176,8 @@ export default async function HomePage() {
         <Reveal><SectionTitle title="خرید در سه قدم" subtitle="ساده، شفاف و بدون پیچیدگی" /></Reveal>
         <div className="relative grid gap-5 md:grid-cols-3">
           <span className="absolute inset-x-[16%] top-14 hidden border-t-[3px] border-dashed border-brand-300 md:block" aria-hidden="true" />
-          {[["۱", "انتخاب محصول", "محصول یا سرویس موردنظر را انتخاب و در صورت نیاز اطلاعات تحویل را وارد کنید.", "from-brand-400 to-brand-600"],
-            ["۲", "پرداخت امن", "با درگاه بانکی یا موجودی کیف پول پرداخت کنید؛ مبلغ نهایی از قبل مشخص است.", "from-bubble-500 to-danger-600"],
+          {[["۱", "انتخاب محصول", "محصول یا سرویس موردنظر را انتخاب و در صورت نیاز اطلاعات تحویل را وارد کنید.", "from-brand-400 to-brand-solid"],
+            ["۲", "پرداخت امن", "با درگاه بانکی یا موجودی کیف پول پرداخت کنید؛ مبلغ نهایی از قبل مشخص است.", "from-bubble-500 to-danger-solid"],
             ["۳", "دریافت سفارش", "کد یا اطلاعات سفارش در حساب کاربری و ربات شما نمایش داده می‌شود.", "from-sun-400 to-[#ff8a3d]"]].map(([n, t, d, g], i) => (
             <Reveal key={n} delay={i * 130}>
               <div className="card card-hover relative h-full p-6 pt-8 text-center">
@@ -192,8 +192,8 @@ export default async function HomePage() {
 
       {/* Stats + CTA */}
       <Reveal className="mt-20">
-        <section className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-ink-800 to-ink-950 p-8 text-white shadow-[0_40px_60px_-30px_rgb(28_22_66/0.8),inset_0_4px_8px_rgb(255_255_255/0.12),inset_0_-8px_16px_rgb(0_0_0/0.35)] md:p-12">
-          <Orb className="-left-8 -top-8 h-32 w-32 animate-float-slow bg-gradient-to-br from-brand-400 to-brand-700 opacity-70" />
+        <section className="on-dark relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-night-800 to-night-950 p-8 text-white shadow-[0_40px_60px_-30px_rgb(28_22_66/0.8),inset_0_4px_8px_rgb(255_255_255/0.12),inset_0_-8px_16px_rgb(0_0_0/0.35)] md:p-12">
+          <Orb className="-left-8 -top-8 h-32 w-32 animate-float-slow bg-gradient-to-br from-brand-400 to-royal-700 opacity-70" />
           <div className="relative grid items-center gap-8 md:grid-cols-[1.1fr_1fr]">
             <div>
               <HomeCta />

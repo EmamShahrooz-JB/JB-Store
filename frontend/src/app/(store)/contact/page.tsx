@@ -32,7 +32,7 @@ export default async function ContactPage() {
       <div className="grid gap-5 md:grid-cols-[1.3fr_1fr]">
         <Reveal from="right">
           <div className="card relative h-full overflow-hidden p-6 md:p-8">
-            <span className="clay-icon mb-4 h-14 w-14 animate-float bg-gradient-to-br from-brand-400 to-brand-600 text-white"><Icon name="ticket" className="h-6 w-6" /></span>
+            <span className="clay-icon mb-4 h-14 w-14 animate-float bg-gradient-to-br from-brand-400 to-brand-solid text-white"><Icon name="ticket" className="h-6 w-6" /></span>
             <h2 className="text-lg font-black">سریع‌ترین راه: تیکت پشتیبانی</h2>
             <p className="mt-3 leading-8 text-ink-500">
               برای پیگیری سفارش، مشکل پرداخت یا هر سؤال دیگر، از بخش پشتیبانی تیکت ثبت کنید. پاسخ‌ها در حساب کاربری و ربات‌های تلگرام و بله به شما اطلاع داده می‌شوند.

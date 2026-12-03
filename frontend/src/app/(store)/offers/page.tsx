@@ -20,8 +20,8 @@ export default async function OffersPage() {
         actions={<Link href="/sale" className="btn-outline h-11"><Icon name="percent" className="h-4 w-4" /> همهٔ تخفیف‌ها</Link>} />
       <nav aria-label="پیشنهادها" className="mb-8 grid gap-3 sm:grid-cols-3">
         {([["/campaigns", "fire", "جشنواره‌ها", "مجموعه‌های ویژه با زمان محدود", "from-danger-50 to-bubble-100 text-danger-600"],
-          ["/coupons", "tag", "کدهای تخفیف", "کدهای عمومی فعال با شرایط کامل", "from-sun-100 to-white text-sun-700"],
-          ["/account/club", "star", "باشگاه مشتریان", "امتیاز بگیرید و تخفیف بگیرید", "from-brand-50 to-white text-brand-700"]] as const).map(([href, icon, title, text, tone]) => (
+          ["/coupons", "tag", "کدهای تخفیف", "کدهای عمومی فعال با شرایط کامل", "from-sun-100 to-surface text-sun-700"],
+          ["/account/club", "star", "باشگاه مشتریان", "امتیاز بگیرید و تخفیف بگیرید", "from-brand-50 to-surface text-brand-700"]] as const).map(([href, icon, title, text, tone]) => (
           <Link key={href} href={href} className="card group flex items-center gap-3 p-4 transition hover:-translate-y-0.5">
             <span className={`clay-icon h-12 w-12 shrink-0 bg-gradient-to-br ${tone}`}><Icon name={icon} className="h-6 w-6" /></span>
             <span className="min-w-0"><b className="block">{title}</b><span className="text-xs text-ink-500">{text}</span></span>

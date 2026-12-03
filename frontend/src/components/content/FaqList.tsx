@@ -25,7 +25,7 @@ export function FaqList({ body, initialQuery = "" }: { body: string; initialQuer
       ) : (
         <div className="space-y-3">
           {shown.map((x, i) => (
-            <details key={x.q} className="clay-in group px-5 py-4 transition open:bg-white open:shadow-[var(--shadow-soft)]" open={i === 0 && !q}>
+            <details key={x.q} className="clay-in group px-5 py-4 transition open:bg-surface open:shadow-[var(--shadow-soft)]" open={i === 0 && !q}>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-extrabold text-ink-900">
                 {x.q}
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-100 text-xl text-brand-700 transition group-open:rotate-45" aria-hidden="true">+</span>

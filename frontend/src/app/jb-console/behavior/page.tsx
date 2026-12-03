@@ -51,7 +51,7 @@ function Behavior() {
             {steps.map(([label, v], i) => (
               <li key={label}>
                 <div className="mb-1 flex justify-between text-sm"><span className="font-semibold">{label}</span><span className="text-ink-500">{n(v)}{i > 0 && <span className="mr-2 text-xs text-ink-400">({rate(v, steps[i - 1][1])} از مرحلهٔ قبل)</span>}</span></div>
-                <div className="h-3 overflow-hidden rounded-full bg-ink-100"><div className="h-full rounded-full bg-gradient-to-l from-brand-400 to-brand-700" style={{ width: `${Math.max(2, (v / max) * 100)}%` }} /></div>
+                <div className="h-3 overflow-hidden rounded-full bg-ink-100"><div className="h-full rounded-full bg-gradient-to-l from-brand-400 to-royal-700" style={{ width: `${Math.max(2, (v / max) * 100)}%` }} /></div>
               </li>
             ))}
           </ol>

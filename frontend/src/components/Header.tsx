@@ -8,6 +8,7 @@ import { faDigits } from "@/lib/format";
 import { Icon } from "./Icon";
 import { LiveSearch } from "./LiveSearch";
 import { Logo } from "./Logo";
+import { ThemeToggle } from "./ThemeToggle";
 import { useSession } from "./providers";
 
 // Fixed utility destinations in the mobile drawer (the admin-editable header links are listed above them).
@@ -57,16 +58,17 @@ export function Header({ categories, links = NAV_FALLBACK.header_links }: { cate
           <span className="hidden sm:inline-flex"><Logo /></span>
           <LiveSearch className="hidden flex-1 md:block" />
           <div className="mr-auto flex items-center gap-1.5 md:mr-0">
+            <ThemeToggle className="btn-ghost hidden h-11 w-11 px-0 sm:inline-flex" />
             {user && (
               <Link href="/account/notifications" className="btn-ghost group relative hidden h-11 w-11 px-0 sm:inline-flex" aria-label="اعلان‌ها">
                 <Icon name="bell" className="h-5 w-5 origin-top group-hover:animate-wiggle" />
-                {unread > 0 && <span className="absolute right-2.5 top-2.5 h-2.5 w-2.5 animate-pulse rounded-full bg-danger-600 ring-2 ring-white" />}
+                {unread > 0 && <span className="absolute right-2.5 top-2.5 h-2.5 w-2.5 animate-pulse rounded-full bg-danger-solid ring-2 ring-surface" />}
               </Link>
             )}
             <Link href="/cart" className="btn-outline group relative h-11 w-11 px-0" aria-label="سبد خرید">
               <Icon name="cart" className="h-5 w-5 transition group-hover:-rotate-12" />
               {cartCount > 0 && (
-                <span key={cartCount} className="animate-pop absolute -left-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-b from-bubble-500 to-danger-600 px-1 text-[11px] font-black text-white shadow-[0_4px_8px_-2px_rgb(224_48_91/0.6),inset_0_1px_2px_rgb(255_255_255/0.6)]">
+                <span key={cartCount} className="animate-pop absolute -left-1.5 -top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-gradient-to-b from-bubble-500 to-danger-solid px-1 text-[11px] font-black text-white shadow-[0_4px_8px_-2px_rgb(224_48_91/0.6),inset_0_1px_2px_rgb(255_255_255/0.6)]">
                   {faDigits(cartCount)}
                 </span>
               )}
@@ -76,7 +78,7 @@ export function Header({ categories, links = NAV_FALLBACK.header_links }: { cate
             ) : user ? (
               <div className="relative" ref={menuRef}>
                 <button className="btn-outline h-11 gap-2 px-3" onClick={() => setMenu((m) => !m)} aria-expanded={menu}>
-                  <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-xs font-black text-white">{(user.full_name || "ک").charAt(0)}</span>
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-brand-400 to-brand-solid text-xs font-black text-white">{(user.full_name || "ک").charAt(0)}</span>
                   <span className="hidden max-w-28 truncate sm:inline">{user.full_name || "حساب من"}</span>
                   <Icon name="chevronDown" className={`h-4 w-4 text-ink-400 transition ${menu ? "rotate-180" : ""}`} />
                 </button>
@@ -105,12 +107,12 @@ export function Header({ categories, links = NAV_FALLBACK.header_links }: { cate
           </div>
         </div>
         <nav className="hidden h-12 items-center gap-1.5 overflow-x-auto border-t-2 border-dashed border-ink-100/80 px-4 text-sm scrollbar-none md:flex" aria-label="دسته‌بندی‌ها">
-          <Link href="/products" className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold transition ${pathname === "/products" ? "bg-brand-50 text-brand-700 shadow-[var(--shadow-pressed)]" : "text-ink-800 hover:bg-white hover:shadow-[var(--shadow-soft)]"}`}>
+          <Link href="/products" className={`flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-bold transition ${pathname === "/products" ? "bg-brand-50 text-brand-700 shadow-[var(--shadow-pressed)]" : "text-ink-800 hover:bg-surface hover:shadow-[var(--shadow-soft)]"}`}>
             <Icon name="grid" className="h-4 w-4 shrink-0 text-brand-600" /> <span className="whitespace-nowrap">همه محصولات</span>
           </Link>
           {categories.map((c) => (
             <Link key={c.id} href={`/category/${c.slug}`}
-              className={`whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold transition ${pathname === `/category/${c.slug}` ? "bg-brand-50 text-brand-700 shadow-[var(--shadow-pressed)]" : "text-ink-500 hover:bg-white hover:text-ink-900 hover:shadow-[var(--shadow-soft)]"}`}>
+              className={`whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold transition ${pathname === `/category/${c.slug}` ? "bg-brand-50 text-brand-700 shadow-[var(--shadow-pressed)]" : "text-ink-500 hover:bg-surface hover:text-ink-900 hover:shadow-[var(--shadow-soft)]"}`}>
               {c.name}
             </Link>
           ))}
@@ -120,7 +122,7 @@ export function Header({ categories, links = NAV_FALLBACK.header_links }: { cate
             const active = !ext && (l.href === "/" ? pathname === "/" : pathname === l.href || pathname?.startsWith(l.href + "/"));
             const cls = l.highlight
               ? "flex items-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-l from-danger-50 to-sun-100 px-3.5 py-1.5 font-bold text-danger-600 transition hover:scale-105"
-              : `flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold transition ${active ? "bg-brand-50 text-brand-700" : "text-ink-500 hover:bg-white hover:shadow-[var(--shadow-soft)]"}`;
+              : `flex items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 font-semibold transition ${active ? "bg-brand-50 text-brand-700" : "text-ink-500 hover:bg-surface hover:shadow-[var(--shadow-soft)]"}`;
             const inner = <>{l.highlight && <Icon name="percent" className="h-4 w-4" />}{l.label}</>;
             return ext
               ? <a key={l.href + l.label} href={l.href} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>
@@ -131,8 +133,8 @@ export function Header({ categories, links = NAV_FALLBACK.header_links }: { cate
 
       {drawer && (
         <div className="fixed inset-0 z-50 md:hidden" role="dialog" aria-modal="true">
-          <div className="animate-fade absolute inset-0 bg-ink-900/45 backdrop-blur-sm" onClick={() => setDrawer(false)} />
-          <aside className="animate-drawer absolute inset-y-3 right-3 flex w-80 max-w-[88vw] flex-col rounded-[2rem] bg-gradient-to-b from-white to-brand-50 p-5 shadow-[var(--shadow-lift)]">
+          <div className="animate-fade absolute inset-0 bg-night-900/45 backdrop-blur-sm" onClick={() => setDrawer(false)} />
+          <aside className="animate-drawer absolute inset-y-3 right-3 flex w-80 max-w-[88vw] flex-col rounded-[2rem] bg-gradient-to-b from-surface to-brand-50 p-5 shadow-[var(--shadow-lift)]">
             <div className="mb-5 flex items-center justify-between">
               <Logo />
               <button className="btn-outline h-10 w-10 px-0" onClick={() => setDrawer(false)} aria-label="بستن"><Icon name="x" /></button>
@@ -140,17 +142,21 @@ export function Header({ categories, links = NAV_FALLBACK.header_links }: { cate
             <LiveSearch className="mb-4" inputClass="input pr-11" placeholder="جست‌وجو…" onNavigate={() => setDrawer(false)} />
             <div className="flex-1 overflow-y-auto">
               <p className="mb-2 px-2 text-xs font-bold text-ink-400">دسته‌بندی‌ها</p>
-              <Link href="/products" className="mb-1 flex items-center gap-2 rounded-2xl bg-brand-50 px-3 py-2.5 text-sm font-bold text-brand-700 transition hover:bg-white hover:shadow-[var(--shadow-soft)]"><Icon name="grid" className="h-4 w-4" /> همه محصولات</Link>
+              <Link href="/products" className="mb-1 flex items-center gap-2 rounded-2xl bg-brand-50 px-3 py-2.5 text-sm font-bold text-brand-700 transition hover:bg-surface hover:shadow-[var(--shadow-soft)]"><Icon name="grid" className="h-4 w-4" /> همه محصولات</Link>
               {categories.map((c, i) => (
-                <Link key={c.id} href={`/category/${c.slug}`} style={{ animationDelay: `${i * 50 + 120}ms` }} className="animate-rise block rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-700 transition hover:bg-white hover:shadow-[var(--shadow-soft)]">{c.name}</Link>
+                <Link key={c.id} href={`/category/${c.slug}`} style={{ animationDelay: `${i * 50 + 120}ms` }} className="animate-rise block rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-700 transition hover:bg-surface hover:shadow-[var(--shadow-soft)]">{c.name}</Link>
               ))}
               <div className="my-3 border-t-2 border-dashed border-ink-100" />
               {links.map((l) => isExternal(l.href)
-                ? <a key={l.href + l.label} href={l.href} target="_blank" rel="noopener noreferrer" className="block rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-700 transition hover:bg-white hover:shadow-[var(--shadow-soft)]">{l.label}</a>
-                : <Link key={l.href + l.label} href={l.href} className={`block rounded-2xl px-3 py-2.5 text-sm font-semibold transition hover:bg-white hover:shadow-[var(--shadow-soft)] ${l.highlight ? "text-danger-600" : "text-ink-700"}`}>{l.label}</Link>)}
+                ? <a key={l.href + l.label} href={l.href} target="_blank" rel="noopener noreferrer" className="block rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-700 transition hover:bg-surface hover:shadow-[var(--shadow-soft)]">{l.label}</a>
+                : <Link key={l.href + l.label} href={l.href} className={`block rounded-2xl px-3 py-2.5 text-sm font-semibold transition hover:bg-surface hover:shadow-[var(--shadow-soft)] ${l.highlight ? "text-danger-600" : "text-ink-700"}`}>{l.label}</Link>)}
               <div className="my-3 border-t-2 border-dashed border-ink-100" />
+              <div className="mb-1 flex items-center justify-between gap-2 px-3 py-1.5 text-sm font-semibold text-ink-700 sm:hidden">
+                <span>حالت نمایش</span>
+                <ThemeToggle className="btn-outline h-10 w-10 px-0" />
+              </div>
               {DRAWER_TOOLS.filter(([h]) => !links.some((l) => l.href === h)).map(([h, l]) => (
-                <Link key={h} href={h} className="block rounded-2xl px-3 py-2.5 text-sm text-ink-600 transition hover:bg-white hover:shadow-[var(--shadow-soft)]">{l}</Link>
+                <Link key={h} href={h} className="block rounded-2xl px-3 py-2.5 text-sm text-ink-600 transition hover:bg-surface hover:shadow-[var(--shadow-soft)]">{l}</Link>
               ))}
             </div>
           </aside>
@@ -172,11 +178,11 @@ export function MobileTabBar() {
         {tabs.map(([href, icon, label]) => {
           const active = href === "/" ? pathname === "/" : pathname === href || (href !== "/account" && pathname.startsWith(href));
           return (
-            <Link key={href} href={href} className={`relative flex flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] font-bold transition-all duration-300 ${active ? "bg-gradient-to-b from-brand-400 to-brand-600 text-white shadow-[0_10px_16px_-8px_rgb(101_66_245/0.8),inset_0_2px_3px_rgb(255_255_255/0.45),inset_0_-4px_6px_rgb(44_26_122/0.35)]" : "text-ink-400"}`}>
+            <Link key={href} href={href} className={`relative flex flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] font-bold transition-all duration-300 ${active ? "bg-gradient-to-b from-brand-400 to-brand-solid text-white shadow-[0_10px_16px_-8px_rgb(101_66_245/0.8),inset_0_2px_3px_rgb(255_255_255/0.45),inset_0_-4px_6px_rgb(44_26_122/0.35)]" : "text-ink-400"}`}>
               <Icon name={icon} className={`h-[22px] w-[22px] transition ${active ? "-translate-y-0.5" : ""}`} strokeWidth={active ? 2.2 : 1.8} />
               {label}
               {href === "/cart" && cartCount > 0 && (
-                <span className="animate-pop absolute right-[calc(50%-20px)] top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger-600 px-1 text-[10px] font-black text-white">{faDigits(cartCount)}</span>
+                <span className="animate-pop absolute right-[calc(50%-20px)] top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger-solid px-1 text-[10px] font-black text-white">{faDigits(cartCount)}</span>
               )}
             </Link>
           );

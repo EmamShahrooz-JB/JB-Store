@@ -48,7 +48,7 @@ function Detail() {
   return (
     <div className="space-y-5">
       {sp.get("paid") && o.status !== "pending_payment" && (
-        <div className="flex items-center gap-3 rounded-2xl bg-brand-600 p-4 text-white"><Icon name="check" /> پرداخت با موفقیت انجام شد؛ سفارش شما در حال آماده‌سازی است.</div>
+        <div className="flex items-center gap-3 rounded-2xl bg-brand-solid p-4 text-white"><Icon name="check" /> پرداخت با موفقیت انجام شد؛ سفارش شما در حال آماده‌سازی است.</div>
       )}
       <div className="flex flex-wrap items-center gap-3">
         <Link href="/account/orders" className="btn-ghost h-9 w-9 px-0" aria-label="بازگشت"><Icon name="chevron" className="h-5 w-5 rotate-180" /></Link>
@@ -77,7 +77,7 @@ function Detail() {
               const labels = ["ثبت سفارش", "پرداخت", "در حال انجام", "تحویل"];
               return (
                 <li key={s} className="flex flex-col items-center gap-2 text-center">
-                  <span className={`grid h-9 w-9 place-items-center rounded-full text-sm font-bold ${done ? "bg-brand-600 text-white" : "bg-ink-100 text-ink-400"}`}>
+                  <span className={`grid h-9 w-9 place-items-center rounded-full text-sm font-bold ${done ? "bg-brand-solid text-white" : "bg-ink-100 text-ink-400"}`}>
                     {done ? <Icon name="check" className="h-4 w-4" strokeWidth={2.6} /> : faDigits(i + 1)}
                   </span>
                   <span className={`text-xs ${done ? "font-semibold text-ink-800" : "text-ink-400"}`}>{labels[i]}</span>
@@ -107,7 +107,7 @@ function Detail() {
                     <span className="flex items-center gap-2 text-sm font-bold text-brand-800"><Icon name="gift" className="h-4 w-4" /> اطلاعات تحویل</span>
                     <CopyButton text={i.delivery} />
                   </div>
-                  <pre className="ltr whitespace-pre-wrap break-all rounded-xl bg-white p-3 font-mono text-sm text-ink-900">{i.delivery}</pre>
+                  <pre className="ltr whitespace-pre-wrap break-all rounded-xl bg-surface p-3 font-mono text-sm text-ink-900">{i.delivery}</pre>
                 </div>
               )}
             </li>
@@ -128,7 +128,7 @@ function Detail() {
           <ol className="relative mr-2 border-r-2 border-dashed border-ink-200">
             {o.timeline.map((t, i) => (
               <li key={i} className="relative mb-4 pr-5 last:mb-0">
-                <span className="absolute -right-[7px] top-1.5 h-3 w-3 rounded-full bg-brand-500 ring-4 ring-white" />
+                <span className="absolute -right-[7px] top-1.5 h-3 w-3 rounded-full bg-brand-500 ring-4 ring-surface" />
                 <div className="text-sm font-semibold">{t.label}</div>
                 <div className="text-xs text-ink-400">{faDateTime(t.at)}</div>
               </li>

@@ -76,19 +76,19 @@ function Feedback() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
       <div className="card p-5 md:p-7">
-        <div className="mb-6 grid grid-cols-3 gap-2 rounded-2xl bg-ink-50 p-1.5" role="tablist" aria-label="نوع پیام">
+        <div className="mb-6 grid grid-cols-[repeat(3,minmax(0,1fr))] gap-1.5 rounded-2xl bg-ink-50 p-1.5 sm:gap-2" role="tablist" aria-label="نوع پیام">
           {TYPES.map((t) => (
             <button key={t.k} type="button" role="tab" aria-selected={type === t.k} onClick={() => setType(t.k)}
-              className={`flex items-center justify-center gap-2 rounded-xl px-2 py-2.5 text-sm transition ${type === t.k ? "bg-white font-black text-brand-700 shadow-md" : "text-ink-500 hover:text-ink-800"}`}>
-              <Icon name={t.icon} className="h-4 w-4" /><span>{t.label}</span>
+              className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2.5 text-xs transition sm:flex-row sm:gap-2 sm:px-2 sm:text-sm ${type === t.k ? "bg-surface font-black text-brand-700 shadow-md" : "text-ink-500 hover:text-ink-800"}`}>
+              <Icon name={t.icon} className="h-4 w-4 shrink-0" /><span className="truncate">{t.label}</span>
             </button>
           ))}
         </div>
         <p className="mb-5 text-sm text-ink-500">{cur.hint}</p>
         {loading ? <PageLoader /> : !user ? (
-          <div className="rounded-3xl bg-gradient-to-br from-brand-50 to-white p-6 text-center ring-1 ring-brand-100">
+          <div className="rounded-3xl bg-gradient-to-br from-brand-50 to-surface p-6 text-center ring-1 ring-brand-100">
             <Icon name="lock" className="mx-auto h-8 w-8 text-brand-600" />
             <p className="mt-3 leading-8 text-ink-600">برای پیگیری پاسخ، ابتدا با شمارهٔ موبایل وارد شوید (کمتر از یک دقیقه).</p>
             <Link href={`/login?next=${encodeURIComponent(`/feedback?type=${type}`)}`} className="btn-primary mt-4">ورود و ادامه</Link>
@@ -117,7 +117,7 @@ function Feedback() {
             </div>
             <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-ink-200 p-4 text-sm text-ink-500 hover:border-brand-400">
               <Icon name="paperclip" className="h-5 w-5" />
-              <span className="flex-1 truncate">{file ? file.name : "پیوست تصویر یا PDF (اختیاری، حداکثر ۵ مگابایت)"}</span>
+              <span className="min-w-0 flex-1 truncate">{file ? file.name : "پیوست تصویر یا PDF (اختیاری، حداکثر ۵ مگابایت)"}</span>
               <input type="file" className="hidden" accept="image/png,image/jpeg,image/webp,application/pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} />
             </label>
             {type === "bug" && <p className="text-xs text-ink-400">برای بررسی سریع‌تر، نوع مرورگر و اندازهٔ صفحه به‌صورت خودکار به پیام افزوده می‌شود.</p>}

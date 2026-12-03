@@ -44,7 +44,7 @@ function Files() {
         <div className="flex flex-wrap gap-2">
           {Object.entries(folders).map(([k, l]) => (
             <button key={k} aria-pressed={folder === k} onClick={() => { setFolder(k); setPage(1); }}
-              className={`chip py-2 transition ${folder === k ? "bg-brand-600 text-white" : "bg-ink-50 text-ink-600 hover:bg-brand-50"}`}>{l}</button>
+              className={`chip py-2 transition ${folder === k ? "bg-brand-solid text-white" : "bg-ink-50 text-ink-600 hover:bg-brand-50"}`}>{l}</button>
           ))}
         </div>
       } title={`${faDigits(meta?.total ?? 0)} فایل`} subtitle={meta?.total_bytes != null ? `حجم کل: ${size(Number(meta.total_bytes))}` : undefined}>
@@ -53,7 +53,7 @@ function Files() {
         ) : (
           <ul className="grid grid-cols-2 gap-3 p-4 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
             {(data || []).map((f) => (
-              <li key={f.name} className="group overflow-hidden rounded-2xl border border-ink-100 bg-white">
+              <li key={f.name} className="group overflow-hidden rounded-2xl border border-ink-100 bg-surface">
                 <a href={f.url} target="_blank" rel="noreferrer" className="relative block aspect-square bg-[repeating-conic-gradient(var(--color-ink-50)_0%_25%,white_0%_50%)] bg-[length:16px_16px]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   {f.is_image ? <img src={f.url} alt="" loading="lazy" className="h-full w-full object-contain" /> : <Icon name="file" className="absolute inset-0 m-auto h-10 w-10 text-ink-300" />}

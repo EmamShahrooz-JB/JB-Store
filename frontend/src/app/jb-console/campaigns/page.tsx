@@ -116,7 +116,7 @@ function CampaignDialog({ c, onClose, onDone }: { c: Campaign | null; onClose: (
               const on = f.category_ids.includes(cat.id);
               return (
                 <button key={cat.id} type="button" aria-pressed={on} onClick={() => set("category_ids", on ? f.category_ids.filter((x) => x !== cat.id) : [...f.category_ids, cat.id])}
-                  className={`chip py-1.5 transition ${on ? "bg-brand-600 text-white" : "bg-ink-50 text-ink-600 hover:bg-brand-50"}`}>{cat.parent_id ? "— " : ""}{cat.name}</button>
+                  className={`chip py-1.5 transition ${on ? "bg-brand-solid text-white" : "bg-ink-50 text-ink-600 hover:bg-brand-50"}`}>{cat.parent_id ? "— " : ""}{cat.name}</button>
               );
             })}
           </div>

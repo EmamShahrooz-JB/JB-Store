@@ -62,7 +62,7 @@ function TicketDetail() {
               const staff = m.sender_type !== "user";
               return (
                 <div key={m.id} className={`flex ${staff ? "justify-start" : "justify-end"}`}>
-                  <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-7 ${m.is_internal ? "border-2 border-dashed border-sun-500 bg-sun-100/50" : staff ? "bg-ink-900 text-white" : "card"}`}>
+                  <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-7 ${m.is_internal ? "border-2 border-dashed border-sun-500 bg-sun-100/50" : staff ? "on-dark bg-night-900 text-white" : "card"}`}>
                     <div className={`mb-1 text-xs ${staff && !m.is_internal ? "text-ink-300" : "text-ink-400"}`}>
                       {m.is_internal ? "یادداشت داخلی (کاربر نمی‌بیند)" : staff ? "پشتیبانی" : "کاربر"} · {faDateTime(m.created_at)}
                     </div>

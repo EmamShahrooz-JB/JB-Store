@@ -27,7 +27,7 @@ export default async function HelpPage() {
   return (
     <div className="pb-10">
       {/* no overflow-hidden on the section itself: the search results dropdown must overlap the cards below */}
-      <section className="relative bg-gradient-to-br from-brand-700 via-brand-600 to-bubble-500 px-4 pb-20 pt-12 text-center text-white md:pb-24 md:pt-16">
+      <section className="on-dark relative bg-gradient-to-br from-royal-700 via-brand-solid to-bubble-500 px-4 pb-20 pt-12 text-center text-white md:pb-24 md:pt-16">
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
           <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-white/10 blur-2xl" />
           <div className="absolute -bottom-24 -left-16 h-72 w-72 rounded-full bg-sun-400/25 blur-3xl" />
@@ -42,7 +42,7 @@ export default async function HelpPage() {
         <div className="relative grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           {QUICK.map((x) => (
             <Link key={x.href} href={x.href} className="card group flex flex-col items-center gap-2 p-4 text-center transition hover:-translate-y-1 hover:shadow-[var(--shadow-soft)]">
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-600 group-hover:text-white"><Icon name={x.icon} className="h-5 w-5" /></span>
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-solid group-hover:text-white"><Icon name={x.icon} className="h-5 w-5" /></span>
               <span className="text-sm font-black text-ink-900">{x.label}</span>
               <span className="text-[11px] leading-5 text-ink-400">{x.desc}</span>
             </Link>
@@ -68,7 +68,7 @@ export default async function HelpPage() {
               <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-black">پرتکرارترین سؤال‌ها</h2><Link href="/faq" className="text-sm font-bold text-brand-700">همهٔ سؤالات</Link></div>
               <div className="space-y-2.5">
                 {faq.map((f) => (
-                  <details key={f.q} className="clay-in group px-5 py-3.5 open:bg-white">
+                  <details key={f.q} className="clay-in group px-5 py-3.5 open:bg-surface">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-extrabold text-ink-900">{f.q}<span className="text-xl text-brand-600 transition group-open:rotate-45" aria-hidden="true">+</span></summary>
                     <p className="mt-2 text-sm leading-7 text-ink-600">{f.a}</p>
                   </details>

@@ -38,15 +38,15 @@ function Audit() {
     <>
       <PageHeader title="لاگ ممیزی" subtitle="ثبت تغییرناپذیر همه اقدامات مدیران و سیستم (قبل/بعد)." actions={<ExportButtons url={(fmt) => `/api/v1/admin/audit-logs${qs({ ...params, format: fmt })}`} />} />
       <div className="mb-4 flex flex-wrap gap-2">
-        <select className="input h-10 w-auto" value={f.action} onChange={(e) => set({ action: e.target.value })}>
+        <select aria-label="نوع عملیات" className="input h-10 w-auto" value={f.action} onChange={(e) => set({ action: e.target.value })}>
           {ACTION_PREFIXES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
-        <select className="input h-10 w-auto" value={f.entity_type} onChange={(e) => set({ entity_type: e.target.value })}>
+        <select aria-label="نوع موجودیت" className="input h-10 w-auto" value={f.entity_type} onChange={(e) => set({ entity_type: e.target.value })}>
           <option value="">همه موجودیت‌ها</option>
           {Object.entries(ENTITY_FA).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
-        <input className="input ltr h-10 w-40" placeholder="شناسه موجودیت" value={f.entity_id} onChange={(e) => set({ entity_id: e.target.value.trim() })} />
-        <input className="input ltr h-10 w-32" placeholder="شناسه مدیر" inputMode="numeric" value={f.admin_id} onChange={(e) => set({ admin_id: e.target.value.replace(/\D/g, "") })} />
+        <input aria-label="شناسه موجودیت" className="input ltr h-10 w-40" placeholder="شناسه موجودیت" value={f.entity_id} onChange={(e) => set({ entity_id: e.target.value.trim() })} />
+        <input aria-label="شناسه مدیر" className="input ltr h-10 w-32" placeholder="شناسه مدیر" inputMode="numeric" value={f.admin_id} onChange={(e) => set({ admin_id: e.target.value.replace(/\D/g, "") })} />
         {Object.values(params).some(Boolean) && <button className="btn-ghost h-10 text-xs" onClick={() => set({ action: "", entity_type: "", entity_id: "", admin_id: "" })}>پاک کردن فیلترها</button>}
       </div>
       <Panel pad={false}>
@@ -59,7 +59,7 @@ function Audit() {
                 <li key={l.id} className="px-5 py-3">
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                     <span className="w-36 shrink-0 text-xs text-ink-500">{faDateTime(l.created_at)}</span>
-                    <span className="ltr rounded-md bg-ink-950 px-2 py-0.5 font-mono text-xs text-white">{l.action}</span>
+                    <span className="on-dark ltr rounded-md bg-night-950 px-2 py-0.5 font-mono text-xs text-white">{l.action}</span>
                     <span className="text-xs">
                       {l.entity_type && (ENTITY_FA[l.entity_type] || l.entity_type)}{" "}
                       {l.entity_id && (link ? <a className="ltr font-bold text-brand-700" href={href(link)}>{l.entity_id}</a> : <span className="ltr font-bold">{l.entity_id}</span>)}

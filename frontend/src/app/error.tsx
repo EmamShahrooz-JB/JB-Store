@@ -8,7 +8,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
   useEffect(() => { setOffline(typeof navigator !== "undefined" && !navigator.onLine); }, [error]);
   return (
     <div className="mx-auto max-w-lg px-4 py-24 text-center">
-      <span className={`clay-icon mx-auto mb-5 h-20 w-20 bg-gradient-to-br ${offline ? "from-sun-100 to-white text-sun-700" : "from-danger-50 to-white text-danger-600"}`}><Icon name="alert" className="h-9 w-9" /></span>
+      <span className={`clay-icon mx-auto mb-5 h-20 w-20 bg-gradient-to-br ${offline ? "from-sun-100 to-surface text-sun-700" : "from-danger-50 to-surface text-danger-600"}`}><Icon name="alert" className="h-9 w-9" /></span>
       <h1 className="text-2xl font-black">{offline ? "اتصال اینترنت قطع است" : "خطایی رخ داد"}</h1>
       <p className="mt-3 leading-8 text-ink-500">{offline ? "اتصال خود را بررسی کنید و دوباره تلاش کنید." : "مشکلی در نمایش این صفحه پیش آمد. لطفاً دوباره تلاش کنید؛ اگر ادامه داشت، آن را گزارش دهید."}</p>
       {error.digest && <p className="mt-2 text-xs text-ink-400">کد پیگیری خطا: <span className="ltr inline-block">{error.digest}</span></p>}

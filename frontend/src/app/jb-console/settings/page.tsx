@@ -117,9 +117,9 @@ function Loyalty({ initial, onSaved }: { initial: Settings["loyalty"]; onSaved: 
               return (
                 <tr key={t.code}>
                   <td className="py-1.5 pl-2"><span className="ltr font-mono text-xs">{t.code}</span></td>
-                  <td className="pl-2"><input className="input h-9" value={t.name} onChange={(e) => set({ name: e.target.value })} /></td>
-                  <td className="pl-2"><input className="input ltr h-9" disabled={i === 0} value={String(t.min_points)} onChange={(e) => set({ min_points: e.target.value as unknown as number })} /></td>
-                  <td><input className="input ltr h-9" value={t.multiplier} onChange={(e) => set({ multiplier: e.target.value })} /></td>
+                  <td className="pl-2"><input aria-label={`نام سطح ${t.code}`} className="input h-9" value={t.name} onChange={(e) => set({ name: e.target.value })} /></td>
+                  <td className="pl-2"><input aria-label={`حداقل امتیاز سطح ${t.code}`} className="input ltr h-9" disabled={i === 0} value={String(t.min_points)} onChange={(e) => set({ min_points: e.target.value as unknown as number })} /></td>
+                  <td><input aria-label={`ضریب امتیاز سطح ${t.code}`} className="input ltr h-9" value={t.multiplier} onChange={(e) => set({ multiplier: e.target.value })} /></td>
                 </tr>
               );
             })}
@@ -153,7 +153,7 @@ function Rates() {
               <button key={r.currency} onClick={() => setCur(r.currency)} className={`rounded-xl border-2 p-3 text-right ${cur === r.currency ? "border-brand-500 bg-brand-50" : "border-ink-100"}`}>
                 <div className="ltr text-xs font-bold text-ink-500">{r.currency}</div>
                 <div className="mt-1 text-lg font-black">{groupDigits(r.rate_toman)}</div>
-                <div className="text-[11px] text-ink-400">{r.source === "manual" ? "دستی" : r.source} · {faDateTime(r.created_at)}</div>
+                <div className="text-[11px] text-ink-500">{r.source === "manual" ? "دستی" : r.source} · {faDateTime(r.created_at)}</div>
               </button>
             ))}
           </div>

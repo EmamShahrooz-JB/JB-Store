@@ -77,7 +77,7 @@ export function LiveSearch({ className = "", inputClass = "input h-12 rounded-fu
             <div className="flex flex-wrap gap-1.5 border-b-2 border-dashed border-ink-100 px-2 pb-2.5 pt-1">
               {data.categories.map((c) => { idx++; const i = idx; return (
                 <Link key={c.slug} id={`${id}-opt-${i}`} role="option" aria-selected={active === i} href={`/category/${c.slug}`} onClick={(e) => { e.preventDefault(); go(`/category/${c.slug}`); }}
-                  className={`chip transition ${active === i ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-700 hover:bg-brand-100"}`}><Icon name="layers" className="h-3.5 w-3.5" /> {c.name}</Link>
+                  className={`chip transition ${active === i ? "bg-brand-solid text-white" : "bg-brand-50 text-brand-700 hover:bg-brand-100"}`}><Icon name="layers" className="h-3.5 w-3.5" /> {c.name}</Link>
               ); })}
             </div>
           )}

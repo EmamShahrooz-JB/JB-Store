@@ -90,7 +90,7 @@ function OrderDetail() {
             <ol className="relative space-y-4 border-r-2 border-ink-100 pr-5">
               {o.events.map((e, idx) => (
                 <li key={idx} className="relative">
-                  <span className="absolute -right-[27px] top-1 h-3 w-3 rounded-full border-2 border-white bg-brand-500 ring-2 ring-brand-100" />
+                  <span className="absolute -right-[27px] top-1 h-3 w-3 rounded-full border-2 border-surface bg-brand-500 ring-2 ring-brand-100" />
                   <div className="flex flex-wrap items-center gap-2 text-sm">
                     {e.to ? <><b>{e.from ? `${ORDER_STATUS_FA[e.from] || e.from} ← ` : ""}{ORDER_STATUS_FA[e.to] || e.to}</b></> : <b>رویداد</b>}
                     <span className="chip bg-ink-100 text-ink-600">{ACTOR_FA[e.actor_type] || e.actor_type}{e.actor_id ? ` #${faDigits(e.actor_id)}` : ""}</span>
@@ -158,7 +158,7 @@ function OrderDetail() {
           <Panel title="یادداشت داخلی" actions={manage && note === null && <button className="text-xs font-bold text-brand-700" onClick={() => setNote(o.admin_note || "")}>ویرایش</button>}>
             {note === null ? <p className="whitespace-pre-wrap text-sm text-ink-600">{o.admin_note || "یادداشتی ثبت نشده است."}</p> : (
               <div className="space-y-2">
-                <textarea className="input h-28 py-2" value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} />
+                <textarea aria-label="یادداشت داخلی" className="input h-28 py-2" value={note} onChange={(e) => setNote(e.target.value)} maxLength={2000} />
                 <div className="flex gap-2">
                   <button className="btn-primary h-9" disabled={busy} onClick={async () => {
                     if (await run(() => api(`/admin/orders/${o.number}/note`, { body: { note } }), "یادداشت ذخیره شد.")) { setNote(null); reload(); }
@@ -246,7 +246,7 @@ function DeliverDialog({ item, busy, onClose, onSubmit }: { item: Item; busy: bo
   return (
     <Modal open onClose={onClose} title={`تحویل دستی: ${item.title}`}>
       <p className="text-sm leading-7 text-ink-600">کد، لایسنس یا توضیحات تحویل را وارد کنید. این اطلاعات رمزنگاری‌شده ذخیره و فقط برای مشتری نمایش داده می‌شود.</p>
-      <textarea className="input ltr mt-3 h-36 py-2 text-left font-mono" value={text} onChange={(e) => setText(e.target.value)} maxLength={5000} autoFocus />
+      <textarea aria-label="اطلاعات تحویل" className="input ltr mt-3 h-36 py-2 text-left font-mono" value={text} onChange={(e) => setText(e.target.value)} maxLength={5000} autoFocus />
       <div className="mt-4 flex gap-2">
         <button className="btn-primary" disabled={busy || !text.trim()} onClick={() => onSubmit(text.trim())}>{busy ? <Spinner /> : "ثبت و تحویل"}</button>
         <button className="btn-ghost" onClick={onClose}>انصراف</button>

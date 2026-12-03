@@ -55,7 +55,7 @@ export function RefundRequestBox({ orderNumber, orderStatus }: { orderNumber: st
   return (
     <div className="card p-5">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="clay-icon h-10 w-10 shrink-0 bg-gradient-to-br from-sun-100 to-white text-sun-600"><Icon name="refresh" className="h-5 w-5" /></span>
+        <span className="clay-icon h-10 w-10 shrink-0 bg-gradient-to-br from-sun-100 to-surface text-sun-600"><Icon name="refresh" className="h-5 w-5" /></span>
         <div className="min-w-0 flex-1">
           <h2 className="font-bold">بازگشت وجه</h2>
           <p className="text-xs leading-6 text-ink-500">در صورت تأیید، کل مبلغ سفارش به کیف پول شما برمی‌گردد. <Link href="/returns" className="font-bold text-brand-600">قوانین بازگشت وجه</Link></p>
@@ -71,7 +71,7 @@ export function RefundRequestBox({ orderNumber, orderStatus }: { orderNumber: st
             {last.status === "pending" && <button className="btn-ghost mr-auto h-8 px-3 text-xs text-ink-500 hover:text-danger-600" disabled={busy} onClick={cancel}>انصراف از درخواست</button>}
           </div>
           <p className="mt-2 text-ink-600"><b>{last.reason_label}:</b> {last.description}</p>
-          {last.admin_note && <p className="mt-2 rounded-xl bg-white p-3 text-ink-600"><b>پاسخ فروشگاه:</b> {last.admin_note}</p>}
+          {last.admin_note && <p className="mt-2 rounded-xl bg-surface p-3 text-ink-600"><b>پاسخ فروشگاه:</b> {last.admin_note}</p>}
         </div>
       )}
       {!el.allowed && el.reason && last?.status !== "pending" && <p className="mt-3 text-xs text-ink-400">{el.reason}</p>}
@@ -81,7 +81,7 @@ export function RefundRequestBox({ orderNumber, orderStatus }: { orderNumber: st
             <legend className="label">علت درخواست</legend>
             <div className="flex flex-wrap gap-2">
               {Object.entries(el.reasons).map(([k, l]) => (
-                <label key={k} className={`chip cursor-pointer py-2 transition ${reason === k ? "bg-brand-600 text-white" : "bg-ink-50 text-ink-600 hover:bg-brand-50"}`}>
+                <label key={k} className={`chip cursor-pointer py-2 transition ${reason === k ? "bg-brand-solid text-white" : "bg-ink-50 text-ink-600 hover:bg-brand-50"}`}>
                   <input type="radio" name="reason" value={k} checked={reason === k} onChange={() => setReason(k)} className="sr-only" />{l}
                 </label>
               ))}

@@ -130,7 +130,7 @@ function Editor({ store, site, onSaved }: { store: Store; site: Site; onSaved: (
             {GROUPS.map(([g, gl]) => (
               <div key={g} className="flex flex-wrap items-center gap-1">
                 <span className="ml-1 text-xs font-bold text-ink-400">{gl}:</span>
-                {PAGE_INFO.filter((x) => x.group === g).map((x) => <button key={x.key} onClick={() => setTab(x.key)} className={`rounded-lg px-3 py-1.5 text-sm font-bold ${tab === x.key ? "bg-ink-950 text-white" : "bg-ink-50 text-ink-600 hover:bg-ink-100"}`}>{x.label}{store.pages?.[x.key] ? "" : " ·"}</button>)}
+                {PAGE_INFO.filter((x) => x.group === g).map((x) => <button key={x.key} onClick={() => setTab(x.key)} className={`rounded-lg px-3 py-1.5 text-sm font-bold ${tab === x.key ? "bg-inverse text-on-inverse" : "bg-ink-50 text-ink-600 hover:bg-ink-100"}`}>{x.label}{store.pages?.[x.key] ? "" : " ·"}</button>)}
               </div>
             ))}
             <a className="btn-ghost mr-auto h-8 text-xs" href={`/${tab}`} target="_blank" rel="noreferrer"><Icon name="external" className="h-4 w-4" />مشاهده</a>

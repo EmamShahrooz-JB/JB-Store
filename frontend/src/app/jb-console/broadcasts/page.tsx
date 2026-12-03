@@ -52,7 +52,7 @@ function Broadcasts() {
                     </div>
                     <p className="mt-1 line-clamp-2 text-xs leading-6 text-ink-500">{b.body}</p>
                     <div className="mt-2 h-2 overflow-hidden rounded-full bg-ink-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-                      <div className={`h-full rounded-full transition-all ${b.status === "failed" ? "bg-danger-500" : "bg-gradient-to-l from-brand-400 to-brand-600"}`} style={{ width: `${pct}%` }} />
+                      <div className={`h-full rounded-full transition-all ${b.status === "failed" ? "bg-danger-500" : "bg-gradient-to-l from-brand-400 to-brand-solid"}`} style={{ width: `${pct}%` }} />
                     </div>
                     <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-ink-400">
                       <span>{b.audience_label}</span>
@@ -104,7 +104,7 @@ function Composer({ smsAvailable, audiences, onSent }: { smsAvailable: boolean; 
           <div className="flex flex-wrap gap-2">
             {Object.entries(audiences).map(([k, l]) => (
               <button key={k} type="button" aria-pressed={f.audience === k} onClick={() => set("audience", k)}
-                className={`chip py-2 transition ${f.audience === k ? "bg-brand-600 text-white" : "bg-ink-50 text-ink-600 hover:bg-brand-50"}`}>{l}</button>
+                className={`chip py-2 transition ${f.audience === k ? "bg-brand-solid text-white" : "bg-ink-50 text-ink-600 hover:bg-brand-50"}`}>{l}</button>
             ))}
           </div>
         </Field>
@@ -118,7 +118,7 @@ function Composer({ smsAvailable, audiences, onSent }: { smsAvailable: boolean; 
               return (
                 <button key={k} type="button" disabled={disabled} aria-pressed={on} title={disabled ? "پنل پیامک تنظیم نشده یا رویداد «اعلان همگانی» در تنظیمات پیامک فعال نیست." : undefined}
                   onClick={() => set("channels", on ? f.channels.filter((x) => x !== k) : [...f.channels, k])}
-                  className={`chip py-2 transition disabled:cursor-not-allowed disabled:opacity-40 ${on ? "bg-brand-600 text-white" : "bg-ink-50 text-ink-600 hover:bg-brand-50"}`}>
+                  className={`chip py-2 transition disabled:cursor-not-allowed disabled:opacity-40 ${on ? "bg-brand-solid text-white" : "bg-ink-50 text-ink-600 hover:bg-brand-50"}`}>
                   <Icon name={icon} className="h-4 w-4" /> {l}
                 </button>
               );

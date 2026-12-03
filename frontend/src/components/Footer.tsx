@@ -16,7 +16,7 @@ export function Footer({ bots, trust, nav = NAV_FALLBACK }: { bots?: { telegram:
   return (
     <footer className="mt-24 px-3 pb-28 md:px-4 md:pb-8">
       <Reveal>
-        <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-ink-800 via-ink-900 to-ink-950 text-white shadow-[0_40px_60px_-30px_rgb(28_22_66/0.8),inset_0_4px_8px_rgb(255_255_255/0.12),inset_0_-8px_16px_rgb(0_0_0/0.35)]">
+        <div className="on-dark relative mx-auto max-w-7xl overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-night-800 via-night-900 to-night-950 text-white shadow-[0_40px_60px_-30px_rgb(28_22_66/0.8),inset_0_4px_8px_rgb(255_255_255/0.12),inset_0_-8px_16px_rgb(0_0_0/0.35)]">
           <span className="pointer-events-none absolute -left-16 -top-16 h-64 w-64 animate-float-slow rounded-full bg-brand-500/40" aria-hidden="true" />
           <span className="pointer-events-none absolute -bottom-20 right-1/4 h-52 w-52 animate-float-rev rounded-full bg-bubble-500/25" aria-hidden="true" />
           <div className={`relative grid gap-10 p-8 sm:grid-cols-2 md:p-12 ${LG_COLS[nav.footer_columns.length] || "lg:grid-cols-6"}`}>
@@ -48,7 +48,7 @@ export function Footer({ bots, trust, nav = NAV_FALLBACK }: { bots?: { telegram:
 function FooterCol({ title, links, lk, col }: { title: string; links: NavLink[]; lk: string; col: string }) {
   return (
     <div>
-      <h4 className="mb-3 text-sm font-black text-sun-400">{title}</h4>
+      <h2 className="mb-3 text-sm font-black text-sun-400">{title}</h2>
       <ul className={col.replace("text-ink-500", "text-ink-200")}>
         {links.map((l) => (
           <li key={l.href + l.label}>

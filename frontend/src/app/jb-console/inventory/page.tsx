@@ -48,7 +48,7 @@ function Inventory() {
         <div className="flex flex-wrap items-center gap-2 border-b border-ink-950/[0.06] p-3">
           {FILTERS.map(([k, l]) => (
             <button key={k} onClick={() => set({ filter: k === "attention" ? "" : k })} aria-pressed={filter === k}
-              className={`chip py-2 transition ${filter === k ? "bg-brand-600 text-white" : "bg-ink-50 text-ink-600 hover:bg-brand-50"}`}>{l}</button>
+              className={`chip py-2 transition ${filter === k ? "bg-brand-solid text-white" : "bg-ink-50 text-ink-600 hover:bg-brand-50"}`}>{l}</button>
           ))}
           <div className="mr-auto w-full sm:w-64"><SearchBox value={f.q} onChange={(q) => set({ q })} placeholder="نام محصول" /></div>
         </div>

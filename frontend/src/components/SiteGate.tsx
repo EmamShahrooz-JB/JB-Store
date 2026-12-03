@@ -17,7 +17,7 @@ export function SiteGate({ status, children }: { status: SiteStatus | null; chil
   if (staff) {
     return (
       <>
-        <div className="sticky top-0 z-[60] flex items-center justify-center gap-2 bg-sun-400 px-3 py-2 text-center text-xs font-bold text-ink-900">
+        <div className="sticky top-0 z-[60] flex items-center justify-center gap-2 bg-sun-400 px-3 py-2 text-center text-xs font-bold text-night-900">
           <Icon name="alert" className="h-4 w-4" />
           {status.mode === "maintenance" ? "حالت به‌روزرسانی فعال است" : "فروشگاه غیرفعال است"} — مشتریان صفحهٔ اطلاع‌رسانی را می‌بینند و خرید برایشان مسدود است.
         </div>
@@ -29,7 +29,7 @@ export function SiteGate({ status, children }: { status: SiteStatus | null; chil
   if (loading) return <div className="grid min-h-screen place-items-center"><span className="h-10 w-10 animate-spin rounded-full border-4 border-brand-200 border-t-brand-600" aria-label="در حال بارگذاری" /></div>;
   const maint = status.mode === "maintenance";
   return (
-    <main className="relative grid min-h-screen place-items-center overflow-hidden bg-gradient-to-br from-brand-50 via-white to-bubble-500/10 px-4">
+    <main className="relative grid min-h-screen place-items-center overflow-hidden bg-gradient-to-br from-brand-50 via-surface to-bubble-500/10 px-4">
       <div className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-brand-300/30 blur-3xl" aria-hidden="true" />
       <div className="absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-sun-400/30 blur-3xl" aria-hidden="true" />
       <div className="relative max-w-lg text-center">
@@ -38,7 +38,7 @@ export function SiteGate({ status, children }: { status: SiteStatus | null; chil
         <span className="clay-icon mx-auto mb-5 h-16 w-16 animate-float bg-gradient-to-br from-sun-400 to-[#ff8a3d] text-white"><Icon name={maint ? "cog" : "lock"} className="h-8 w-8" /></span>
         <h1 className="text-2xl font-black md:text-3xl">{maint ? "در حال به‌روزرسانی هستیم" : "فروشگاه موقتاً غیرفعال است"}</h1>
         <p className="mt-4 leading-8 text-ink-600">{status.message || (maint ? "برای ارائهٔ خدمات بهتر در حال انجام به‌روزرسانی هستیم. به‌زودی برمی‌گردیم." : "امکان ثبت سفارش در حال حاضر وجود ندارد.")}</p>
-        {maint && status.until && <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-bold text-ink-700 shadow"><Icon name="clock" className="h-4 w-4 text-brand-600" />بازگشایی تقریبی: {faDateTime(status.until)}</p>}
+        {maint && status.until && <p className="mt-3 inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2 text-sm font-bold text-ink-700 shadow"><Icon name="clock" className="h-4 w-4 text-brand-600" />بازگشایی تقریبی: {faDateTime(status.until)}</p>}
         <p className="mt-6 text-sm text-ink-500">سفارش‌ها، کیف پول و اطلاعات شما محفوظ است. وضعیت سفارش‌های قبلی را از ربات تلگرام یا بله پیگیری کنید.</p>
         <div className="mt-6 flex justify-center gap-3"><button onClick={() => window.location.reload()} className="btn-primary">بررسی دوباره</button><Link href="/login" className="btn-outline">ورود کارکنان</Link></div>
       </div>

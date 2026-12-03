@@ -19,7 +19,7 @@ export default async function BrandsPage() {
           {brands.map((b) => (
             <li key={b.id}>
               <Link href={`/brand/${encodeURIComponent(b.slug)}`} className="card group flex h-full flex-col items-center gap-3 p-5 text-center transition hover:-translate-y-1">
-                <span className="clay-icon grid h-20 w-20 place-items-center overflow-hidden bg-gradient-to-br from-white to-brand-50 text-2xl font-black text-brand-700 transition group-hover:scale-105">
+                <span className="clay-icon grid h-20 w-20 place-items-center overflow-hidden bg-gradient-to-br from-surface to-brand-50 text-2xl font-black text-brand-700 transition group-hover:scale-105">
                   {b.logo_url
                     // eslint-disable-next-line @next/next/no-img-element
                     ? <img src={b.logo_url} alt={`لوگوی ${b.name}`} className="h-full w-full object-contain p-3" loading="lazy" />

@@ -81,9 +81,9 @@ export function CommandPalette({ open, onClose, onGo, can, href }: {
 
   let lastGroup = "";
   return (
-    <div className="animate-fade fixed inset-0 z-[60] flex items-start justify-center bg-ink-950/45 px-3 pt-[12vh] backdrop-blur-sm"
+    <div className="animate-fade fixed inset-0 z-[60] flex items-start justify-center bg-night-950/45 px-3 pt-[12vh] backdrop-blur-sm"
       role="dialog" aria-modal="true" aria-label="جست‌وجوی سریع" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="animate-console w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-[0_30px_80px_-20px_rgb(18_13_43/0.55)] ring-1 ring-ink-950/5" onKeyDown={onKey}>
+      <div className="animate-console w-full max-w-xl overflow-hidden rounded-2xl bg-surface shadow-[0_30px_80px_-20px_rgb(18_13_43/0.55)] ring-1 ring-ink-950/5" onKeyDown={onKey}>
         <div className="flex items-center gap-3 border-b border-ink-100 px-4">
           <Icon name="search" className="h-5 w-5 shrink-0 text-brand-600" />
           <input ref={input} value={q} onChange={(e) => setQ(e.target.value)}
@@ -103,7 +103,7 @@ export function CommandPalette({ open, onClose, onGo, can, href }: {
                 <button id={`cmdk-${c.id}`} data-i={i} role="option" aria-selected={i === active} type="button"
                   onMouseMove={() => setActive(i)} onClick={() => onGo(c.href)}
                   className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-right text-sm transition ${i === active ? "bg-brand-50 text-brand-800" : "text-ink-700"}`}>
-                  <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${i === active ? "bg-brand-600 text-white" : "bg-ink-50 text-ink-500"}`}>
+                  <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${i === active ? "bg-brand-solid text-white" : "bg-ink-50 text-ink-500"}`}>
                     <Icon name={c.icon} className="h-4 w-4" />
                   </span>
                   <span className="min-w-0 flex-1 truncate font-semibold">{c.label}</span>

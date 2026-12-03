@@ -13,12 +13,12 @@ export function ProductCard({ p }: { p: P }) {
         <div className="relative aspect-[4/3] overflow-hidden rounded-[1.25rem] shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.7),0_10px_18px_-12px_rgb(82_48_214/0.5)]">
           <ProductImage src={p.image_url} title={p.title} className="transition duration-700 ease-out group-hover:scale-110 group-hover:rotate-1" />
           <div className="absolute right-2.5 top-2.5 flex flex-col items-start gap-1.5">
-            {p.discount_percent ? <span className="chip bg-danger-600 text-white">٪{percent(p.discount_percent)} تخفیف</span> : null}
-            {p.stock_state === "low" && <span className="chip bg-sun-500 text-ink-900">موجودی محدود</span>}
+            {p.discount_percent ? <span className="chip bg-danger-solid text-white">٪{percent(p.discount_percent)} تخفیف</span> : null}
+            {p.stock_state === "low" && <span className="chip bg-sun-500 text-night-900">موجودی محدود</span>}
           </div>
           {!p.available && (
-            <div className="absolute inset-0 grid place-items-center bg-ink-900/55 backdrop-blur-[2px]">
-              <span className="chip bg-white text-ink-700">ناموجود</span>
+            <div className="absolute inset-0 grid place-items-center bg-night-900/55 backdrop-blur-[2px]">
+              <span className="chip bg-surface text-ink-700">ناموجود</span>
             </div>
           )}
         </div>
@@ -41,7 +41,7 @@ export function ProductCard({ p }: { p: P }) {
           ) : (
             <span className="text-sm text-ink-400">قیمت نامشخص</span>
           )}
-          <span className="clay-icon h-10 w-10 max-sm:hidden bg-gradient-to-b from-brand-400 to-brand-600 text-white transition duration-300 group-hover:-translate-x-1 group-hover:scale-110" aria-hidden="true">
+          <span className="clay-icon h-10 w-10 max-sm:hidden bg-gradient-to-b from-brand-400 to-brand-solid text-white transition duration-300 group-hover:-translate-x-1 group-hover:scale-110" aria-hidden="true">
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18 9 12l6-6" /></svg>
           </span>
         </div>

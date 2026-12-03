@@ -103,7 +103,7 @@ function AccountInfo({ a }: { a: Account }) {
       <div className="flex justify-between gap-2"><dt className="text-ink-500">سقف خرید روزانه</dt>
         <dd className="ltr font-bold">{a.daily_cap_usd ? `$${a.spent_today_usd ?? 0} / $${a.daily_cap_usd}` : "بدون سقف"}</dd></div>
       {a.lanes && <div className="col-span-2 flex flex-wrap items-center gap-1.5"><dt className="text-ink-500">دسته‌های مجاز:</dt>
-        {a.lanes.map((l) => <dd key={l} className="chip bg-white text-ink-700">{LANE_FA[l] || l}</dd>)}</div>}
+        {a.lanes.map((l) => <dd key={l} className="chip bg-surface text-ink-700">{LANE_FA[l] || l}</dd>)}</div>}
     </dl>
   );
 }

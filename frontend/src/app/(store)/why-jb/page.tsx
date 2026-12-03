@@ -46,7 +46,7 @@ export default async function WhyJbPage() {
 
   return (
     <div className="pb-12">
-      <section className="relative overflow-hidden bg-gradient-to-br from-ink-900 via-brand-800 to-brand-600 px-4 py-16 text-center text-white md:py-24">
+      <section className="on-dark relative overflow-hidden bg-gradient-to-br from-night-900 via-royal-800 to-brand-solid px-4 py-16 text-center text-white md:py-24">
         <div className="absolute -left-24 top-10 h-80 w-80 rounded-full bg-bubble-500/30 blur-3xl" aria-hidden="true" />
         <div className="absolute -right-16 bottom-0 h-72 w-72 rounded-full bg-sun-400/20 blur-3xl" aria-hidden="true" />
         <nav className="relative mb-5 text-sm text-white/60" aria-label="مسیر"><Link href="/" className="hover:text-white">خانه</Link> / <span className="text-white">چرا JB Store</span></nav>
@@ -76,7 +76,7 @@ export default async function WhyJbPage() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {BENEFITS.map((b, i) => (
               <div key={b.title} className="card group p-6 transition hover:-translate-y-1 hover:shadow-[var(--shadow-soft)]" style={{ animationDelay: `${i * 60}ms` }}>
-                <span className="clay-icon mb-4 h-14 w-14 bg-gradient-to-br from-brand-50 to-brand-100 text-brand-600 transition group-hover:from-brand-500 group-hover:to-brand-700 group-hover:text-white"><Icon name={b.icon} className="h-7 w-7" /></span>
+                <span className="on-dark clay-icon mb-4 h-14 w-14 bg-gradient-to-br from-brand-50 to-brand-100 text-brand-600 transition group-hover:from-brand-500 group-hover:to-royal-700 group-hover:text-white"><Icon name={b.icon} className="h-7 w-7" /></span>
                 <h3 className="text-lg font-black">{b.title}</h3>
                 <p className="mt-2 text-sm leading-7 text-ink-500">{b.text}</p>
               </div>
@@ -84,14 +84,14 @@ export default async function WhyJbPage() {
           </div>
         </section>
 
-        <section className="mt-14 rounded-[2rem] bg-white p-6 shadow-[var(--shadow-soft)] md:p-10">
+        <section className="mt-14 rounded-[2rem] bg-surface p-6 shadow-[var(--shadow-soft)] md:p-10">
           <h2 className="mb-8 text-center text-2xl font-black">خرید در چهار قدم</h2>
           <ol className="grid gap-6 md:grid-cols-4">
             {STEPS.map((st, i) => (
               <li key={st.title} className="relative text-center">
                 {i < STEPS.length - 1 && <span className="absolute left-0 top-7 hidden h-0.5 w-1/2 -translate-x-1/2 bg-gradient-to-l from-brand-200 to-transparent md:block" aria-hidden="true" />}
-                <span className="relative mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand-600 text-white shadow-lg"><Icon name={st.icon} className="h-6 w-6" />
-                  <b className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-sun-400 text-xs text-ink-900">{faDigits(i + 1)}</b></span>
+                <span className="relative mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-brand-solid text-white shadow-lg"><Icon name={st.icon} className="h-6 w-6" />
+                  <b className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-sun-400 text-xs text-night-900">{faDigits(i + 1)}</b></span>
                 <h3 className="mt-4 font-black">{st.title}</h3>
                 <p className="mt-1 text-sm text-ink-500">{st.text}</p>
               </li>

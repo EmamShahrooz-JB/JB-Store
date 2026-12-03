@@ -52,15 +52,15 @@ export default function WalletPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-black">کیف پول</h1>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-        <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-ink-900 p-6 text-white shadow-[var(--shadow-lift)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+        <div className="on-dark relative overflow-hidden rounded-[var(--radius-card)] bg-night-900 p-6 text-white shadow-[var(--shadow-lift)]">
           <svg viewBox="0 0 300 200" className="absolute inset-0 h-full w-full" preserveAspectRatio="none" aria-hidden="true">
             <circle cx="20" cy="10" r="120" fill="#7c5cff" opacity=".6" /><circle cx="290" cy="210" r="70" fill="#ff6fb1" opacity=".4" />
           </svg>
           <div className="relative">
             <div className="text-sm text-ink-300">موجودی قابل استفاده</div>
             <div className="mt-3 text-3xl font-black">{wallet.data ? toman(wallet.data.balance) : <Spinner />}</div>
-            {wallet.data?.is_frozen && <div className="mt-3 chip bg-danger-600 text-white">کیف پول مسدود است</div>}
+            {wallet.data?.is_frozen && <div className="mt-3 chip bg-danger-solid text-white">کیف پول مسدود است</div>}
             <div className="mt-8 text-xs text-ink-300">قابل استفاده برای خرید در وب‌سایت، تلگرام و بله</div>
           </div>
         </div>
@@ -87,9 +87,9 @@ export default function WalletPage() {
             </form>
           )}
           <form onSubmit={redeem} className="mt-5 border-t border-ink-100 pt-5">
-            <label className="label flex items-center gap-2"><Icon name="gift" className="h-4 w-4 text-sun-500" /> شارژ با گیفت‌کارت</label>
+            <label htmlFor="gift-code" className="label flex items-center gap-2"><Icon name="gift" className="h-4 w-4 text-sun-500" /> شارژ با گیفت‌کارت</label>
             <div className="flex gap-2">
-              <input className="input ltr uppercase tracking-wider" value={gift} onChange={(e) => setGift(e.target.value)} placeholder="XXXX-XXXX-XXXX" maxLength={40} />
+              <input id="gift-code" className="input ltr uppercase tracking-wider" value={gift} onChange={(e) => setGift(e.target.value)} placeholder="XXXX-XXXX-XXXX" maxLength={40} />
               <button className="btn-dark shrink-0" disabled={!gift.trim() || busy !== null}>{busy === "gift" ? <Spinner /> : "ثبت"}</button>
             </div>
           </form>

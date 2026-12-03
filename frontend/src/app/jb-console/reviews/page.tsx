@@ -65,7 +65,7 @@ function ReviewRow({ r, onChange }: { r: Row; onChange: () => void }) {
       {r.reply && !showReply && <div className="mt-3 rounded-xl border-r-4 border-brand-400 bg-brand-50/60 p-3 text-sm"><b className="text-xs text-brand-700">پاسخ فروشگاه: </b>{r.reply}</div>}
       {showReply && (
         <div className="mt-3 space-y-2">
-          <textarea className="input min-h-20 py-2.5 text-sm" value={reply} onChange={(e) => setReply(e.target.value)} maxLength={3000} placeholder="پاسخ عمومی فروشگاه (زیر نظر نمایش داده می‌شود)" />
+          <textarea aria-label="پاسخ فروشگاه" className="input min-h-20 py-2.5 text-sm" value={reply} onChange={(e) => setReply(e.target.value)} maxLength={3000} placeholder="پاسخ عمومی فروشگاه (زیر نظر نمایش داده می‌شود)" />
           <div className="flex gap-2">
             <button className="btn-primary h-9 px-4 text-xs" disabled={busy} onClick={() => patch({ reply }, "پاسخ ذخیره شد.").then(() => setShowReply(false))}>ذخیرهٔ پاسخ</button>
             <button className="btn-ghost h-9 px-3 text-xs" onClick={() => setShowReply(false)}>انصراف</button>

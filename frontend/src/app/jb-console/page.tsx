@@ -54,7 +54,7 @@ function Dashboard() {
     <div className="flex rounded-xl bg-ink-100/80 p-1 text-xs" role="group" aria-label="بازه نمودار">
       {([7, 30] as const).map((r) => (
         <button key={r} onClick={() => setRange(r)} aria-pressed={range === r}
-          className={`rounded-lg px-3 py-1.5 font-bold transition ${range === r ? "bg-white text-brand-700 shadow-sm" : "text-ink-500 hover:text-ink-800"}`}>{faDigits(r)} روز</button>
+          className={`rounded-lg px-3 py-1.5 font-bold transition ${range === r ? "bg-surface text-brand-700 shadow-sm" : "text-ink-500 hover:text-ink-800"}`}>{faDigits(r)} روز</button>
       ))}
     </div>
   );
@@ -89,7 +89,7 @@ function Dashboard() {
         <Panel className="xl:col-span-2" icon="chart" title={fin ? "فروش و سود روزانه" : "تعداد سفارش روزانه"} subtitle={`${faDigits(range)} روز اخیر به وقت تهران`} actions={rangeToggle}>
           <AreaChart points={sales} integer={!fin} axis={fin ? undefined : (v) => faDigits(Math.round(v))} format={(v) => (fin ? toman(Math.round(v)) : `${faDigits(v)} سفارش`)} subLabel={fin ? "سود" : undefined} />
           {fin && <div className="mt-3 flex gap-5 text-xs text-ink-500">
-            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-5 rounded-full bg-gradient-to-l from-brand-400 to-brand-700" />فروش</span>
+            <span className="inline-flex items-center gap-1.5"><span className="h-2 w-5 rounded-full bg-gradient-to-l from-brand-400 to-royal-700" />فروش</span>
             <span className="inline-flex items-center gap-1.5"><span className="w-5 border-t-2 border-dashed border-sun-500" />سود تخمینی</span>
           </div>}
         </Panel>
@@ -173,7 +173,7 @@ function Hero({ d, at, busy, onReload }: { d: Dash; at: string | null; busy: boo
   } catch { /* old browsers */ }
   const todo = [
     can("orders.view") && d.orders_failed > 0 && { n: d.orders_failed, label: "سفارش ناموفق", to: href("/orders?status=failed"), tone: "bg-danger-500 text-white" },
-    can("orders.view") && d.orders_pending > 0 && { n: d.orders_pending, label: "سفارش در جریان", to: href("/orders?status=processing"), tone: "bg-sun-500 text-ink-950" },
+    can("orders.view") && d.orders_pending > 0 && { n: d.orders_pending, label: "سفارش در جریان", to: href("/orders?status=processing"), tone: "bg-sun-500 text-night-950" },
     can("tickets.manage") && d.tickets_open > 0 && { n: d.tickets_open, label: "تیکت در انتظار", to: href("/tickets"), tone: "bg-brand-400 text-white" },
   ].filter(Boolean) as { n: number; label: string; to: string; tone: string }[];
 
@@ -242,7 +242,7 @@ function AiReportPanel({ enabled }: { enabled: boolean }) {
 }
 
 function Meter({ label, value, text }: { label: string; value: number; text: string }) {
-  const tone = value > 85 ? "bg-danger-600" : value > 65 ? "bg-sun-500" : "bg-brand-500";
+  const tone = value > 85 ? "bg-danger-solid" : value > 65 ? "bg-sun-500" : "bg-brand-500";
   return (
     <div className="rounded-xl bg-ink-50/70 p-3 ring-1 ring-ink-950/[0.04]">
       <div className="text-ink-500">{label}</div>

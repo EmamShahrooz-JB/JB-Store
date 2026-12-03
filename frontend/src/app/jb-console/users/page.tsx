@@ -36,7 +36,7 @@ function Users() {
                 { key: "p", label: "موبایل", render: (r) => <span className="ltr">{r.phone ? faDigits(r.phone) : `#${faDigits(r.id)}`}</span> },
                 { key: "n", label: "نام", render: (r) => r.full_name || <span className="text-ink-300">—</span> },
                 { key: "s", label: "وضعیت", render: (r) => <StatusBadge status={r.status === "active" ? "succeeded" : "failed"} label={USER_STATUS_FA[r.status] || r.status} /> },
-                { key: "r", label: "نقش", render: (r) => (r.is_staff ? <span className="chip bg-ink-900 text-white">کارمند</span> : <span className="text-xs text-ink-400">مشتری</span>) },
+                { key: "r", label: "نقش", render: (r) => (r.is_staff ? <span className="chip bg-inverse text-on-inverse">کارمند</span> : <span className="text-xs text-ink-400">مشتری</span>) },
                 { key: "i", label: "اتصال‌ها", render: (r) => <span className="text-xs text-ink-500">{r.identities.map((i) => (i.platform === "telegram" ? "تلگرام" : i.platform === "bale" ? "بله" : i.platform)).join("، ") || "—"}</span> },
                 { key: "w", label: "کیف پول", render: (r) => <Money v={r.wallet_balance} /> },
                 { key: "d", label: "عضویت", render: (r) => <span className="text-xs text-ink-500">{faDate(r.created_at)}</span> },

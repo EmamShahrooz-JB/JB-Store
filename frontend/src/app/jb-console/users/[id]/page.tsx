@@ -44,7 +44,7 @@ function UserDetail() {
         subtitle={<span className="flex flex-wrap items-center gap-2">
           <span className="ltr">{faDigits(u.phone || "")}</span>
           <StatusBadge status={u.status === "active" ? "succeeded" : "failed"} label={USER_STATUS_FA[u.status] || u.status} />
-          {u.is_staff && <span className="chip bg-ink-900 text-white">کارمند{u.totp_enabled ? " · 2FA فعال" : " · 2FA غیرفعال"}</span>}
+          {u.is_staff && <span className="chip bg-inverse text-on-inverse">کارمند{u.totp_enabled ? " · 2FA فعال" : " · 2FA غیرفعال"}</span>}
         </span>}
         actions={<>
           {can("finance.manage") && <button className="btn-outline h-10" onClick={() => setDlg("wallet")}>اصلاح کیف پول</button>}
@@ -147,7 +147,7 @@ function WalletDialog({ userId, balance, onClose, onDone }: { userId: number; ba
       </Field>
       <Field label="دلیل (حداقل ۵ کاراکتر)" className="mt-3"><input className="input" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} /></Field>
       <div className="mt-5 flex gap-2">
-        <button className={direction === "credit" ? "btn-primary" : "btn bg-danger-600 text-white"} disabled={busy || !amt || amt === "0" || reason.trim().length < 5}
+        <button className={direction === "credit" ? "btn-primary" : "btn bg-danger-solid text-white"} disabled={busy || !amt || amt === "0" || reason.trim().length < 5}
           onClick={async () => { if (await run(() => api(`/admin/users/${userId}/wallet-adjust`, { body: { direction, amount: amt, reason: reason.trim(), request_id: requestId } }), "موجودی اصلاح شد.")) onDone(); }}>
           {busy ? <Spinner /> : "ثبت سند"}
         </button>

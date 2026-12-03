@@ -59,7 +59,7 @@ function Finance() {
           <ul className="p-2">
             {REPORTS.map(([k, label, desc]) => (
               <li key={k}>
-                <button onClick={() => set({ kind: k })} className={`w-full rounded-xl px-3 py-2.5 text-right transition ${kind === k ? "bg-ink-950 text-white" : "hover:bg-ink-50"}`}>
+                <button onClick={() => set({ kind: k })} className={`w-full rounded-xl px-3 py-2.5 text-right transition ${kind === k ? "bg-inverse text-on-inverse" : "hover:bg-ink-50"}`}>
                   <div className="text-sm font-bold">{label}</div>
                   <div className={`text-[11px] ${kind === k ? "text-ink-300" : "text-ink-400"}`}>{desc}</div>
                 </button>

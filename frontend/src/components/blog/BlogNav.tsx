@@ -3,7 +3,7 @@ import type { BlogCategory } from "@/lib/types";
 
 /** Category chips + search box (GET form → works without JS). */
 export function BlogNav({ cats, active, q = "" }: { cats: BlogCategory[]; active?: string; q?: string }) {
-  const chip = (on: boolean) => `whitespace-nowrap rounded-full px-4 py-2 text-sm transition ${on ? "bg-ink-900 font-bold text-white shadow-md" : "bg-white text-ink-600 ring-1 ring-ink-100 hover:text-brand-700 hover:ring-brand-200"}`;
+  const chip = (on: boolean) => `whitespace-nowrap rounded-full px-4 py-2 text-sm transition ${on ? "bg-inverse font-bold text-on-inverse shadow-md" : "bg-surface text-ink-600 ring-1 ring-ink-100 hover:text-brand-700 hover:ring-brand-200"}`;
   return (
     <div className="mb-8 flex flex-col gap-3 md:flex-row md:items-center">
       <nav className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1 scrollbar-none" aria-label="دسته‌های مجله">
@@ -28,15 +28,15 @@ export function PageLinks({ base, page, pages, extra = "" }: { base: string; pag
   const nums = Array.from({ length: pages }, (_, i) => i + 1).filter((n) => n === 1 || n === pages || Math.abs(n - page) <= 2);
   return (
     <nav className="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="صفحه‌بندی">
-      {page > 1 && <Link href={href(page - 1)} rel="prev" className="rounded-xl bg-white px-4 py-2 text-sm ring-1 ring-ink-100 hover:text-brand-700">قبلی</Link>}
+      {page > 1 && <Link href={href(page - 1)} rel="prev" className="rounded-xl bg-surface px-4 py-2 text-sm ring-1 ring-ink-100 hover:text-brand-700">قبلی</Link>}
       {nums.map((n, i) => (
         <span key={n} className="contents">
           {i > 0 && n - nums[i - 1] > 1 && <span className="px-1 text-ink-300">…</span>}
           <Link href={href(n)} aria-current={n === page ? "page" : undefined}
-            className={`grid h-10 min-w-10 place-items-center rounded-xl px-3 text-sm ${n === page ? "bg-brand-600 font-bold text-white" : "bg-white ring-1 ring-ink-100 hover:text-brand-700"}`}>{n.toLocaleString("fa-IR")}</Link>
+            className={`grid h-10 min-w-10 place-items-center rounded-xl px-3 text-sm ${n === page ? "bg-brand-solid font-bold text-white" : "bg-surface ring-1 ring-ink-100 hover:text-brand-700"}`}>{n.toLocaleString("fa-IR")}</Link>
         </span>
       ))}
-      {page < pages && <Link href={href(page + 1)} rel="next" className="rounded-xl bg-white px-4 py-2 text-sm ring-1 ring-ink-100 hover:text-brand-700">بعدی</Link>}
+      {page < pages && <Link href={href(page + 1)} rel="next" className="rounded-xl bg-surface px-4 py-2 text-sm ring-1 ring-ink-100 hover:text-brand-700">بعدی</Link>}
     </nav>
   );
 }

@@ -71,11 +71,11 @@ export function CompareView() {
             <table className="border-collapse text-sm" style={{ width: `${144 + items.length * 240}px`, minWidth: "100%" }}>
               <thead>
                 <tr>
-                  <th className="sticky right-0 z-10 w-36 bg-white p-4 text-right align-bottom text-xs text-ink-400">{faDigits(items.length)} محصول</th>
+                  <th className="sticky right-0 z-10 w-36 bg-surface p-4 text-right align-bottom text-xs text-ink-400">{faDigits(items.length)} محصول</th>
                   {items.map((p) => (
                     <th key={p.id} className="w-[240px] p-4 align-top font-normal">
                       <div className="relative mx-auto max-w-[220px]">
-                        <button onClick={() => remove(p.id)} className="absolute -left-1 -top-1 z-10 grid h-8 w-8 place-items-center rounded-full bg-white text-ink-500 shadow-[var(--shadow-soft)] transition hover:text-danger-600" aria-label={`حذف ${p.title} از مقایسه`}><Icon name="x" className="h-4 w-4" /></button>
+                        <button onClick={() => remove(p.id)} className="absolute -left-1 -top-1 z-10 grid h-8 w-8 place-items-center rounded-full bg-surface text-ink-500 shadow-[var(--shadow-soft)] transition hover:text-danger-600" aria-label={`حذف ${p.title} از مقایسه`}><Icon name="x" className="h-4 w-4" /></button>
                         <Link href={`/product/${p.slug}`} className="group block">
                           <div className="relative aspect-[4/3] overflow-hidden rounded-2xl"><ProductImage src={p.image_url} title={p.title} className="transition duration-500 group-hover:scale-105" /></div>
                           <div className="mt-3 line-clamp-2 text-right text-sm font-extrabold leading-6 group-hover:text-brand-700">{p.title}</div>
@@ -89,7 +89,7 @@ export function CompareView() {
               <tbody className="divide-y-2 divide-dashed divide-ink-100">
                 {visibleRows.map((r) => (
                   <tr key={r.label} className="transition hover:bg-brand-50/40">
-                    <th scope="row" className="sticky right-0 bg-white p-4 text-right text-xs font-bold text-ink-500">{r.label}</th>
+                    <th scope="row" className="sticky right-0 bg-surface p-4 text-right text-xs font-bold text-ink-500">{r.label}</th>
                     {items.map((p) => <td key={p.id} className="p-4 align-top">{r.render(p)}</td>)}
                   </tr>
                 ))}

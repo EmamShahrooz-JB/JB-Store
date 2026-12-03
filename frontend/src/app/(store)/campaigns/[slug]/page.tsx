@@ -45,7 +45,7 @@ export default async function CampaignPage({ params }: Props) {
         <span aria-hidden="true" className="pointer-events-none absolute -left-16 -top-16 -z-10 h-64 w-64 rounded-full bg-white/10" />
         <span aria-hidden="true" className="pointer-events-none absolute -bottom-20 right-1/3 -z-10 h-56 w-56 rounded-full bg-white/10" />
         <span className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-1 text-xs font-bold backdrop-blur-sm">
-          {c.state === "live" ? <><span className="h-2 w-2 animate-pulse rounded-full bg-white" /> در جریان</> : c.state === "upcoming" ? "به‌زودی" : "این جشنواره به پایان رسیده است"}
+          {c.state === "live" ? <><span className="h-2 w-2 animate-pulse rounded-full bg-surface" /> در جریان</> : c.state === "upcoming" ? "به‌زودی" : "این جشنواره به پایان رسیده است"}
         </span>
         <h1 className="mt-3 text-3xl font-black leading-[1.6] md:text-4xl">{c.title}</h1>
         {c.subtitle && <p className="mt-2 max-w-2xl text-base leading-8 opacity-90 md:text-lg">{c.subtitle}</p>}

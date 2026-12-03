@@ -45,7 +45,7 @@ export function ForYou({ limit = 4, className = "mt-16", hideWhenPopular = true 
             <Link key={c.code} href="/account/coupons" className="group flex items-center gap-2 rounded-2xl bg-gradient-to-l from-bubble-100 to-brand-50 px-4 py-2.5 text-sm shadow-[var(--shadow-soft)] transition hover:-translate-y-0.5">
               <Icon name="gift" className="h-5 w-5 text-bubble-500" />
               <span className="font-bold text-ink-800">{c.type === "percent" ? `${percent(c.value)} تخفیف` : `${toman(c.value)} تخفیف`}</span>
-              <code className="ltr rounded-lg bg-white/80 px-2 py-0.5 text-xs font-black tracking-wider text-brand-700">{c.code}</code>
+              <code className="ltr rounded-lg bg-surface/80 px-2 py-0.5 text-xs font-black tracking-wider text-brand-700">{c.code}</code>
               <span className="text-xs text-ink-500 group-hover:text-brand-700">مخصوص شما</span>
             </Link>
           ))}
