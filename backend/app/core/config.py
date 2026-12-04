@@ -118,6 +118,14 @@ class Settings(BaseSettings):
     # --- misc ---
     RATE_LIMIT_ENABLED: bool = True
     TRUSTED_PROXY_COUNT: int = 1
+    # Header set by the edge that ALWAYS overwrites what the client sent (e.g. "cf-connecting-ip" behind Cloudflare).
+    # When set and present it is the only source of the client IP — X-Real-IP / X-Forwarded-For are ignored, so a
+    # spoofed header can't dodge the per-IP rate limits. Empty = previous behaviour (X-Real-IP, then X-Forwarded-For).
+    CLIENT_IP_HEADER: str = ""
+    # OpenAPI/Swagger UI at /api/docs is a map of every endpoint; keep it off on public deployments.
+    API_DOCS_ENABLED: bool = False
+    # RFC 9116 security.txt. Comma-separated mailto:/https: URIs; empty = "<SITE_URL>/contact".
+    SECURITY_CONTACT: str = ""
     WORKER_POLL_SECONDS: float = 2.0
 
     @field_validator("DATABASE_URL", mode="after")

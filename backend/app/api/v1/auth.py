@@ -34,10 +34,26 @@ class CodeIn(BaseModel):
     code: str = Field(min_length=6, max_length=8)
 
 
-def _set_cookies(response: Response, token: str) -> None:
+def _cookie_secure(request: Request) -> bool:
+    # Secure whenever the deployment says so OR the browser reached us over HTTPS (edge sets X-Forwarded-Proto),
+    # so a mis-set COOKIE_SECURE=false can never leak the session over plain HTTP on a TLS site.
+    return settings.COOKIE_SECURE or request.url.scheme == "https" or \
+        request.headers.get("x-forwarded-proto", "").split(",")[0].strip().lower() == "https"
+
+
+def _set_cookies(request: Request, response: Response, token: str) -> None:
     max_age = settings.SESSION_TTL_HOURS * 3600
-    response.set_cookie(SESSION_COOKIE, token, max_age=max_age, httponly=True, secure=settings.COOKIE_SECURE, samesite="lax", path="/")
-    response.set_cookie(CSRF_COOKIE, random_token(24), max_age=max_age, httponly=False, secure=settings.COOKIE_SECURE, samesite="lax", path="/")
+    secure = _cookie_secure(request)
+    # session: HttpOnly (no JS access), SameSite=Lax (not sent on cross-site POST/iframes), Secure on HTTPS.
+    response.set_cookie(SESSION_COOKIE, token, max_age=max_age, httponly=True, secure=secure, samesite="lax", path="/")
+    # CSRF double-submit token: must stay readable by our own JS (it is echoed in X-CSRF-Token), so not HttpOnly.
+    response.set_cookie(CSRF_COOKIE, random_token(24), max_age=max_age, httponly=False, secure=secure, samesite="lax", path="/")
+
+
+def _clear_cookies(request: Request, response: Response) -> None:
+    secure = _cookie_secure(request)
+    response.delete_cookie(SESSION_COOKIE, path="/", httponly=True, secure=secure, samesite="lax")
+    response.delete_cookie(CSRF_COOKIE, path="/", httponly=False, secure=secure, samesite="lax")
 
 
 @router.post("/otp/request", summary="ارسال کد یکبار مصرف")
@@ -54,7 +70,7 @@ async def otp_verify(body: OtpVerify, request: Request, response: Response, db: 
     await loyalty.get_account(db, user.id)
     token = await auth_service.create_session(db, user, ip=client_ip(request), user_agent=request.headers.get("user-agent"))
     await db.commit()
-    _set_cookies(response, token)
+    _set_cookies(request, response, token)
     mfa_required = user.is_staff and user.totp_enabled
     return ok({"user": S.user(user, permissions_of(user)), "created": created, "mfa_required": mfa_required})
 
@@ -64,8 +80,7 @@ async def logout(request: Request, response: Response, auth: Auth = Depends(curr
     auth.session.revoked_at = utcnow()
     await activity(db, auth.user.id, "logout", client_ip(request), request.headers.get("user-agent"))
     await db.commit()
-    response.delete_cookie(SESSION_COOKIE, path="/")
-    response.delete_cookie(CSRF_COOKIE, path="/")
+    _clear_cookies(request, response)
     return ok()
 
 

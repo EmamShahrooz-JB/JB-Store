@@ -8,15 +8,16 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.middleware.cors import CORSMiddleware
 import orjson
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.exc import DBAPIError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.responses import ok
 from app.api.v1.router import api
 from app.core.config import settings
+from app.core.cors import StrictCORSMiddleware
 from app.core.database import engine
 from app.core.errors import AppError, fa_validation_message
 from app.core.logging import log_event, setup_logging
@@ -46,13 +47,19 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="JB-Store API", version="1.0.0", lifespan=lifespan, default_response_class=FastJSON,
     description="API مرکزی فروشگاه JB Store — وب‌سایت، پنل مدیریت و ربات‌های تلگرام/بله همگی از این API استفاده می‌کنند.",
-    docs_url="/api/docs" if not settings.is_production else "/api/docs",
-    openapi_url="/api/openapi.json", redoc_url=None,
+    # The schema is a map of every endpoint: only served when explicitly enabled (API_DOCS_ENABLED=true).
+    docs_url="/api/docs" if settings.API_DOCS_ENABLED else None,
+    openapi_url="/api/openapi.json" if settings.API_DOCS_ENABLED else None, redoc_url=None,
 )
 
-app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=True,
-                   allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-                   allow_headers=["Content-Type", "Authorization", "X-CSRF-Token", "Idempotency-Key"])
+app.add_middleware(StrictCORSMiddleware, allow_origins=settings.cors_origins)
+
+# HSTS whenever the deployment is HTTPS-only (cookies are Secure). Not tied to APP_ENV: a host that runs the
+# "development" profile behind TLS (e.g. to read OTPs from logs) must still send it.
+HSTS = "max-age=63072000; includeSubDomains"
+# User-uploaded files are rendered as documents of this origin when opened directly: give them no script, no
+# plugins, no framing (defence in depth on top of magic-byte upload validation).
+UPLOAD_CSP = "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox; frame-ancestors 'none'"
 
 
 @app.middleware("http")
@@ -63,14 +70,16 @@ async def observe(request: Request, call_next):
         response = await call_next(request)
     except Exception:
         logger.exception("unhandled", extra={"extra_data": {"rid": rid, "path": request.url.path}})
-        response = JSONResponse({"ok": False, "error": {"code": "server_error", "message": "خطای داخلی سرور"}}, status_code=500)
+        response = JSONResponse({"ok": False, "error": {"code": "server_error", "message": "خطای داخلی سرور", "details": None}}, status_code=500)
     ms = (time.perf_counter() - start) * 1000
     response.headers["X-Request-ID"] = rid
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-    if settings.is_production:
-        response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains"
+    if settings.is_production or settings.COOKIE_SECURE:
+        response.headers["Strict-Transport-Security"] = HSTS
+    if request.url.path.startswith("/uploads/"):
+        response.headers["Content-Security-Policy"] = UPLOAD_CSP
     if request.url.path.startswith("/api/") and request.method != "GET":
         response.headers["Cache-Control"] = "no-store"
     if not request.url.path.startswith(("/health", "/api/docs", "/api/openapi")):
@@ -101,6 +110,39 @@ async def validation_error(_: Request, exc: RequestValidationError):
     details = [{"field": ".".join(str(p) for p in e["loc"][1:]), "message": fa_validation_message(e)} for e in exc.errors()]
     return FastJSON({"ok": False, "error": {"code": "validation_error", "message": "اطلاعات ارسالی نامعتبر است.", "details": details}},
                           status_code=422)
+
+
+# Starlette's own errors (unknown route 404, 405, StaticFiles 404, malformed requests...) use the same envelope as
+# AppError instead of FastAPI's {"detail": ...}, so clients see one format and nothing hints at the framework.
+_HTTP_ERRORS = {
+    400: ("bad_request", "درخواست نامعتبر است."),
+    401: ("unauthorized", "لطفاً وارد حساب کاربری شوید."),
+    403: ("forbidden", "دسترسی مجاز نیست."),
+    404: ("not_found", "موردی یافت نشد."),
+    405: ("method_not_allowed", "این متد برای این مسیر مجاز نیست."),
+    406: ("not_acceptable", "قالب درخواستی پشتیبانی نمی‌شود."),
+    408: ("timeout", "زمان درخواست به پایان رسید."),
+    409: ("conflict", "درخواست با وضعیت فعلی تداخل دارد."),
+    413: ("payload_too_large", "حجم درخواست بیش از حد مجاز است."),
+    415: ("unsupported_media_type", "نوع محتوای درخواست پشتیبانی نمی‌شود."),
+    429: ("rate_limited", "تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کنید."),
+}
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(_: Request, exc: StarletteHTTPException):
+    code, message = _HTTP_ERRORS.get(exc.status_code, ("server_error", "خطای داخلی سرور") if exc.status_code >= 500
+                                     else ("http_error", "درخواست قابل انجام نیست."))
+    headers = {k: v for k, v in (exc.headers or {}).items() if k.lower() in ("allow", "retry-after", "www-authenticate")}
+    return FastJSON({"ok": False, "error": {"code": code, "message": message, "details": None}},
+                    status_code=exc.status_code, headers=headers or None)
+
+
+@app.exception_handler(Exception)
+async def unhandled_error(request: Request, exc: Exception):
+    # Full traceback goes to the log only — never to the client.
+    logger.exception("unhandled", extra={"extra_data": {"path": request.url.path, "type": exc.__class__.__name__}})
+    return FastJSON({"ok": False, "error": {"code": "server_error", "message": "خطای داخلی سرور", "details": None}}, status_code=500)
 
 
 @app.exception_handler(DBAPIError)

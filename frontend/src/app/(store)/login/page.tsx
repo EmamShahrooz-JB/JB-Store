@@ -10,14 +10,16 @@ import { faDigits, toLatinDigits } from "@/lib/format";
 import type { User } from "@/lib/types";
 
 function safeNext(n: string | null) {
-  return n && n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/login") ? n : "/account";
+  // same-origin paths only: "/x" yes; protocol-relative ("//", "/" + backslash), absolute URLs and /login loops no.
+  return n && n.startsWith("/") && !n.startsWith("//") && !n.startsWith("/\\") && !n.startsWith("/login") ? n : "/account";
 }
 
 function LoginInner() {
   const sp = useSearchParams();
   const router = useRouter();
   const { user, setUser, refresh } = useSession();
-  const next = safeNext(sp.get("next"));
+  // `next` (in-app links) or `callbackUrl` (server-side guard in src/proxy.ts)
+  const next = safeNext(sp.get("next") || sp.get("callbackUrl"));
   const [step, setStep] = useState<"phone" | "code" | "mfa">("phone");
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");

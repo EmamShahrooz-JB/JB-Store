@@ -18,6 +18,10 @@ SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
 
 def client_ip(request: Request) -> str:
+    if settings.CLIENT_IP_HEADER:
+        edge = request.headers.get(settings.CLIENT_IP_HEADER, "").strip()
+        if edge:
+            return edge[:64]
     if settings.TRUSTED_PROXY_COUNT > 0:
         real = request.headers.get("x-real-ip")
         if real:
