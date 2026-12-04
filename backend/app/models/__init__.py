@@ -11,3 +11,4 @@ from app.models.system import AdminAuditLog, Job, Notification, SystemSetting, T
 from app.models.engagement import ProductQuestion, ProductReview, StockAlert, WishlistItem  # noqa: F401
 from app.models.content import BlogAuthor, BlogCategory, BlogPost  # noqa: F401
 from app.models.marketing import AnalyticsDaily, Brand, Broadcast, Campaign, RefundRequest  # noqa: F401
+from app.models.bots import BotConversation, BotCursor, BotInbox, BotReceipt  # noqa: F401

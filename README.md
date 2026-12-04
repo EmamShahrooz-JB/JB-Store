@@ -12,7 +12,7 @@
 | `backend/tests/` | تست‌های واحد، یکپارچه، API، پرداخت، کیف پول و همزمانی |
 | `backend/scripts/` | ابزارهای مدیریتی (ساخت مالک، دادهٔ توسعه، بررسی‌های E2E) |
 | `frontend/` | فروشگاه و پنل مدیریت با Next.js، TypeScript و Tailwind (پنل مدیریت روی مسیر مخفی `ADMIN_PATH`) |
-| `bots/` | ربات‌های تلگرام و بله، فقط از طریق API مرکزی (در حال توسعه) |
+| `bots/` | راهنمای ربات‌ها و ورودی‌های اجرا؛ پیاده‌سازی مشترک در `backend/app/bots`، فقط از API مرکزی |
 | `infrastructure/` | Docker Compose، Nginx، اسکریپت‌ها و پایش (در حال توسعه) |
 | `docs/` | مستندات فارسی |
 | `assets/brand/` | فایل‌های اصلی لوگو |
@@ -58,3 +58,7 @@ cd backend && ../.venv/bin/pytest -q
 
 - [معماری](docs/ARCHITECTURE.md)
 - [پیامک و ورود با ملی پیامک](docs/SMS_MELIPAYAMAK.md)
+
+### ربات‌های تلگرام و بله
+
+راهنمای قابلیت‌ها، مدیریت کامل، امنیت TOTP، اجرای همان برنامه و حدود آزمون زنده: [docs/BOTS.md](docs/BOTS.md).

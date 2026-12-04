@@ -72,6 +72,13 @@ class Settings(BaseSettings):
     BALE_BOT_USERNAME: str = ""
     BALE_API_BASE: str = "https://tapi.bale.ai"
 
+    # Messenger runtime (IDs are separate per platform; never grant web roles from these alone).
+    TG_ADMIN_IDS: str = ""
+    BALE_ADMIN_IDS: str = ""
+    BOTS_ENABLED: bool = False
+    BOT_API_URL: str = "http://127.0.0.1:8000"
+    BOT_POLL_SECONDS: int = Field(default=20, ge=1, le=30)
+
     # --- payments ---
     ZARINPAL_MERCHANT_ID: str = ""
     ZARINPAL_SANDBOX: bool = False

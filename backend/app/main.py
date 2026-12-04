@@ -64,6 +64,14 @@ UPLOAD_CSP = "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'u
 
 @app.middleware("http")
 async def observe(request: Request, call_next):
+    if request.headers.get("x-bot-approval"):
+        raw = bytearray()
+        async for chunk in request.stream():
+            raw.extend(chunk)
+            if len(raw) > 12 * 1024 * 1024:
+                return JSONResponse({"ok": False, "error": {"code": "too_large", "message": "فایل بزرگ است."}}, status_code=413)
+        request._body = bytes(raw)  # Replay the bounded body to FastAPI's form/JSON parser.
+        request.state.bot_body = bytes(raw)
     rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
     start = time.perf_counter()
     try:

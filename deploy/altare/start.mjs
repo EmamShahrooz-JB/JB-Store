@@ -43,6 +43,7 @@ const env = {
   PYTHONNOUSERSITE: "1",
   UPLOAD_DIR: pickUploadDir(),
   BACKEND_INTERNAL_URL: process.env.BACKEND_INTERNAL_URL || `http://127.0.0.1:${API_PORT}`,
+  BOT_API_URL: `http://127.0.0.1:${API_PORT}`,
   NEXT_TELEMETRY_DISABLED: "1",
 };
 log(`python=${path.relative(ROOT, PY) || PY} uploads=${env.UPLOAD_DIR} web=:${PORT} api=127.0.0.1:${API_PORT}`);
@@ -137,5 +138,10 @@ start("api", PY, ["-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--por
 start("worker", PY, ["-m", "app.workers.worker"], BACKEND);
 const apiUp = await waitForApi(60_000);
 log(apiUp ? "api is up" : "api not answering yet; starting web anyway");
+if (["true", "1", "yes"].includes((env.BOTS_ENABLED || "").toLowerCase())) {
+  for (const [platform, tokenKey] of [["telegram", "TG_BOT_TOKEN"], ["bale", "BALE_BOT_TOKEN"]]) {
+    if (env[tokenKey]) start(`${platform}-bot`, PY, ["-m", "app.bots.worker", platform], BACKEND);
+  }
+}
 start("web", process.execPath, [path.join(FRONTEND, "node_modules", "next", "dist", "bin", "next"), "start", "-H", "0.0.0.0", "-p", PORT],
   FRONTEND, { critical: true });

@@ -57,6 +57,8 @@ async def optional_auth(request: Request, db: AsyncSession = Depends(get_db)) ->
     if not resolved:
         return None
     sess, user = resolved
+    if sess.kind == "bot_admin" and not request.url.path.startswith("/api/v1/admin/"):
+        raise Forbidden("نشست مدیریت ربات برای این مسیر معتبر نیست.")
     if via_cookie and request.method not in SAFE_METHODS:
         sent = request.headers.get("x-csrf-token", "")
         cookie = request.cookies.get(CSRF_COOKIE, "")
@@ -80,11 +82,14 @@ def permissions_of(user: User) -> set[str]:
 
 
 def require_staff(mfa: bool = True):
-    async def dep(auth: Auth = Depends(current_auth)) -> Auth:
+    async def dep(request: Request, auth: Auth = Depends(current_auth), db: AsyncSession = Depends(get_db)) -> Auth:
         if not auth.user.is_staff or not auth.user.roles:
             raise Forbidden("دسترسی غیرمجاز.")
-        if auth.session.kind != "web":
-            raise Forbidden("ورود به پنل مدیریت فقط از وب امکان‌پذیر است.")
+        if auth.session.kind == "bot_admin":
+            from app.bots.security import check_staff_request
+            await check_staff_request(request, auth, db)
+        elif auth.session.kind != "web":
+            raise Forbidden("نشست مدیریت معتبر نیست.")
         if mfa and settings.ADMIN_REQUIRE_MFA:
             if not auth.user.totp_enabled:
                 raise Forbidden("ابتدا احراز هویت دومرحله‌ای را فعال کنید.", code="mfa_setup_required")
