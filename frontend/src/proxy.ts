@@ -5,8 +5,10 @@ import { NextResponse, type NextRequest } from "next/server";
  *
  * 1. HTTP -> HTTPS: 308 (method-preserving) when the *visitor's* scheme was http, read from Cloudflare's
  *    `cf-visitor` (x-forwarded-proto only with HTTPS_REDIRECT_TRUST_XFP=1, see visitorScheme). Never applied on
- *    localhost / outside production builds. Kill-switch: HTTPS_REDIRECT=off. The edge rule "Always Use HTTPS"
- *    is the primary control; this is defence in depth.
+ *    localhost / outside production builds. OPT-IN: HTTPS_REDIRECT=on — only behind an edge YOU control, after
+ *    checking that https requests arrive with cf-visitor {"scheme":"https"}. On shared PaaS domains (e.g.
+ *    *.go.altare.global) the inner hop reports "http" even for https visitors, which loops; there the edge rule
+ *    "Always Use HTTPS" is the control and HSTS covers returning visitors.
  *    Kill-switch: HTTPS_REDIRECT=off.
  *
  * 2. Private pages (/account, /checkout, /cart, /payment/result): server-side gate. No `jb_session` cookie, or
@@ -100,7 +102,7 @@ export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
 
   // 1) HTTP -> HTTPS
-  if (process.env.NODE_ENV === "production" && process.env.HTTPS_REDIRECT !== "off" && !isUnder(pathname, "/health")
+  if (process.env.NODE_ENV === "production" && process.env.HTTPS_REDIRECT === "on" && !isUnder(pathname, "/health")
       && visitorScheme(req) === "http") {
     const target = httpsTarget(req);
     if (target) {
