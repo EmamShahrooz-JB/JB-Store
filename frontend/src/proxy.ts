@@ -3,9 +3,10 @@ import { NextResponse, type NextRequest } from "next/server";
 /**
  * Edge-of-app request policy (Next 16 "proxy", formerly middleware). Runs before rewrites, in this order:
  *
- * 1. HTTP -> HTTPS: 308 (method-preserving) when the *visitor's* scheme was http. The scheme is read from
- *    Cloudflare's `cf-visitor` (always reflects browser->edge, immune to the edge->origin hop) and falls back to
- *    the first `x-forwarded-proto`. Never applied on localhost / outside production builds. Kill-switch below.
+ * 1. HTTP -> HTTPS: 308 (method-preserving) when the *visitor's* scheme was http, read from Cloudflare's
+ *    `cf-visitor` (x-forwarded-proto only with HTTPS_REDIRECT_TRUST_XFP=1, see visitorScheme). Never applied on
+ *    localhost / outside production builds. Kill-switch: HTTPS_REDIRECT=off. The edge rule "Always Use HTTPS"
+ *    is the primary control; this is defence in depth.
  *    Kill-switch: HTTPS_REDIRECT=off.
  *
  * 2. Private pages (/account, /checkout, /cart, /payment/result): server-side gate. No `jb_session` cookie, or
@@ -36,15 +37,24 @@ function notFound(req: NextRequest) {
 
 const isUnder = (pathname: string, prefix: string) => pathname === prefix || pathname.startsWith(prefix + "/");
 
-/** Scheme the browser used to reach the edge: "http" | "https" | null (unknown). */
+/**
+ * Scheme the browser used to reach the edge: "http" | "https" | null (unknown -> never redirect).
+ * Only `cf-visitor` is trusted by default: Cloudflare always overwrites it with the browser->edge scheme.
+ * `x-forwarded-proto` is NOT trusted by default — behind a PaaS router it often describes the edge->app hop
+ * (plain http even for https visitors) and Next fills it with "http" when absent, which would loop forever.
+ * Opt in with HTTPS_REDIRECT_TRUST_XFP=1 only when your own proxy sets it from the real client connection.
+ */
 function visitorScheme(req: NextRequest): string | null {
   const cf = req.headers.get("cf-visitor");
   if (cf) {
     const m = /"scheme"\s*:\s*"(https?)"/i.exec(cf);
     if (m) return m[1].toLowerCase();
   }
-  const xfp = req.headers.get("x-forwarded-proto");
-  return xfp ? xfp.split(",")[0].trim().toLowerCase() : null;
+  if (process.env.HTTPS_REDIRECT_TRUST_XFP === "1") {
+    const xfp = req.headers.get("x-forwarded-proto");
+    return xfp ? xfp.split(",")[0].trim().toLowerCase() : null;
+  }
+  return null;
 }
 
 /** Canonical https origin to redirect to. Uses the request host only if it is SITE_URL's host (no open redirect / cache poisoning via Host). */
