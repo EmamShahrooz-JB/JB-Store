@@ -33,7 +33,7 @@ const csp = [
   // product/blog images are local (/uploads); trust seals (enamad/samandehi) and admin-entered covers are external https
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  `connect-src 'self'${isDev ? " ws: wss:" : ""}`,
+  `connect-src 'self' https://api.country.is${isDev ? " ws: wss:" : ""}`,
   "media-src 'self' blob: https:",
   // blog video embeds (components/blog/Video.tsx)
   "frame-src https://www.youtube-nocookie.com https://www.aparat.com",

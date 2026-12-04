@@ -3,6 +3,7 @@ import "./globals.css";
 import type { Metadata, Viewport } from "next";
 import { ClayEffects } from "@/components/ClayEffects";
 import { ConnectionBanner } from "@/components/ConnectionBanner";
+import { VpnNotice } from "@/components/VpnNotice";
 import { Providers } from "@/components/providers";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 
@@ -38,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen font-sans">
         <a href="#main" className="skip-link">پرش به محتوای اصلی</a>
         <ClayEffects />
-        <Providers>{children}<ConnectionBanner /></Providers>
+        <Providers>{children}<ConnectionBanner /><VpnNotice /></Providers>
       </body>
     </html>
   );

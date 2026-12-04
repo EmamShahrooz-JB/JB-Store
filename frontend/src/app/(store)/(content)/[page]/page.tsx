@@ -63,6 +63,27 @@ export default async function ContentPage({ params }: Props) {
         <article className="card min-w-0 p-5 md:p-9">
           {page === "trust" && <TrustBadges trust={c.trust} />}
           {isFaq ? <FaqList body={c.body} /> : <RichText body={c.body} />}
+          {page === "privacy" && (
+            <section className="mt-8 border-t border-ink-100 pt-6" aria-labelledby="connection-country-privacy">
+              <h2 id="connection-country-privacy" className="text-lg font-extrabold">تشخیص کشور اتصال برای پیشنهاد بهبود تجربه</h2>
+              <p className="mt-3 text-sm leading-8 text-ink-600">
+                برای نمایش یک پیشنهاد اختیاری دربارهٔ خاموش‌کردن VPN، مرورگر پس از بارگذاری صفحه با سرویس GeoIP کشور‌یابی Country.is ارتباط برقرار می‌کند.
+                این سرویس مانند هر مقصد اینترنتی، IP اتصال شما را دریافت می‌کند؛ کوکی‌های فروشگاه، اطلاعات حساب و آدرس صفحه به آن ارسال نمی‌شوند.
+                از موقعیت دقیق دستگاه یا GPS استفاده نمی‌کنیم و IP دریافتی را در این قابلیت ذخیره نمی‌کنیم.
+                فقط نتیجهٔ کلی تشخیص و وضعیت نمایش پیام در حافظهٔ همان نشست مرورگر نگه‌داری می‌شود.
+                نامشخص‌بودن کشور یا در دسترس نبودن سرویس، استفاده از فروشگاه را محدود نمی‌کند.
+              </p>
+            </section>
+          )}
+          {page === "cookies" && (
+            <section className="mt-8 border-t border-ink-100 pt-6" aria-labelledby="connection-country-storage">
+              <h2 id="connection-country-storage" className="text-lg font-extrabold">حافظهٔ نشست برای پیام راهنمای اتصال</h2>
+              <p className="mt-3 text-sm leading-8 text-ink-600">
+                برای جلوگیری از تکرار پیام اختیاری مربوط به VPN، فقط نتیجهٔ کلی کشور‌یابی و وضعیت نمایش پیام در sessionStorage همان تب ذخیره می‌شود؛
+                این داده شامل IP یا شناسهٔ حساب نیست و برای ردیابی بین سایت‌ها استفاده نمی‌شود.
+              </p>
+            </section>
+          )}
         </article>
 
         <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
