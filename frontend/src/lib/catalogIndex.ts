@@ -41,6 +41,7 @@ export const STATIC_PAGES: { path: string; label: string; group: string }[] = [
   { path: "/contact", label: "تماس با ما", group: "خدمات مشتریان" },
   { path: "/about", label: "درباره ما", group: "جی‌بی استور" },
   { path: "/why-jb", label: "چرا JB Store", group: "جی‌بی استور" },
+  { path: "/logo", label: "استودیوی لوگو", group: "جی‌بی استور" },
   { path: "/trust", label: "مجوزها و نمادهای اعتماد", group: "جی‌بی استور" },
   { path: "/terms", label: "قوانین و مقررات", group: "قوانین" },
   { path: "/terms-of-sale", label: "شرایط خرید و فروش", group: "قوانین" },

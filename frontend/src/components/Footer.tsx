@@ -25,6 +25,9 @@ export function Footer({ bots, trust, nav = NAV_FALLBACK }: { bots?: { telegram:
               <p className="mt-5 max-w-md text-sm leading-8 text-ink-200">
                 {nav.footer_tagline}
               </p>
+              <Link href="/logo" className="mt-3 inline-flex items-center gap-2 rounded-lg py-2 text-xs text-ink-200 transition hover:text-white">
+                استودیوی لوگوی جی‌بی استور <span aria-hidden="true">↗</span>
+              </Link>
               {(bots?.telegram || bots?.bale) && (
                 <div className="mt-5 flex flex-wrap gap-2">
                   {bots?.telegram && <a href={bots.telegram} target="_blank" rel="noopener noreferrer" className="btn-outline h-10"><Icon name="telegram" className="h-4 w-4 text-sky-500" /> ربات تلگرام</a>}
