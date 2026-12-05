@@ -38,7 +38,7 @@ function Behavior() {
         actions={<Select label="بازه" value={days} onChange={setDays} options={[["7", "۷ روز اخیر"], ["30", "۳۰ روز اخیر"], ["90", "۹۰ روز اخیر"]]} />} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Kpi label="ثبت‌نام جدید" value={n(r.kpis.signups)} icon="users" tone="brand" />
-        <Kpi label="کاربران فعال (ورود)" value={n(r.kpis.active_users)} icon="key" tone="sky" />
+        <Kpi label="کاربران فعال (ورود)" value={n(r.kpis.active_users)} icon="login" tone="sky" />
         <Kpi label="سبدهای رهاشده" value={n(r.kpis.abandoned_carts)} hint="سبدهای دارای کالا که بیش از ۲۴ ساعت دست‌نخورده مانده‌اند" icon="cart" tone="sun" />
         <Kpi label="خریداران تکراری" value={`${n(r.kpis.repeat_buyers)} از ${n(r.kpis.buyers)}`} hint={`نرخ بازگشت ${rate(r.kpis.repeat_buyers, r.kpis.buyers)}`} icon="refresh" tone="mint" />
       </div>
@@ -76,7 +76,7 @@ function Behavior() {
         </Panel>
         <Panel title="محتوا" icon="file">
           <div className="grid grid-cols-2 gap-3">
-            <Kpi label="بازدید مقالات" value={n(r.kpis.blog_views)} icon="edit" tone="bubble" />
+            <Kpi label="بازدید مقالات" value={n(r.kpis.blog_views)} icon="blog" tone="bubble" />
             <Kpi label="جست‌وجوی بی‌نتیجه" value={n(r.kpis.zero_searches)} hint={`${rate(r.kpis.zero_searches, r.kpis.searches)} از کل`} icon="search" tone="danger" />
           </div>
         </Panel>

@@ -41,8 +41,8 @@ function Inventory() {
     <>
       <PageHeader title="موجودی انبار" subtitle={`محصولات دستی با موجودی محدود و وضعیت موجودی تأمین‌کننده‌ها. «کم» یعنی ${faDigits(low)} عدد یا کمتر. با موجود شدن محصول، کاربرانی که «خبرم کن» زده‌اند خودکار مطلع می‌شوند.`} />
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
-        <Kpi label="ناموجود" value={faDigits(Number(meta?.out_count ?? 0))} icon="alert" tone="danger" />
-        <Kpi label="رو به اتمام" value={faDigits(Number(meta?.low_count ?? 0))} icon="clock" tone="sun" />
+        <Kpi label="ناموجود" value={faDigits(Number(meta?.out_count ?? 0))} icon="outOfStock" tone="danger" />
+        <Kpi label="رو به اتمام" value={faDigits(Number(meta?.low_count ?? 0))} icon="lowStock" tone="sun" />
       </div>
       <Panel pad={false}>
         <div className="flex flex-wrap items-center gap-2 border-b border-ink-950/[0.06] p-3">

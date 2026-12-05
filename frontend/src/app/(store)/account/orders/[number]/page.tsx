@@ -78,7 +78,7 @@ function Detail() {
               return (
                 <li key={s} className="flex flex-col items-center gap-2 text-center">
                   <span className={`grid h-9 w-9 place-items-center rounded-full text-sm font-bold ${done ? "bg-brand-solid text-white" : "bg-ink-100 text-ink-400"}`}>
-                    {done ? <Icon name="check" className="h-4 w-4" strokeWidth={2.6} /> : faDigits(i + 1)}
+                    {done ? <Icon name="check" className="h-4 w-4" /> : faDigits(i + 1)}
                   </span>
                   <span className={`text-xs ${done ? "font-semibold text-ink-800" : "text-ink-400"}`}>{labels[i]}</span>
                 </li>

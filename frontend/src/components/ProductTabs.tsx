@@ -112,7 +112,7 @@ function Reviews({ slug, initial }: { slug: string; initial: RatingSummary }) {
               <button key={n} onClick={() => { setPage(1); setFilter((f) => ({ ...f, rating: active ? null : n })); }} disabled={!c && !active}
                 className={`grid w-full grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center gap-2 rounded-xl px-1.5 py-1 text-xs transition ${active ? "bg-brand-50 ring-2 ring-brand-300" : "hover:bg-ink-50 disabled:opacity-50"}`}
                 aria-label={`فیلتر نظرات ${faDigits(n)} ستاره`} aria-pressed={active}>
-                <span className="font-bold text-ink-600">{faDigits(n)} ★</span>
+                <span className="font-bold text-ink-600">{faDigits(n)} <Icon name="star" filled className="inline-block h-3 w-3" /></span>
                 <span className="h-2 overflow-hidden rounded-full bg-ink-100"><span className="block h-full rounded-full bg-gradient-to-l from-sun-400 to-sun-500 transition-all duration-700" style={{ width: `${pct}%` }} /></span>
                 <span className="text-ink-400">{faDigits(c)}</span>
               </button>
@@ -186,7 +186,7 @@ function StarInput({ value, onChange }: { value: number; onChange: (v: number) =
         {[1, 2, 3, 4, 5].map((n) => (
           <button key={n} type="button" role="radio" aria-checked={value === n} aria-label={`${faDigits(n)} ستاره`}
             onMouseEnter={() => setHover(n)} onClick={() => onChange(n)}
-            className={`text-2xl leading-none transition hover:scale-125 ${(hover || value) >= n ? "text-sun-500" : "text-ink-200"}`}>★</button>
+            className={`text-2xl leading-none transition hover:scale-125 ${(hover || value) >= n ? "text-sun-500" : "text-ink-200"}`}><Icon name="star" filled className="h-6 w-6" /></button>
         ))}
       </div>
       <span className="text-xs font-bold text-ink-500">{labels[hover || value]}</span>

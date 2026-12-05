@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { claimVpnNotice, getVisitorCountry, VPN_NOTICE_TEXT } from "@/lib/geoip-notice";
+import { Icon } from "./Icon";
 import styles from "./VpnNotice.module.css";
 
 const DISPLAY_MS = 8000;
@@ -86,14 +87,14 @@ export function VpnNotice() {
           onFocusCapture={() => setFocused(true)}
           onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false); }}>
           <span className={styles.icon} aria-hidden="true">
-            <svg width="23" height="23" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.5" /><path d="M3.5 12h17M12 3.5c2.1 2.4 3.2 5.2 3.2 8.5s-1.1 6.1-3.2 8.5C9.9 18.1 8.8 15.3 8.8 12s1.1-6.1 3.2-8.5Z" stroke="currentColor" strokeWidth="1.4" /></svg>
+            <Icon name="globe" className="h-[23px] w-[23px]" />
           </span>
           <div className={styles.content}>
             <p className={styles.title}>پیشنهادی برای تجربهٔ بهتر</p>
             <p className={styles.message}>{VPN_NOTICE_TEXT}</p>
           </div>
           <button className={styles.close} type="button" onClick={dismiss} aria-label="بستن پیشنهاد خاموش‌کردن VPN">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
+            <Icon name="x" className="h-4 w-4" />
           </button>
           <span className={styles.progress} aria-hidden="true" style={{ animationPlayState: paused || phase === "leaving" ? "paused" : "running" }} />
         </div>

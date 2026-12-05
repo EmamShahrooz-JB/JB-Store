@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Component, useCallback, useEffect, useState, type ReactNode } from "react";
+import { Icon } from "@/components/Icon";
 import styles from "./LogoStudio.module.css";
 
 const PlushTile = dynamic(() => import("@/components/originkit/ui/plush-tile"), { ssr: false });
@@ -21,7 +22,7 @@ class CanvasBoundary extends Component<{ children: ReactNode; onFailure: () => v
 }
 
 function Arrow({ back = false }: { back?: boolean }) {
-  return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d={back ? "M5 12h14m-6-6 6 6-6 6" : "M19 12H5m6-6-6 6 6 6"} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+  return <Icon name={back ? "arrowRight" : "arrowLeft"} className="h-[18px] w-[18px]" />;
 }
 
 export function LogoStudio() {
@@ -96,7 +97,7 @@ export function LogoStudio() {
             </div>}
             {(!interactive || !ready) && <div className={styles.fallback}><img src={LOGO} width="512" height="512" alt="" fetchPriority="high" draggable={false} /></div>}
           </div>
-          <p className={styles.artHint} role="status"><span aria-hidden="true">✧</span> {failed ? "مرورگر شما نمای سه‌بعدی را پشتیبانی نمی‌کند؛ لوگوی اصلی نمایش داده می‌شود." : live ? "برای لمس بافت، نشانگر را روی لوگو حرکت دهید" : "نسخهٔ اصلی؛ با تمام جزئیات"}</p>
+          <p className={styles.artHint} role="status"><Icon name="sparkle" className="inline-block h-4 w-4" /> {failed ? "مرورگر شما نمای سه‌بعدی را پشتیبانی نمی‌کند؛ لوگوی اصلی نمایش داده می‌شود." : live ? "برای لمس بافت، نشانگر را روی لوگو حرکت دهید" : "نسخهٔ اصلی؛ با تمام جزئیات"}</p>
         </section>
       </main>
 

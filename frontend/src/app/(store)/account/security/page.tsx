@@ -82,7 +82,7 @@ export default function SecurityPage() {
         {user?.identities.length ? (
           <div className="mt-4 flex flex-wrap gap-2">
             {user.identities.map((i) => (
-              <span key={i.platform} className="chip bg-brand-50 py-1.5 text-brand-700"><Icon name={i.platform === "telegram" ? "telegram" : "chat"} className="h-4 w-4" />
+              <span key={i.platform} className="chip bg-brand-50 py-1.5 text-brand-700"><Icon name={i.platform === "telegram" ? "telegram" : "bale"} className="h-4 w-4" />
                 {i.platform === "telegram" ? "تلگرام" : "بله"} {i.username && <span className="ltr">@{i.username}</span>}</span>
             ))}
           </div>

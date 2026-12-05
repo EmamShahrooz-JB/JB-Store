@@ -64,7 +64,7 @@ function Feedback() {
   if (done) {
     return (
       <div className="card mx-auto flex max-w-lg flex-col items-center p-8 text-center">
-        <span className="grid h-16 w-16 place-items-center rounded-full bg-mint-500 text-white"><Icon name="check" className="h-8 w-8" strokeWidth={2.4} /></span>
+        <span className="grid h-16 w-16 place-items-center rounded-full bg-mint-500 text-white"><Icon name="check" className="h-8 w-8" /></span>
         <h2 className="mt-4 text-xl font-black">ممنون که وقت گذاشتید!</h2>
         <p className="mt-2 leading-8 text-ink-500">پیام شما با شمارهٔ <b className="ltr inline-block">{done.number}</b> ثبت شد و پاسخ آن در همین تیکت و اعلان‌ها به شما اطلاع داده می‌شود.</p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">

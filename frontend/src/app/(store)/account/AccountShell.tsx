@@ -7,10 +7,10 @@ import { useSession } from "@/components/providers";
 import { maskPhone } from "@/lib/format";
 
 const NAV = [
-  ["/account", "user", "پیشخوان"], ["/account/orders", "box", "سفارش‌ها"], ["/account/refunds", "refresh", "بازگشت وجه"], ["/account/wallet", "wallet", "کیف پول"],
+  ["/account", "user", "پیشخوان"], ["/account/orders", "orders", "سفارش‌ها"], ["/account/refunds", "refund", "بازگشت وجه"], ["/account/wallet", "wallet", "کیف پول"],
   ["/account/coupons", "tag", "کدهای تخفیف"],
   ["/account/wishlist", "heart", "علاقه‌مندی‌ها"], ["/account/alerts", "bell", "اطلاع موجودی"],
-  ["/account/tickets", "ticket", "پشتیبانی"], ["/account/notifications", "bell", "اعلان‌ها"], ["/account/club", "star", "باشگاه مشتریان"],
+  ["/account/tickets", "ticket", "پشتیبانی"], ["/account/notifications", "bell", "اعلان‌ها"], ["/account/club", "badge", "باشگاه مشتریان"],
   ["/account/affiliate", "share", "همکاری در فروش"], ["/account/security", "shield", "امنیت و اتصال‌ها"],
 ] as const;
 

@@ -76,7 +76,7 @@ function CatDialog({ cat, cats, onClose, onDone }: { cat: Cat | null; cats: Cat[
         <Field label="توضیحات"><textarea className="input h-20 py-2" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="ترتیب نمایش"><input className="input ltr" inputMode="numeric" value={f.sort_order} onChange={(e) => setF({ ...f, sort_order: e.target.value })} /></Field>
-          <Field label="آیکن" hint="gift، grid، bolt، sparkle…"><input className="input ltr" value={f.icon} onChange={(e) => setF({ ...f, icon: e.target.value })} /></Field>
+          <Field label="آیکن" hint="نمادهای Material مانند gaming، music، video، gift، education، software؛ دسته‌های شناخته‌شده براساس نام انتخاب می‌شوند."><input className="input ltr" value={f.icon} onChange={(e) => setF({ ...f, icon: e.target.value })} /></Field>
         </div>
         <Toggle checked={f.is_active} onChange={(v) => setF({ ...f, is_active: v })} label="فعال" />
       </div>

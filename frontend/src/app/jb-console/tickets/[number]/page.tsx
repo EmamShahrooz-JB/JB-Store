@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { RequirePerm, useAdmin } from "@/components/admin/AdminRoot";
 import { ErrorLine, Loading, PageHeader, Panel, Select, Toggle, useAction, useAdminData } from "@/components/admin/kit";
 import { PRIORITY, TICKET_CATEGORY_FA, TICKET_STATUS, TICKET_STATUS_FA } from "@/components/admin/labels";
+import { Stars } from "@/components/Stars";
 import { Icon } from "@/components/Icon";
 import { Spinner, StatusBadge } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -100,7 +101,7 @@ function TicketDetail() {
             <div className="space-y-3">
               <Select label="وضعیت" value={t.status} onChange={(s) => setStatus(s)} options={TICKET_STATUS} />
               <Select label="اولویت" value={t.priority} onChange={(p) => setStatus(t.status, p)} options={PRIORITY} />
-              {t.rating && <div className="rounded-xl bg-sun-100/60 p-3 text-sm">امتیاز کاربر: {"★".repeat(t.rating)}{"☆".repeat(5 - t.rating)}{t.rating_comment && <p className="mt-1 text-ink-600">{t.rating_comment}</p>}</div>}
+              {t.rating && <div className="rounded-xl bg-sun-100/60 p-3 text-sm">امتیاز کاربر: <Stars value={t.rating} className="align-middle" />{t.rating_comment && <p className="mt-1 text-ink-600">{t.rating_comment}</p>}</div>}
             </div>
           </Panel>
           {can("ai.use") && (

@@ -165,7 +165,7 @@ function SitePanel({ site, onSaved }: { site: Site; onSaved: () => void }) {
   const save = () => run(() => api("/admin/settings/site", { method: "PUT", body: { value: { mode: s.mode, message: s.message?.trim() || null, until: s.mode === "maintenance" && s.until ? s.until : null } } }),
     s.mode === "open" ? "فروشگاه باز است." : "وضعیت فروشگاه به‌روزرسانی شد.").then((x) => x && onSaved());
   return (
-    <Panel title="وضعیت فروشگاه" icon="server" className="mb-5" subtitle="کارکنان همیشه به فروشگاه و پنل دسترسی دارند؛ پرداخت و ثبت سفارش برای مشتریان در حالت غیر باز، در سمت سرور مسدود می‌شود."
+    <Panel title="وضعیت فروشگاه" icon="home" className="mb-5" subtitle="کارکنان همیشه به فروشگاه و پنل دسترسی دارند؛ پرداخت و ثبت سفارش برای مشتریان در حالت غیر باز، در سمت سرور مسدود می‌شود."
       actions={<button className="btn-primary h-9 text-xs" disabled={busy} onClick={save}>{busy ? <Spinner className="h-4 w-4" /> : "اعمال"}</button>}>
       <div className="grid gap-3 md:grid-cols-3">
         {modes.map(([m, l, d, c]) => (

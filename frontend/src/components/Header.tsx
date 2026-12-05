@@ -85,8 +85,8 @@ export function Header({ categories, links = NAV_FALLBACK.header_links }: { cate
                 {menu && (
                   <div className="card animate-pop absolute left-0 top-[56px] w-64 origin-top-left p-2 shadow-[var(--shadow-lift)]">
                     {[
-                      ["/account", "user", "پیشخوان"], ["/account/orders", "box", "سفارش‌ها"], ["/account/wallet", "wallet", "کیف پول"],
-["/account/wishlist", "heart", "علاقه‌مندی‌ها"], ["/account/tickets", "ticket", "پشتیبانی"], ["/account/club", "star", "باشگاه مشتریان"],
+                      ["/account", "user", "پیشخوان"], ["/account/orders", "orders", "سفارش‌ها"], ["/account/wallet", "wallet", "کیف پول"],
+["/account/wishlist", "heart", "علاقه‌مندی‌ها"], ["/account/tickets", "ticket", "پشتیبانی"], ["/account/club", "badge", "باشگاه مشتریان"],
                       ["/account/affiliate", "share", "همکاری در فروش"], ["/account/security", "shield", "امنیت و اتصال‌ها"],
                     ].map(([href, icon, label]) => (
                       <Link key={href} href={href} className="group flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold text-ink-700 transition hover:bg-brand-50 hover:text-brand-700">
@@ -170,7 +170,7 @@ export function MobileTabBar() {
   const pathname = usePathname() || "/";
   const { cartCount } = useSession();
   const tabs = [
-    ["/", "home", "خانه"], ["/products", "grid", "محصولات"], ["/cart", "cart", "سبد"], ["/account/orders", "box", "سفارش‌ها"], ["/account", "user", "حساب"],
+    ["/", "home", "خانه"], ["/products", "grid", "محصولات"], ["/cart", "cart", "سبد"], ["/account/orders", "orders", "سفارش‌ها"], ["/account", "user", "حساب"],
   ] as const;
   return (
     <nav className="glass fixed inset-x-3 bottom-3 z-40 rounded-[1.75rem] pb-[env(safe-area-inset-bottom)] md:hidden" aria-label="پیمایش اصلی">
@@ -179,7 +179,7 @@ export function MobileTabBar() {
           const active = href === "/" ? pathname === "/" : pathname === href || (href !== "/account" && pathname.startsWith(href));
           return (
             <Link key={href} href={href} className={`relative flex flex-col items-center gap-0.5 rounded-2xl py-2 text-[11px] font-bold transition-all duration-300 ${active ? "bg-gradient-to-b from-brand-400 to-brand-solid text-white shadow-[0_10px_16px_-8px_rgb(101_66_245/0.8),inset_0_2px_3px_rgb(255_255_255/0.45),inset_0_-4px_6px_rgb(44_26_122/0.35)]" : "text-ink-400"}`}>
-              <Icon name={icon} className={`h-[22px] w-[22px] transition ${active ? "-translate-y-0.5" : ""}`} strokeWidth={active ? 2.2 : 1.8} />
+              <Icon name={icon} className={`h-[22px] w-[22px] transition ${active ? "-translate-y-0.5" : ""}`} />
               {label}
               {href === "/cart" && cartCount > 0 && (
                 <span className="animate-pop absolute right-[calc(50%-20px)] top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger-solid px-1 text-[10px] font-black text-white">{faDigits(cartCount)}</span>

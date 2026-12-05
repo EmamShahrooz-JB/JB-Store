@@ -54,9 +54,7 @@ export default function WalletPage() {
       <h1 className="text-2xl font-black">کیف پول</h1>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <div className="on-dark relative overflow-hidden rounded-[var(--radius-card)] bg-night-900 p-6 text-white shadow-[var(--shadow-lift)]">
-          <svg viewBox="0 0 300 200" className="absolute inset-0 h-full w-full" preserveAspectRatio="none" aria-hidden="true">
-            <circle cx="20" cy="10" r="120" fill="#7c5cff" opacity=".6" /><circle cx="290" cy="210" r="70" fill="#ff6fb1" opacity=".4" />
-          </svg>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_7%_5%,#7c5cff99,transparent_65%),radial-gradient(circle_at_97%_100%,#ff6fb166,transparent_35%)]" />
           <div className="relative">
             <div className="text-sm text-ink-300">موجودی قابل استفاده</div>
             <div className="mt-3 text-3xl font-black">{wallet.data ? toman(wallet.data.balance) : <Spinner />}</div>
@@ -105,7 +103,7 @@ export default function WalletPage() {
               {txs.data.map((t) => (
                 <li key={t.id} className="flex items-center gap-4 px-5 py-4">
                   <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${t.direction === "credit" ? "bg-brand-50 text-brand-600" : "bg-danger-50 text-danger-600"}`}>
-                    <Icon name={t.direction === "credit" ? "plus" : "minus"} className="h-4 w-4" strokeWidth={2.4} />
+                    <Icon name={t.direction === "credit" ? "plus" : "minus"} className="h-4 w-4" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="text-sm font-semibold">{t.type_label}</div>

@@ -9,17 +9,17 @@ export const PAGE_INFO: PageInfo[] = [
   { key: "guide", label: "راهنمای خرید", icon: "map", desc: "از انتخاب محصول تا تحویل، قدم‌به‌قدم", group: "help" },
   { key: "faq", label: "سؤالات متداول", icon: "question", desc: "پاسخ سریع پرتکرارترین پرسش‌ها", group: "help" },
   { key: "delivery", label: "ارسال و تحویل", icon: "truck", desc: "روش، زمان و قوانین تحویل دیجیتال", group: "help" },
-  { key: "payment-methods", label: "روش‌های پرداخت", icon: "wallet", desc: "درگاه بانکی، کیف پول و گیفت‌کارت", group: "help" },
-  { key: "returns", label: "بازگشت و بازپرداخت", icon: "refresh", desc: "شرایط مرجوعی و نحوهٔ بازگشت وجه", group: "help" },
+  { key: "payment-methods", label: "روش‌های پرداخت", icon: "payments", desc: "درگاه بانکی، کیف پول و گیفت‌کارت", group: "help" },
+  { key: "returns", label: "بازگشت و بازپرداخت", icon: "refund", desc: "شرایط مرجوعی و نحوهٔ بازگشت وجه", group: "help" },
   { key: "warranty", label: "ضمانت و گارانتی", icon: "shield", desc: "ضمانت اصالت، تحویل و سلامت کد", group: "help" },
   { key: "cancellation", label: "لغو سفارش", icon: "x", desc: "چه زمانی و چگونه سفارش لغو می‌شود", group: "help" },
   { key: "terms", label: "قوانین و مقررات", icon: "file", desc: "شرایط استفاده از فروشگاه", group: "legal" },
   { key: "terms-of-sale", label: "شرایط خرید و فروش", icon: "cart", desc: "قیمت، انعقاد قرارداد و تعهدات طرفین", group: "legal" },
   { key: "privacy", label: "حریم خصوصی", icon: "lock", desc: "چه اطلاعاتی نگه می‌داریم و چرا", group: "legal" },
-  { key: "cookies", label: "سیاست کوکی‌ها", icon: "info", desc: "کوکی‌های ضروری و حافظهٔ مرورگر", group: "legal" },
+  { key: "cookies", label: "سیاست کوکی‌ها", icon: "cookie", desc: "کوکی‌های ضروری و حافظهٔ مرورگر", group: "legal" },
   { key: "disputes", label: "رسیدگی به شکایات", icon: "chat", desc: "مراحل رسیدگی به اختلاف", group: "legal" },
   { key: "trust", label: "مجوزها و نمادها", icon: "badge", desc: "نمادهای اعتماد و امنیت پرداخت", group: "legal" },
-  { key: "about", label: "درباره ما", icon: "home", desc: "JB Store را بیشتر بشناسید", group: "about" },
+  { key: "about", label: "درباره ما", icon: "about", desc: "JB Store را بیشتر بشناسید", group: "about" },
 ];
 
 export const PAGE_KEYS = PAGE_INFO.map((p) => p.key);

@@ -93,7 +93,7 @@ export function ProductActions({ id, slug, title, available }: { id: number; slu
         {user ? (
           <button onClick={toggleWish} disabled={!me || busy === "wish"} aria-pressed={!!me?.wishlisted} className={`${pill} ${me?.wishlisted ? "!text-danger-600" : ""}`}>
             {busy === "wish" ? <Spinner className="h-4 w-4" /> : (
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill={me?.wishlisted ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z" /></svg>
+              <Icon name="heart" filled={!!me?.wishlisted} className="h-5 w-5" />
             )}
             {me?.wishlisted ? "در علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی"}
           </button>

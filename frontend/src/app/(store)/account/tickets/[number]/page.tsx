@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Stars } from "@/components/Stars";
 import { Icon } from "@/components/Icon";
 import { useToast } from "@/components/providers";
 import { ErrorBox, PageLoader, Spinner, StatusBadge, TICKET_STATUS_FA } from "@/components/ui";
@@ -95,12 +96,12 @@ export default function TicketDetailPage() {
         <div className="card p-5 text-center">
           <p className="text-sm text-ink-500">این تیکت بسته شده است.</p>
           {t.rating ? (
-            <p className="mt-2 text-sm">امتیاز شما: <span className="text-sun-500">{"★".repeat(t.rating)}</span></p>
+            <p className="mt-2 text-sm">امتیاز شما: <Stars value={t.rating} className="align-middle" /></p>
           ) : (
             <div className="mt-3">
               <p className="mb-2 text-sm font-semibold">کیفیت پاسخ‌گویی را چطور ارزیابی می‌کنید؟</p>
               <div className="flex justify-center gap-1" dir="ltr">
-                {[1, 2, 3, 4, 5].map((n) => <button key={n} onClick={() => rate(n)} className="text-3xl text-ink-200 transition hover:scale-110 hover:text-sun-500" aria-label={`${n} ستاره`}>★</button>)}
+                {[1, 2, 3, 4, 5].map((n) => <button key={n} onClick={() => rate(n)} className="text-3xl text-ink-200 transition hover:scale-110 hover:text-sun-500" aria-label={`${n} ستاره`}><Icon name="star" filled className="h-8 w-8" /></button>)}
               </div>
             </div>
           )}

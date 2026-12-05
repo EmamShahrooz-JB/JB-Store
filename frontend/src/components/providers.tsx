@@ -1,4 +1,5 @@
 "use client";
+import { Icon } from "./Icon";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import type { User } from "@/lib/types";
@@ -105,7 +106,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
               className={`animate-pop pointer-events-auto flex max-w-md items-center gap-3 rounded-3xl px-4 py-3 text-sm font-bold shadow-[0_24px_36px_-16px_rgb(28_22_66/0.6),inset_0_2px_3px_rgb(255_255_255/0.3),inset_0_-4px_8px_rgb(0_0_0/0.25)] ${
                 t.kind === "error" ? "on-dark bg-gradient-to-b from-danger-500 to-danger-solid text-white" : t.kind === "success" ? "on-dark bg-gradient-to-b from-night-700 to-night-900 text-white" : "bg-surface text-ink-800 ring-1 ring-ink-100"
               }`}>
-              <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs ${t.kind === "error" ? "bg-white/25" : t.kind === "success" ? "bg-mint-500 text-night-900" : "bg-brand-100 text-brand-700"}`}>{t.kind === "error" ? "!" : t.kind === "success" ? "✓" : "i"}</span>
+              <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs ${t.kind === "error" ? "bg-white/25" : t.kind === "success" ? "bg-mint-500 text-night-900" : "bg-brand-100 text-brand-700"}`}><Icon name={t.kind === "error" ? "alert" : t.kind === "success" ? "check" : "info"} className="h-4 w-4" /></span>
               {t.text}
             </div>
           ))}

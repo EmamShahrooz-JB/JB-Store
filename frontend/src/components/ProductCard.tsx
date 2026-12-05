@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import Link from "next/link";
 import type { ProductCard as P } from "@/lib/types";
 import { percent, toman } from "@/lib/format";
@@ -42,7 +43,7 @@ export function ProductCard({ p }: { p: P }) {
             <span className="text-sm text-ink-400">قیمت نامشخص</span>
           )}
           <span className="clay-icon h-10 w-10 max-sm:hidden bg-gradient-to-b from-brand-400 to-brand-solid text-white transition duration-300 group-hover:-translate-x-1 group-hover:scale-110" aria-hidden="true">
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18 9 12l6-6" /></svg>
+            <Icon name="chevron" className="h-4 w-4" />
           </span>
         </div>
       </Link>

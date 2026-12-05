@@ -71,12 +71,12 @@ function Dashboard() {
             <Kpi label="فروش امروز" value={toman(d.sales_today ?? "0")} hint={`${faDigits(d.orders_today)} سفارش امروز`} icon="coin" tone="brand" />
             <Kpi label="فروش این ماه" value={toman(d.sales_month ?? "0")} hint="سفارش‌های پرداخت‌شده" icon="chart" tone="sky" />
             <Kpi label="درآمد کل (تکمیل‌شده)" value={toman(d.revenue_total ?? "0")} hint={<>سود تخمینی: {toman(d.profit_estimate ?? "0")} · {faDigits(d.payments_success ?? 0)} پرداخت موفق</>} icon="wallet" tone="mint" />
-            <Kpi label="بدهی کیف پول کاربران" value={toman(d.wallet_liability ?? "0")} hint="مجموع موجودی کیف پول‌ها" icon="shield" tone="sun" />
+            <Kpi label="بدهی کیف پول کاربران" value={toman(d.wallet_liability ?? "0")} hint="مجموع موجودی کیف پول‌ها" icon="wallet" tone="sun" />
           </>
         ) : (
           <>
-            <Kpi label="سفارش امروز" value={faDigits(d.orders_today)} hint="ثبت‌شده از همه کانال‌ها" icon="coin" tone="brand" />
-            <Kpi label="کل سفارش‌ها" value={faDigits(d.orders_total)} hint="از ابتدای راه‌اندازی" icon="chart" tone="sky" />
+            <Kpi label="سفارش امروز" value={faDigits(d.orders_today)} hint="ثبت‌شده از همه کانال‌ها" icon="orders" tone="brand" />
+            <Kpi label="کل سفارش‌ها" value={faDigits(d.orders_total)} hint="از ابتدای راه‌اندازی" icon="orders" tone="sky" />
           </>
         )}
         <Kpi label="کاربران" value={faDigits(d.users_total)} hint={`${faDigits(d.users_today)} عضو جدید امروز`} icon="users" tone="bubble" href={can("users.view") ? href("/users") : undefined} />
@@ -103,7 +103,7 @@ function Dashboard() {
           <BarList rows={d.charts.top_products.map((p) => ({ label: p.title, value: p.quantity, extra: p.sales ? <span className="text-ink-400">· {toman(p.sales)}</span> : undefined }))} format={(v) => `${faDigits(v)} عدد`} />
         </Panel>
         {fin && <>
-          <Panel icon="coin" title="روش‌های پرداخت" subtitle="پرداخت‌های موفق">
+          <Panel icon="payments" title="روش‌های پرداخت" subtitle="پرداخت‌های موفق">
             <DonutChart rows={d.charts.payment_methods.map((m) => ({ label: METHOD_FA[m.method] || m.method, value: Number(m.amount), extra: <span className="text-ink-400">· {faDigits(m.count)} تراکنش</span> }))}
               format={(v) => toman(v)} />
           </Panel>
@@ -256,7 +256,7 @@ function ProvidersPanel({ providers, canManage, onChanged }: { providers: Dash["
   const { href } = useAdmin();
   const { run, busy } = useAction();
   return (
-    <Panel icon="layers" title="تأمین‌کنندگان" actions={canManage && <Link href={href("/providers")} className="text-xs font-bold text-brand-700">مدیریت</Link>}>
+    <Panel icon="network" title="تأمین‌کنندگان" actions={canManage && <Link href={href("/providers")} className="text-xs font-bold text-brand-700">مدیریت</Link>}>
       {!providers.length ? <p className="text-sm text-ink-400">تأمین‌کننده‌ای ثبت نشده است.</p> : (
         <ul className="space-y-3">
           {providers.map((p) => (

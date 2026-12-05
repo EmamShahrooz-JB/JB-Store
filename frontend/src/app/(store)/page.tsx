@@ -53,7 +53,7 @@ function Hero({ banner }: { banner?: Home["banners"][number] }) {
             <Link href="/track" className="btn h-13 bg-white/15 px-7 text-base text-white ring-1 ring-white/35 backdrop-blur hover:-translate-y-1 hover:bg-white/25">پیگیری سفارش</Link>
           </div>
           <div className="mt-9 flex flex-wrap gap-x-6 gap-y-2 text-sm text-brand-100">
-            {["بدون رمز عبور", "بازگشت وجه", "پشتیبانی ۲۴ ساعته"].map((t) => <span key={t} className="inline-flex items-center gap-1.5"><Icon name="check" className="h-4 w-4 text-mint-500" strokeWidth={3} />{t}</span>)}
+            {["بدون رمز عبور", "بازگشت وجه", "پشتیبانی ۲۴ ساعته"].map((t) => <span key={t} className="inline-flex items-center gap-1.5"><Icon name="check" className="h-4 w-4 text-mint-500" />{t}</span>)}
           </div>
         </div>
         <div className="hidden items-center justify-center lg:flex">

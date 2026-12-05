@@ -1,0 +1,587 @@
+{
+  "repository": "https://github.com/google/material-design-icons",
+  "revision": "10ecc14790612ca8fd164e3f4ffe9c16fc50d5b7",
+  "style": "Material Symbols Rounded, 24px, default weight 400",
+  "aliases": {
+    "search": "search",
+    "cart": "shopping_cart",
+    "user": "person",
+    "wallet": "account_balance_wallet",
+    "box": "inventory_2",
+    "ticket": "confirmation_number",
+    "bell": "notifications",
+    "star": "star",
+    "gift": "redeem",
+    "share": "share",
+    "shield": "verified_user",
+    "logout": "logout",
+    "menu": "menu",
+    "x": "close",
+    "plus": "add",
+    "minus": "remove",
+    "trash": "delete",
+    "check": "check",
+    "chevron": "chevron_left",
+    "chevronDown": "expand_more",
+    "calendar": "calendar_month",
+    "bolt": "bolt",
+    "clock": "schedule",
+    "lock": "lock",
+    "home": "home",
+    "grid": "grid_view",
+    "copy": "content_copy",
+    "paperclip": "attach_file",
+    "send": "send",
+    "link": "link",
+    "telegram": "send",
+    "bale": "forum",
+    "chat": "chat",
+    "info": "info",
+    "alert": "warning",
+    "sparkle": "auto_awesome",
+    "truck": "local_shipping",
+    "chart": "monitoring",
+    "users": "group",
+    "cog": "settings",
+    "file": "description",
+    "list": "format_list_bulleted",
+    "coin": "paid",
+    "layers": "category",
+    "tag": "sell",
+    "server": "dns",
+    "download": "download",
+    "refresh": "refresh",
+    "edit": "edit",
+    "eye": "visibility",
+    "external": "open_in_new",
+    "percent": "percent",
+    "key": "key",
+    "filter": "filter_list",
+    "heart": "favorite",
+    "compare": "compare_arrows",
+    "history": "history",
+    "fire": "local_fire_department",
+    "map": "map",
+    "question": "help",
+    "thumb": "thumb_up",
+    "badge": "workspace_premium",
+    "sun": "light_mode",
+    "moon": "dark_mode",
+    "monitor": "desktop_windows",
+    "globe": "public",
+    "arrowLeft": "arrow_back",
+    "arrowRight": "arrow_forward",
+    "image": "image",
+    "dashboard": "dashboard",
+    "orders": "receipt_long",
+    "products": "inventory_2",
+    "category": "category",
+    "payments": "payments",
+    "refund": "currency_exchange",
+    "finance": "account_balance",
+    "audit": "policy",
+    "campaign": "campaign",
+    "blog": "article",
+    "brands": "branding_watermark",
+    "inventory": "inventory",
+    "support": "support_agent",
+    "login": "login",
+    "security": "security",
+    "cookie": "cookie",
+    "about": "info",
+    "balance": "balance",
+    "lowStock": "production_quantity_limits",
+    "outOfStock": "remove_shopping_cart",
+    "gaming": "sports_esports",
+    "music": "headphones",
+    "video": "subscriptions",
+    "cloud": "cloud",
+    "education": "school",
+    "software": "apps",
+    "mobile": "smartphone",
+    "network": "hub",
+    "trophy": "emoji_events"
+  },
+  "files": [
+    {
+      "file": "account_balance_24px.svg",
+      "source": "symbols/web/account_balance/materialsymbolsrounded/account_balance_24px.svg",
+      "sha256": "b677e0aef47331a18f6a29dd48bdb42bcf258fb5eff45c97e181a5a984c28232"
+    },
+    {
+      "file": "account_balance_wallet_24px.svg",
+      "source": "symbols/web/account_balance_wallet/materialsymbolsrounded/account_balance_wallet_24px.svg",
+      "sha256": "e3b5573589f4187e22cd1a89987da212f31e1c0f7c55cdd5c28350542c4cdaa7"
+    },
+    {
+      "file": "add_24px.svg",
+      "source": "symbols/web/add/materialsymbolsrounded/add_24px.svg",
+      "sha256": "747fe04ec3eb546a96f514a5d2df9e81be53397818b83f05630519ab008bb6e9"
+    },
+    {
+      "file": "apps_24px.svg",
+      "source": "symbols/web/apps/materialsymbolsrounded/apps_24px.svg",
+      "sha256": "c11e79be76394ee701595f8978628e80d6cc11a2af408596548a706b04331cb4"
+    },
+    {
+      "file": "arrow_back_24px.svg",
+      "source": "symbols/web/arrow_back/materialsymbolsrounded/arrow_back_24px.svg",
+      "sha256": "b9b58d54e13e0e3693a10d997c1001ec270c12eaa935f993cee1d8c916236ceb"
+    },
+    {
+      "file": "arrow_forward_24px.svg",
+      "source": "symbols/web/arrow_forward/materialsymbolsrounded/arrow_forward_24px.svg",
+      "sha256": "8c22701bd8e563e8f8bf6b89f0fc87fbe0a38c503bfcba196d2ba26d5644a7c5"
+    },
+    {
+      "file": "article_24px.svg",
+      "source": "symbols/web/article/materialsymbolsrounded/article_24px.svg",
+      "sha256": "5fe59e02eb1795f19a11a54ae39035575ff79d30157d417238a6ed322f044f03"
+    },
+    {
+      "file": "attach_file_24px.svg",
+      "source": "symbols/web/attach_file/materialsymbolsrounded/attach_file_24px.svg",
+      "sha256": "0da596663e8b8fe74cae0d1b1cf3e3162124ecfac824561075833ae5a783b419"
+    },
+    {
+      "file": "auto_awesome_24px.svg",
+      "source": "symbols/web/auto_awesome/materialsymbolsrounded/auto_awesome_24px.svg",
+      "sha256": "1063105af20333199d63de238ae67b803f56bccf9cf593967e0b8cd4f5107796"
+    },
+    {
+      "file": "balance_24px.svg",
+      "source": "symbols/web/balance/materialsymbolsrounded/balance_24px.svg",
+      "sha256": "77a8a7da4989d0497119430d0dbdeb5bdd607ecf0bd74044ba9cefb0647dbab2"
+    },
+    {
+      "file": "bolt_24px.svg",
+      "source": "symbols/web/bolt/materialsymbolsrounded/bolt_24px.svg",
+      "sha256": "13195a03d22906ca3c7a78fc6e104cb269b98ddac7dca96c424fadc623c33f3c"
+    },
+    {
+      "file": "branding_watermark_24px.svg",
+      "source": "symbols/web/branding_watermark/materialsymbolsrounded/branding_watermark_24px.svg",
+      "sha256": "fab7d89c48b14708a70f5df206adb772f63bdb3d9eac10bd984ba2711459069c"
+    },
+    {
+      "file": "calendar_month_24px.svg",
+      "source": "symbols/web/calendar_month/materialsymbolsrounded/calendar_month_24px.svg",
+      "sha256": "5e519e24938ba00d32b07f9cc16126584bfba6fe06e451b1ec3a17cdd286fe20"
+    },
+    {
+      "file": "campaign_24px.svg",
+      "source": "symbols/web/campaign/materialsymbolsrounded/campaign_24px.svg",
+      "sha256": "118ecbf427bc48f199c6adf34747d195b13ba73a6e7173461ed3306026ea8512"
+    },
+    {
+      "file": "category_24px.svg",
+      "source": "symbols/web/category/materialsymbolsrounded/category_24px.svg",
+      "sha256": "14a86a24d551efc734e7814d3542dbb329946666aa5a88bedbf894a8d556e7c1"
+    },
+    {
+      "file": "chat_24px.svg",
+      "source": "symbols/web/chat/materialsymbolsrounded/chat_24px.svg",
+      "sha256": "da947cf56264abaad93709bc8eb24bd4c12567284473fcfed93fd421a57c33e1"
+    },
+    {
+      "file": "check_24px.svg",
+      "source": "symbols/web/check/materialsymbolsrounded/check_24px.svg",
+      "sha256": "51e706757e18de60cb7ade1cf0ae272708932d36e417365f14977ee039cd85b8"
+    },
+    {
+      "file": "chevron_left_24px.svg",
+      "source": "symbols/web/chevron_left/materialsymbolsrounded/chevron_left_24px.svg",
+      "sha256": "b621e8d21b9068ab30ef742da8cad826766b05c37efd079a40e87c30b3ad4be0"
+    },
+    {
+      "file": "close_24px.svg",
+      "source": "symbols/web/close/materialsymbolsrounded/close_24px.svg",
+      "sha256": "fabc7e16160e93ed11d6d72b87f5c67092d04abfcc1fc2410fab1abe075cd8fc"
+    },
+    {
+      "file": "cloud_24px.svg",
+      "source": "symbols/web/cloud/materialsymbolsrounded/cloud_24px.svg",
+      "sha256": "a432f176f21f1f8b66fb55ba64507d4280f3ea82c3e4df0e360ead8907f8c27c"
+    },
+    {
+      "file": "compare_arrows_24px.svg",
+      "source": "symbols/web/compare_arrows/materialsymbolsrounded/compare_arrows_24px.svg",
+      "sha256": "2392fc0818a1c907f3346e2e6a3596a8d944e54b7afe64c219db6d45c22dba91"
+    },
+    {
+      "file": "confirmation_number_24px.svg",
+      "source": "symbols/web/confirmation_number/materialsymbolsrounded/confirmation_number_24px.svg",
+      "sha256": "92434a85de0f0db263b6b2a56a92af74a1167f2078d5827b1b02544742cb38de"
+    },
+    {
+      "file": "content_copy_24px.svg",
+      "source": "symbols/web/content_copy/materialsymbolsrounded/content_copy_24px.svg",
+      "sha256": "01af7f7a06b22849cd0eb73d14953695cba54939f51afdf3e30aeb20cf90d543"
+    },
+    {
+      "file": "cookie_24px.svg",
+      "source": "symbols/web/cookie/materialsymbolsrounded/cookie_24px.svg",
+      "sha256": "c910d898546c4afea89c1a8cb09998ef13f2c86b0340c13a10c20a0ddc60d857"
+    },
+    {
+      "file": "currency_exchange_24px.svg",
+      "source": "symbols/web/currency_exchange/materialsymbolsrounded/currency_exchange_24px.svg",
+      "sha256": "f9d84dd103121805494417dd9b8b7d3b14c6042d4864a5f4a03682639e9d7f0e"
+    },
+    {
+      "file": "dark_mode_24px.svg",
+      "source": "symbols/web/dark_mode/materialsymbolsrounded/dark_mode_24px.svg",
+      "sha256": "9b3a702eedb8f161ba69032ecedc8ca510771f29301176ba5499f2f8e80376e2"
+    },
+    {
+      "file": "dashboard_24px.svg",
+      "source": "symbols/web/dashboard/materialsymbolsrounded/dashboard_24px.svg",
+      "sha256": "f230358dbf6de4ba075b976c3f0be0ab39a2c43276b215f70dc67fdaa881458b"
+    },
+    {
+      "file": "delete_24px.svg",
+      "source": "symbols/web/delete/materialsymbolsrounded/delete_24px.svg",
+      "sha256": "cd90ebd4c5aa36ef2332e2511ed6dcb051a32e5c99effd60494060473f27b9f9"
+    },
+    {
+      "file": "description_24px.svg",
+      "source": "symbols/web/description/materialsymbolsrounded/description_24px.svg",
+      "sha256": "d7f08af6f115402dc19125e81da70209b53f5a830f5f14b04e16b0ddf569be7f"
+    },
+    {
+      "file": "desktop_windows_24px.svg",
+      "source": "symbols/web/desktop_windows/materialsymbolsrounded/desktop_windows_24px.svg",
+      "sha256": "d8a0ac3076f77d4c069e8767fc2e5cb71684b76efd5d4d3b8d0a172a0941313e"
+    },
+    {
+      "file": "dns_24px.svg",
+      "source": "symbols/web/dns/materialsymbolsrounded/dns_24px.svg",
+      "sha256": "aeec82825cac4104a1f059c6535203e9b1fcb22f2362d0d80d00420a70d7d235"
+    },
+    {
+      "file": "download_24px.svg",
+      "source": "symbols/web/download/materialsymbolsrounded/download_24px.svg",
+      "sha256": "af215e8e4960234aec60127e3819718a972f4d2a90b3c617602134681bad557f"
+    },
+    {
+      "file": "edit_24px.svg",
+      "source": "symbols/web/edit/materialsymbolsrounded/edit_24px.svg",
+      "sha256": "65d2e92a5a2d761c82125ecd95aa6fd8a389b6153a631ccc260c9aa658f65ef6"
+    },
+    {
+      "file": "emoji_events_24px.svg",
+      "source": "symbols/web/emoji_events/materialsymbolsrounded/emoji_events_24px.svg",
+      "sha256": "f51856909d74ffbaf046fe55ccbede48ab78c028ed47aad8efdc16a9bef29ec9"
+    },
+    {
+      "file": "expand_more_24px.svg",
+      "source": "symbols/web/expand_more/materialsymbolsrounded/expand_more_24px.svg",
+      "sha256": "be3caefbe027b3fd65e88c363b86cc7af9f4bc71fa7c5187fcb02b0e40988a3d"
+    },
+    {
+      "file": "favorite_24px.svg",
+      "source": "symbols/web/favorite/materialsymbolsrounded/favorite_24px.svg",
+      "sha256": "6a12c59ac484ab3a73b754bd69d5dd5319a4dafe31f88be1faeede48f57cbd17"
+    },
+    {
+      "file": "filter_list_24px.svg",
+      "source": "symbols/web/filter_list/materialsymbolsrounded/filter_list_24px.svg",
+      "sha256": "934f99cec288af29e29ef23c6d58c5fb122df12754b15d3e41d6da5873c06dc6"
+    },
+    {
+      "file": "format_list_bulleted_24px.svg",
+      "source": "symbols/web/format_list_bulleted/materialsymbolsrounded/format_list_bulleted_24px.svg",
+      "sha256": "895a16a7151bd6447457423fd668030eb43f461cadec17898ae626ded850b20e"
+    },
+    {
+      "file": "forum_24px.svg",
+      "source": "symbols/web/forum/materialsymbolsrounded/forum_24px.svg",
+      "sha256": "eb3fba353589673c75af32ad8048a4a177dde570c8b8606aad9eb150e4af6299"
+    },
+    {
+      "file": "grid_view_24px.svg",
+      "source": "symbols/web/grid_view/materialsymbolsrounded/grid_view_24px.svg",
+      "sha256": "8c3937acee82f64fc66f6221d9103d0e5d69a71f5979fedb8c5e5d74a0727dc9"
+    },
+    {
+      "file": "group_24px.svg",
+      "source": "symbols/web/group/materialsymbolsrounded/group_24px.svg",
+      "sha256": "911624e04d36c60f9b1a8d9266df0eeb92fe764e852142e23d3f1a47489cd325"
+    },
+    {
+      "file": "headphones_24px.svg",
+      "source": "symbols/web/headphones/materialsymbolsrounded/headphones_24px.svg",
+      "sha256": "896217961e052a68a4345d435e76df4b7b009d665fe2bddb4fe5fc38eaaf77eb"
+    },
+    {
+      "file": "help_24px.svg",
+      "source": "symbols/web/help/materialsymbolsrounded/help_24px.svg",
+      "sha256": "e02de48c4fb9e714eb92bd9b429f3661d7943b9242c1d62e6dc25ff963cc0d55"
+    },
+    {
+      "file": "history_24px.svg",
+      "source": "symbols/web/history/materialsymbolsrounded/history_24px.svg",
+      "sha256": "98a0aacd0f8de1393b7fd627f3a4958986c33009192d59f022269505df6dbe51"
+    },
+    {
+      "file": "home_24px.svg",
+      "source": "symbols/web/home/materialsymbolsrounded/home_24px.svg",
+      "sha256": "b29e5deb4467a06ec02ac358516fd8e5955c0d704fba8776f055b638cfbab607"
+    },
+    {
+      "file": "hub_24px.svg",
+      "source": "symbols/web/hub/materialsymbolsrounded/hub_24px.svg",
+      "sha256": "2943c260885f3777145671f4d5f449bdb5fc791996943276a23392d460e91175"
+    },
+    {
+      "file": "image_24px.svg",
+      "source": "symbols/web/image/materialsymbolsrounded/image_24px.svg",
+      "sha256": "a53eee7018c2f02e0d825f3c8acb11cd1aa80161a09ce5d34c7579eb32fd3094"
+    },
+    {
+      "file": "info_24px.svg",
+      "source": "symbols/web/info/materialsymbolsrounded/info_24px.svg",
+      "sha256": "ab779a17ff3bc8f5a30e3231509ef9ff6fee709ffcaa46fb65217ce170f03e14"
+    },
+    {
+      "file": "inventory_24px.svg",
+      "source": "symbols/web/inventory/materialsymbolsrounded/inventory_24px.svg",
+      "sha256": "66111b9070fd1fa28ec8024caf85b6eea603cae047c5bd20de2d226a6799a43b"
+    },
+    {
+      "file": "inventory_2_24px.svg",
+      "source": "symbols/web/inventory_2/materialsymbolsrounded/inventory_2_24px.svg",
+      "sha256": "5ac23c80bc8ddfbd75b53cccb66da1752ddfef8f3a920d665306b9313403b313"
+    },
+    {
+      "file": "key_24px.svg",
+      "source": "symbols/web/key/materialsymbolsrounded/key_24px.svg",
+      "sha256": "c3e65b94904b66ace89ab50a249a9e33deaf0d4a54009ae6fbf642aee6fe772e"
+    },
+    {
+      "file": "light_mode_24px.svg",
+      "source": "symbols/web/light_mode/materialsymbolsrounded/light_mode_24px.svg",
+      "sha256": "fb002c8065db4c33173794525f53cd4bbb8d486f355ac52b508ae1c725648733"
+    },
+    {
+      "file": "link_24px.svg",
+      "source": "symbols/web/link/materialsymbolsrounded/link_24px.svg",
+      "sha256": "9c56fecf20eadbb91ff1cde7d8bf45030fc598d7c12824cfa67d5fd98d87fa9d"
+    },
+    {
+      "file": "local_fire_department_24px.svg",
+      "source": "symbols/web/local_fire_department/materialsymbolsrounded/local_fire_department_24px.svg",
+      "sha256": "2b63c8ee07eff6c8cf2c0962065d6ad4ca4916a52987af9f0a2d9b36c227f99c"
+    },
+    {
+      "file": "local_shipping_24px.svg",
+      "source": "symbols/web/local_shipping/materialsymbolsrounded/local_shipping_24px.svg",
+      "sha256": "4c14b6f4451309d8d79d65b084db5e8ebecbfc17401a2c3f1d2afd1613f9828c"
+    },
+    {
+      "file": "lock_24px.svg",
+      "source": "symbols/web/lock/materialsymbolsrounded/lock_24px.svg",
+      "sha256": "148a3da500ee74920d4f80984e8f73830b1f4e613bac095502d854b9c700315c"
+    },
+    {
+      "file": "login_24px.svg",
+      "source": "symbols/web/login/materialsymbolsrounded/login_24px.svg",
+      "sha256": "01812b4b5e99d4c3788e84d2661044353c76e9725f673f52b9c41123e18bc360"
+    },
+    {
+      "file": "logout_24px.svg",
+      "source": "symbols/web/logout/materialsymbolsrounded/logout_24px.svg",
+      "sha256": "d8edf27a9c5debaf0a1d8361bc8596d0e3972f4f80ce8c245627db90ec5f2b85"
+    },
+    {
+      "file": "map_24px.svg",
+      "source": "symbols/web/map/materialsymbolsrounded/map_24px.svg",
+      "sha256": "7fdccab6fe79c538a2efc2a96c9ee74cd0983c88fc16d0c5d0c333ede9af3adc"
+    },
+    {
+      "file": "menu_24px.svg",
+      "source": "symbols/web/menu/materialsymbolsrounded/menu_24px.svg",
+      "sha256": "440bf7bd76d77ddbd704f6fb9f5b6022acb25c5fa6de1e4d8a224ea25e1b5b3c"
+    },
+    {
+      "file": "monitoring_24px.svg",
+      "source": "symbols/web/monitoring/materialsymbolsrounded/monitoring_24px.svg",
+      "sha256": "9453dbbb5e94115f44a6200fa4092b70c9f5997930e2140bfdf48f7db5c3889f"
+    },
+    {
+      "file": "notifications_24px.svg",
+      "source": "symbols/web/notifications/materialsymbolsrounded/notifications_24px.svg",
+      "sha256": "02392c5f1f11a3095e8b91fd3b7a5d3c4e26cad986f1cf59ac285337bd61e95f"
+    },
+    {
+      "file": "open_in_new_24px.svg",
+      "source": "symbols/web/open_in_new/materialsymbolsrounded/open_in_new_24px.svg",
+      "sha256": "6eb8f539bf1616aea85dcbeb21b11cc357e49744f84f5e1f7645efe7ff55d69e"
+    },
+    {
+      "file": "paid_24px.svg",
+      "source": "symbols/web/paid/materialsymbolsrounded/paid_24px.svg",
+      "sha256": "0f7988c56b5803c44219788265eb389f619b6fefa2b9003acd7c87b81f1a3d49"
+    },
+    {
+      "file": "payments_24px.svg",
+      "source": "symbols/web/payments/materialsymbolsrounded/payments_24px.svg",
+      "sha256": "8358d52b669177b9a1eed7114b3f72221f42936bde61abdeb771145f9de7dab9"
+    },
+    {
+      "file": "percent_24px.svg",
+      "source": "symbols/web/percent/materialsymbolsrounded/percent_24px.svg",
+      "sha256": "e74582007d58d023c29b4b434e41b2d747777134c1deb6446a68c7948eb6a27c"
+    },
+    {
+      "file": "person_24px.svg",
+      "source": "symbols/web/person/materialsymbolsrounded/person_24px.svg",
+      "sha256": "b60e9574bc2566ea0e72710cd40e4f61a00449130bdc258c0a1006af6857d727"
+    },
+    {
+      "file": "policy_24px.svg",
+      "source": "symbols/web/policy/materialsymbolsrounded/policy_24px.svg",
+      "sha256": "b772411df06a4eea8360bbac7815f4b71bd25208e1bf97d400df935ae1cbe9dd"
+    },
+    {
+      "file": "production_quantity_limits_24px.svg",
+      "source": "symbols/web/production_quantity_limits/materialsymbolsrounded/production_quantity_limits_24px.svg",
+      "sha256": "c5d71b3e10d4a8b8b05ee44d3f79c594b8b47f1739d2dda8aefd241cd55c4d9f"
+    },
+    {
+      "file": "public_24px.svg",
+      "source": "symbols/web/public/materialsymbolsrounded/public_24px.svg",
+      "sha256": "5b8ad24e63e4a2f601728fe0e589df9ca943b813ad24a71635c803a677e1ecc0"
+    },
+    {
+      "file": "receipt_long_24px.svg",
+      "source": "symbols/web/receipt_long/materialsymbolsrounded/receipt_long_24px.svg",
+      "sha256": "fc06268179e75c0758056b3fbbbfb9c0440be1198024546f27a4d30b60731acc"
+    },
+    {
+      "file": "redeem_24px.svg",
+      "source": "symbols/web/redeem/materialsymbolsrounded/redeem_24px.svg",
+      "sha256": "55935b6359720594bd090de3f5191b59e345a302d047954d90ea0adacf211aa8"
+    },
+    {
+      "file": "refresh_24px.svg",
+      "source": "symbols/web/refresh/materialsymbolsrounded/refresh_24px.svg",
+      "sha256": "9287665cb15b61441487cb2d579ba5630f9b249dbcaa5991e7028aa6f925edf8"
+    },
+    {
+      "file": "remove_24px.svg",
+      "source": "symbols/web/remove/materialsymbolsrounded/remove_24px.svg",
+      "sha256": "b7889d24c4a0bfc7cb97019c90a10f340973c32a71e4d5f7abc01054551605a0"
+    },
+    {
+      "file": "remove_shopping_cart_24px.svg",
+      "source": "symbols/web/remove_shopping_cart/materialsymbolsrounded/remove_shopping_cart_24px.svg",
+      "sha256": "21108aedb6685af3d53d76d9fc1cf7461737f620591913659404467b228e1c6c"
+    },
+    {
+      "file": "schedule_24px.svg",
+      "source": "symbols/web/schedule/materialsymbolsrounded/schedule_24px.svg",
+      "sha256": "a0521ebc40eafb5a1c02dc3c966d8f342688fae78062b46ade248af94a161b28"
+    },
+    {
+      "file": "school_24px.svg",
+      "source": "symbols/web/school/materialsymbolsrounded/school_24px.svg",
+      "sha256": "4b19c6f8ffc399ca3f30fc230ab0e8b32eb7460a78a5ece4354a0f1a503266ee"
+    },
+    {
+      "file": "search_24px.svg",
+      "source": "symbols/web/search/materialsymbolsrounded/search_24px.svg",
+      "sha256": "8d12ac6ba27a23ccf0e57794c28481ce9c978efcb2f80ba6d2979ccdf238c993"
+    },
+    {
+      "file": "security_24px.svg",
+      "source": "symbols/web/security/materialsymbolsrounded/security_24px.svg",
+      "sha256": "30a0cddf9527bc5d93b3ec21cf08cdc90d28da2f5a21aa8e7f469c3edd8d2e98"
+    },
+    {
+      "file": "sell_24px.svg",
+      "source": "symbols/web/sell/materialsymbolsrounded/sell_24px.svg",
+      "sha256": "e777a0e748dfc929b56e13a65384b20f556c619316814153c0a4883b75703963"
+    },
+    {
+      "file": "send_24px.svg",
+      "source": "symbols/web/send/materialsymbolsrounded/send_24px.svg",
+      "sha256": "e31d6774dc5caee174d057253e10993cce89127dd33343e9cc1b0dbb478e8e9b"
+    },
+    {
+      "file": "settings_24px.svg",
+      "source": "symbols/web/settings/materialsymbolsrounded/settings_24px.svg",
+      "sha256": "6cd47de90647ece6b00922f497f8c4ea9c1649548cf15828d1df9d78d5bdf30d"
+    },
+    {
+      "file": "share_24px.svg",
+      "source": "symbols/web/share/materialsymbolsrounded/share_24px.svg",
+      "sha256": "a117c58801f1690ef8bc642fa9ce135d44f36c5c36e158f05891e462ff204e24"
+    },
+    {
+      "file": "shopping_cart_24px.svg",
+      "source": "symbols/web/shopping_cart/materialsymbolsrounded/shopping_cart_24px.svg",
+      "sha256": "aa70db8571dce433f335b79399c9a53225943b0bf42eac1c42d7982e3255bd91"
+    },
+    {
+      "file": "smartphone_24px.svg",
+      "source": "symbols/web/smartphone/materialsymbolsrounded/smartphone_24px.svg",
+      "sha256": "adce120934460969df08130c181f6f23012fe9577839032ffdefb1ad2f2519ee"
+    },
+    {
+      "file": "sports_esports_24px.svg",
+      "source": "symbols/web/sports_esports/materialsymbolsrounded/sports_esports_24px.svg",
+      "sha256": "b48be0c109f5285dbaea7224f973ddf0548080ebcc04b701dfa6fb942402fb71"
+    },
+    {
+      "file": "star_24px.svg",
+      "source": "symbols/web/star/materialsymbolsrounded/star_24px.svg",
+      "sha256": "c0bfa8bb656fa17290b2292100b07e1d9ff12fe7a6dbee8bac4b8e84ed08384c"
+    },
+    {
+      "file": "subscriptions_24px.svg",
+      "source": "symbols/web/subscriptions/materialsymbolsrounded/subscriptions_24px.svg",
+      "sha256": "ae1525b650addfad1fafccc2708339d37a3c1a3a23044358b1a0535a1b728d01"
+    },
+    {
+      "file": "support_agent_24px.svg",
+      "source": "symbols/web/support_agent/materialsymbolsrounded/support_agent_24px.svg",
+      "sha256": "b69a5a4327fa32a414acf4b994c0474b2ec165ba19aa62517e299994a6ac4331"
+    },
+    {
+      "file": "thumb_up_24px.svg",
+      "source": "symbols/web/thumb_up/materialsymbolsrounded/thumb_up_24px.svg",
+      "sha256": "e8e178bf12120f603cb488f387b3e02d4335e636da0ea9ccff523bb753ff18c2"
+    },
+    {
+      "file": "verified_user_24px.svg",
+      "source": "symbols/web/verified_user/materialsymbolsrounded/verified_user_24px.svg",
+      "sha256": "63d09054204b2fd762d716417819ac69e4f47b2dda76cbbaaa87a0b41faf1589"
+    },
+    {
+      "file": "visibility_24px.svg",
+      "source": "symbols/web/visibility/materialsymbolsrounded/visibility_24px.svg",
+      "sha256": "024cf2e18ddffaed7d0f9e6872f7a09a76cc81349414a3869ae47a1f412b30ce"
+    },
+    {
+      "file": "warning_24px.svg",
+      "source": "symbols/web/warning/materialsymbolsrounded/warning_24px.svg",
+      "sha256": "b6907a9a2d0f1bd6b57191c958c221a2c35cf105e880d04f2a7455791b7a9ea8"
+    },
+    {
+      "file": "workspace_premium_24px.svg",
+      "source": "symbols/web/workspace_premium/materialsymbolsrounded/workspace_premium_24px.svg",
+      "sha256": "9fcbaa495fb65d7338c6d789cc81295f21bb0b004f86d4e33419ec060e1f2a2f"
+    },
+    {
+      "file": "favorite_fill1_24px.svg",
+      "source": "symbols/web/favorite/materialsymbolsrounded/favorite_fill1_24px.svg",
+      "sha256": "279673095d422dc0ffc2352a92f48dcb063bc7da9680a4cf67329b9f3f256708"
+    },
+    {
+      "file": "star_fill1_24px.svg",
+      "source": "symbols/web/star/materialsymbolsrounded/star_fill1_24px.svg",
+      "sha256": "513a0f450ac62c6bdc6c6cb8701896ea4ac7a82121b9e19cc52596fd7ce3b5fc"
+    }
+  ]
+}

@@ -47,8 +47,8 @@ function Finance() {
       <PageHeader title="گزارش‌های مالی" subtitle="همه مبالغ از دفتر کل و سفارش‌های ثبت‌شده در سرور محاسبه می‌شوند." />
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi label="تراز آزمایشی دفتر کل" icon="shield" tone={ledger ? (balanced ? "brand" : "danger") : "ink"}
-          value={ledger ? (balanced ? "متوازن ✓" : toman(ledger.trial_balance)) : "…"} hint={ledger && !balanced ? "مغایرت! فوراً بررسی شود." : "جمع بدهکار = جمع بستانکار"} />
+        <Kpi label="تراز آزمایشی دفتر کل" icon="balance" tone={ledger ? (balanced ? "brand" : "danger") : "ink"}
+          value={ledger ? (balanced ? "متوازن" : toman(ledger.trial_balance)) : "…"} hint={ledger && !balanced ? "مغایرت! فوراً بررسی شود." : "جمع بدهکار = جمع بستانکار"} />
         {(ledger?.accounts || []).filter((a) => ["liability:wallet", "liability:orders_pending", "revenue:sales"].includes(a.account)).slice(0, 3).map((a) => (
           <Kpi key={a.account} label={ACCOUNT_FA[a.account] || a.account} icon="coin" tone={ACCOUNT_TONE[a.account.split(":")[0]] || "brand"} value={toman(a.account.startsWith("asset") ? String(-Number(a.balance)) : a.balance)} />
         ))}

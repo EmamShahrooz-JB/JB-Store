@@ -22,7 +22,7 @@ export default function ClubPage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-black">باشگاه مشتریان</h1>
       <div className={`relative overflow-hidden rounded-[2rem] bg-gradient-to-br ${TIER_STYLE[l.tier.code] || TIER_STYLE.normal} p-6 text-white shadow-[var(--shadow-lift)] md:p-8`}>
-        <svg viewBox="0 0 400 200" className="absolute inset-0 h-full w-full opacity-20" preserveAspectRatio="none" aria-hidden="true"><circle cx="30" cy="20" r="140" fill="white" /></svg>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_7%_10%,#ffffff33,transparent_60%)]" />
         <div className="relative flex flex-wrap items-end justify-between gap-6">
           <div>
             <div className="text-sm opacity-80">سطح فعلی</div>

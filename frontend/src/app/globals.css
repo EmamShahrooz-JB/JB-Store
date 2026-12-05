@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../lib/material-symbols.generated.css";
 
 /* Dark mode: <html class="dark"> (set before paint by the inline script in app/layout.tsx). */
 @custom-variant dark (&:where(.dark, .dark *));
@@ -222,7 +223,7 @@ body {
   &:focus { outline: none; background: var(--input-focus-bg, #fff); border-color: var(--color-brand-400); box-shadow: var(--input-focus-shadow, var(--shadow-pressed), 0 0 0 5px rgb(124 92 255 / 0.16)); }
 }
 textarea.input { height: auto; padding-block: 0.75rem; }
-select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b6796' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: left 0.9rem center; background-size: 1rem; padding-left: 2.4rem; }
+select.input { appearance: none; background-image: var(--jb-select-chevron); background-repeat: no-repeat; background-position: left 0.9rem center; background-size: 1rem; padding-left: 2.4rem; }
 @utility label { margin-bottom: 0.4rem; display: block; font-size: 0.875rem; font-weight: 600; color: var(--color-ink-700); }
 @utility chip {
   display: inline-flex; align-items: center; gap: 0.25rem; border-radius: 9999px;

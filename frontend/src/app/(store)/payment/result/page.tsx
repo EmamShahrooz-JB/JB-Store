@@ -132,7 +132,7 @@ function Shell({ tone, icon, title, subtitle, children }: { tone: Tone; icon: st
       <div className="card relative flex flex-col items-center overflow-hidden p-6 text-center md:p-9">
         <div className={`absolute -top-24 h-48 w-72 rounded-full blur-3xl ${glow}`} aria-hidden="true" />
         <span className={`relative grid h-20 w-20 place-items-center rounded-[1.75rem] bg-gradient-to-br text-white shadow-lg ${c} ${tone === "ok" ? "animate-pop" : tone === "wait" ? "animate-pulse" : ""}`}>
-          <Icon name={icon} className="h-10 w-10" strokeWidth={2.4} />
+          <Icon name={icon} className="h-10 w-10" />
         </span>
         <h1 className="relative mt-5 text-2xl font-black">{title}</h1>
         {subtitle && <p className="relative mb-6 mt-2 max-w-sm leading-8 text-ink-500">{subtitle}</p>}

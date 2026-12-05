@@ -132,7 +132,7 @@ export function CatalogBrowser({ category, locked, defaultSort = "newest", hideS
               {["", "4", "3", "2"].map((v) => (
                 <button key={v || "all"} onClick={() => setParam("min_rating", v || null)} aria-pressed={filters.min_rating === v}
                   className={`rounded-xl px-3 py-2 text-xs font-bold transition ${filters.min_rating === v ? "bg-sun-400 text-night-900 shadow-[inset_0_2px_3px_rgb(255_255_255/0.5)]" : "bg-ink-50 text-ink-600 hover:bg-sun-100"}`}>
-                  {v ? `${faDigits(v)} ★ به بالا` : "همه"}
+                  {v ? <>{faDigits(v)} <Icon name="star" filled className="inline-block h-3 w-3" /> به بالا</> : "همه"}
                 </button>
               ))}
             </div>

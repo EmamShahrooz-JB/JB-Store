@@ -2,7 +2,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { faDigits, toman } from "@/lib/format";
-import { Icon, hasIcon } from "./Icon";
+import { Icon } from "./Icon";
+import { categoryIcon } from "@/lib/category-icons";
 
 export function Spinner({ className = "h-5 w-5" }: { className?: string }) {
   return <span className={`inline-block animate-spin rounded-full border-[2.5px] border-current border-l-transparent ${className}`} role="status" aria-label="در حال بارگذاری" />;
@@ -143,9 +144,9 @@ export function CopyButton({ text, label = "کپی" }: { text: string; label?: s
   );
 }
 
-/** Category glyph: renders an SVG icon when `icon` is a known icon name, otherwise the raw text (emoji / letter). */
+/** Official category symbols, including legacy emoji records. */
 export function CatIcon({ icon, name, className = "h-7 w-7" }: { icon: string | null; name: string; className?: string }) {
-  return hasIcon(icon) ? <Icon name={icon as string} className={className} /> : <>{icon || name.charAt(0)}</>;
+  return <Icon name={categoryIcon(icon, name)} className={className} />;
 }
 
 /** Themed confirmation dialog (replaces the browser's native confirm()). Esc / backdrop click cancels. */

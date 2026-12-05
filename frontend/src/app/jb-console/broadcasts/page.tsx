@@ -12,7 +12,7 @@ type Broadcast = {
   channels: string[]; status: "queued" | "running" | "done" | "failed" | "cancelled"; total: number; sent: number; last_error: string | null;
   created_at: string; started_at: string | null; finished_at: string | null;
 };
-const CHANNELS: [string, string, string][] = [["inapp", "اعلان سایت", "bell"], ["telegram", "ربات تلگرام", "telegram"], ["bale", "ربات بله", "chat"], ["sms", "پیامک", "send"]];
+const CHANNELS: [string, string, string][] = [["inapp", "اعلان سایت", "bell"], ["telegram", "ربات تلگرام", "telegram"], ["bale", "ربات بله", "bale"], ["sms", "پیامک", "send"]];
 const STATUS: Record<Broadcast["status"], [string, string]> = {
   queued: ["در صف", "bg-sun-100 text-sun-700"], running: ["در حال ارسال", "bg-sky-50 text-sky-800"], done: ["ارسال شد", "bg-mint-100 text-mint-600"],
   failed: ["خطا", "bg-danger-50 text-danger-600"], cancelled: ["لغو شد", "bg-ink-100 text-ink-500"],
