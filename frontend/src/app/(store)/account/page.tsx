@@ -25,6 +25,7 @@ export default function Dashboard() {
         <h1 className="text-2xl font-black">سلام{user?.full_name ? `، ${user.full_name}` : ""}</h1>
         <p className="mt-1 text-sm text-ink-500">خلاصه حساب کاربری شما</p>
       </div>
+      {user && !user.email_verified && <Link href="/account/verify-email" className="flex items-center gap-3 rounded-2xl bg-brand-50 p-4 text-sm text-brand-700"><Icon name="check" className="h-5 w-5" />آدرس ایمیل خود را برای دریافت امن اعلان‌ها ثبت و تأیید کنید.</Link>}
       {needsName && (
         <Link href="/account/security" className="flex items-center gap-3 rounded-2xl bg-sun-100 p-4 text-sm text-ink-800">
           <Icon name="info" className="h-5 w-5 text-sun-600" /> نام خود را در بخش «امنیت و اتصال‌ها» تکمیل کنید.

@@ -57,6 +57,9 @@ async def transition(db: AsyncSession, order: Order, to: str, *, actor_type: str
         order.completed_at = now
     elif to == "cancelled":
         order.cancelled_at = now
+    if to in ("cancelled", "submitted_to_provider", "refund_pending"):
+        await notify(db, order.user_id, "order_status", "تغییر وضعیت سفارش",
+                     f"وضعیت سفارش {order.number}: {STATUS_FA.get(to, to)}", f"/account/orders/{order.number}", channels=("email",))
     await db.flush()
 
 
@@ -193,6 +196,13 @@ async def mark_paid(db: AsyncSession, order: Order, payment: Payment | None, act
     await jobs.enqueue(db, "fulfill_order", {"order_id": order.id}, unique_key=f"fulfill:{order.id}")
     await notify(db, order.user_id, "payment_success", "پرداخت موفق",
                  f"پرداخت سفارش {order.number} به مبلغ {fa_toman(order.total)} با موفقیت انجام شد.", f"/account/orders/{order.number}")
+
+    items = (await db.execute(select(OrderItem).where(OrderItem.order_id == order.id).order_by(OrderItem.id))).scalars().all()
+    lines = [f"فاکتور خرید سفارش {order.number}"]
+    lines += [f"{item.title} | تعداد: {item.quantity} | قیمت واحد: {fa_toman(item.unit_price)} | جمع: {fa_toman(item.line_total)}" for item in items]
+    lines += [f"مبلغ نهایی پرداخت‌شده: {fa_toman(order.total)}"]
+    await notify(db, order.user_id, "purchase_invoice", "فاکتور خرید جی‌بی استور", "\n".join(lines),
+                 f"/account/orders/{order.number}", channels=("email",))
 
 
 async def pay_with_wallet(db: AsyncSession, user: User, number: str) -> Order:

@@ -82,7 +82,7 @@ async def process_order(db: AsyncSession, order_id: int) -> None:
     if order.status == "paid":
         await orders.transition(db, order, "processing", actor_type="system", note="شروع پردازش")
         await notify(db, order.user_id, "order_processing", "سفارش در حال پردازش",
-                     f"سفارش {order.number} در حال پردازش است.", f"/account/orders/{order.number}", channels=("inapp",))
+                     f"سفارش {order.number} در حال پردازش است.", f"/account/orders/{order.number}", channels=("inapp", "email"))
     if order.status not in ("processing", "submitted_to_provider"):
         return
     order.fulfillment_attempts += 1
@@ -176,4 +176,4 @@ async def _notify_staff_manual(db: AsyncSession, order: Order) -> None:
     staff = (await db.execute(select(User.id).where(User.is_staff.is_(True), User.status == "active"))).scalars().all()
     for uid in staff:
         await notify(db, uid, "admin_manual_order", "سفارش نیازمند تحویل دستی",
-                     f"سفارش {order.number} شامل محصول با تحویل دستی است.", None, channels=("inapp", "telegram", "bale"))
+                     f"سفارش {order.number} شامل محصول با تحویل دستی است.", None, channels=("inapp", "telegram", "bale", "email"))

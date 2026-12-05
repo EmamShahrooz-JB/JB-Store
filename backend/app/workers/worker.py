@@ -22,6 +22,7 @@ from app.core.redis import get_redis
 from app.models import Job
 from app.services import engagement, fulfillment, jobs, marketing, notifications, orders, payments, provider_sync
 from app.services.common import utcnow
+from app.services import email_verification
 
 setup_logging()
 logger = logging.getLogger("worker")
@@ -35,6 +36,7 @@ HANDLERS = {
 
 PERIODIC = [  # (name, interval seconds)
     ("notifications", 5),
+    ("email_verifications", 5),
     ("payments_reconcile", 60),
     ("orders_expire", 60),
     ("provider_health", 600),
@@ -83,7 +85,9 @@ async def run_job() -> bool:
 
 async def periodic(name: str) -> None:
     async with SessionLocal() as db:
-        if name == "notifications":
+        if name == "email_verifications":
+            await email_verification.dispatch_pending(db)
+        elif name == "notifications":
             await notifications.dispatch_pending(db)
         elif name == "payments_reconcile":
             await payments.reconcile_pending(db)
@@ -141,6 +145,8 @@ async def job_loop() -> None:
 
 
 async def main() -> None:
+    from app.services.email_delivery import log_configuration
+    log_configuration()
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGTERM, signal.SIGINT):
         loop.add_signal_handler(sig, _stop.set)

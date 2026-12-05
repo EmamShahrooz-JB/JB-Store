@@ -6,7 +6,7 @@ import re
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _INSECURE = {"", "change-me", "changeme", "secret", "dev", "test"}
@@ -108,13 +108,16 @@ class Settings(BaseSettings):
     AI_BASE_URL: str = "https://api.openai.com/v1"
     AI_MODEL: str = "gpt-4o-mini"
 
-    # --- email ---
+    # --- Gmail SMTP; credentials only from server environment ---
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587
-    SMTP_USERNAME: str = ""
-    SMTP_PASSWORD: str = ""
+    SMTP_SECURE: bool = False  # False = STARTTLS on 587, NOT unencrypted SMTP.
+    SMTP_USER: str = Field(default="", validation_alias=AliasChoices("SMTP_USER", "SMTP_USERNAME"))
+    SMTP_PASS: SecretStr = Field(default="", validation_alias=AliasChoices("SMTP_PASS", "SMTP_PASSWORD"))
     SMTP_FROM: str = ""
     SMTP_STARTTLS: bool = True
+    SMTP_HOURLY_LIMIT: int = Field(default=30, ge=1, le=500)
+    SMTP_DAILY_LIMIT: int = Field(default=250, ge=1, le=500)
 
     # --- uploads / backup ---
     UPLOAD_DIR: str = "/data/uploads"
@@ -228,7 +231,8 @@ class Settings(BaseSettings):
 
     @property
     def email_enabled(self) -> bool:
-        return bool(self.SMTP_HOST and self.SMTP_FROM)
+        from app.services.email_delivery import configured
+        return configured()
 
     @model_validator(mode="after")
     def _validate(self) -> "Settings":

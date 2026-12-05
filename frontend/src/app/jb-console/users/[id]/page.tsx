@@ -10,7 +10,7 @@ import { api } from "@/lib/api";
 import { faDate, faDateTime, faDigits, toLatinDigits, toman } from "@/lib/format";
 
 type Detail = {
-  id: number; phone: string | null; full_name: string | null; email: string | null; is_staff: boolean; totp_enabled: boolean; status: string; created_at: string;
+  id: number; phone: string | null; full_name: string | null; email: string | null; email_verified: boolean; email_verified_at: string | null; is_staff: boolean; totp_enabled: boolean; status: string; created_at: string;
   roles: string[]; permissions: string[]; blocked_reason: string | null; last_login_at: string | null;
   identities: { platform: string; username: string | null; phone_verified: boolean }[];
   wallet: { balance: string; is_frozen: boolean }; loyalty: { points: number; lifetime_points: number; tier: string; tier_name?: string | null };
@@ -83,6 +83,7 @@ function UserDetail() {
         <Panel title="اطلاعات حساب">
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between"><dt className="text-ink-500">ایمیل</dt><dd className="ltr">{u.email || "—"}</dd></div>
+            <div className="flex justify-between"><dt className="text-ink-500">تأیید ایمیل</dt><dd>{u.email_verified ? `تأییدشده — ${faDateTime(u.email_verified_at)}` : "تأیید نشده"}</dd></div>
             <div className="flex justify-between"><dt className="text-ink-500">نقش‌ها</dt><dd>{u.roles.join("، ") || "مشتری"}</dd></div>
             {u.identities.map((i) => (
               <div key={i.platform} className="flex justify-between"><dt className="text-ink-500">{i.platform === "telegram" ? "تلگرام" : i.platform === "bale" ? "بله" : i.platform}</dt>

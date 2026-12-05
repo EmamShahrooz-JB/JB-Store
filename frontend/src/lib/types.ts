@@ -50,6 +50,7 @@ export type Order = {
 
 export type User = {
   id: number; phone: string | null; full_name: string | null; email: string | null; is_staff: boolean; totp_enabled: boolean; created_at: string;
+  email_verified: boolean; email_verified_at: string | null;
   status: string; roles: string[]; permissions: string[]; identities: { platform: string; username: string | null; phone_verified: boolean }[];
 };
 

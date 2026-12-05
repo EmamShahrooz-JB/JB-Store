@@ -21,6 +21,7 @@ class User(IdMixin, TimestampMixin, Base):
     phone: Mapped[str | None] = mapped_column(String(15), unique=True)
     full_name: Mapped[str | None] = mapped_column(String(120))
     email: Mapped[str | None] = mapped_column(String(255))
+    email_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     status: Mapped[str] = mapped_column(String(16), default="active", server_default="active")  # active|blocked|merged
     blocked_reason: Mapped[str | None] = mapped_column(Text)
     is_staff: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")

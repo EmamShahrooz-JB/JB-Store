@@ -9,6 +9,8 @@ from app.api.deps import CSRF_COOKIE, SESSION_COOKIE, Auth, client_ip, current_a
 from app.api.responses import ok
 from app.core.config import settings
 from app.core.crypto import random_token
+from app.core.errors import AppError, Forbidden
+from app.services import email_verification
 from app.core.database import get_db
 from app.models import UserSession
 from app.schemas import serializers as S
@@ -28,6 +30,7 @@ class OtpVerify(BaseModel):
     phone: str = Field(min_length=10, max_length=20)
     code: str = Field(min_length=4, max_length=8)
     referral_code: str | None = Field(default=None, max_length=24)
+    email: str | None = Field(default=None, max_length=255)
 
 
 class CodeIn(BaseModel):
@@ -63,16 +66,32 @@ async def otp_request(body: OtpRequest, request: Request, db: AsyncSession = Dep
 
 @router.post("/otp/verify", summary="ورود/ثبت‌نام با کد یکبار مصرف")
 async def otp_verify(body: OtpVerify, request: Request, response: Response, db: AsyncSession = Depends(get_db)):
+    email = email_verification.normalize_email(body.email) if body.email else None
     phone = await auth_service.verify_otp(body.phone, body.code)
     ref = body.referral_code or request.cookies.get("jb_ref")
     user, created = await auth_service.get_or_create_user_by_phone(db, phone, ref)
     await wallet.ensure_wallet(db, user.id)
     await loyalty.get_account(db, user.id)
     token = await auth_service.create_session(db, user, ip=client_ip(request), user_agent=request.headers.get("user-agent"))
+    if created and email:
+        await email_verification.set_email(db, user.id, email)
     await db.commit()
+    # Account/session are committed first; a delivery/config/Redis problem must never undo sign-up.
+    verification = None
+    if created and email:
+        try:
+            verification = await email_verification.request_verification(db, user.id, client_ip(request))
+            await db.commit()
+        except AppError as exc:
+            await db.rollback()
+            verification = {"status": "unavailable", "code": exc.code}
+        except Exception:
+            await db.rollback()
+            verification = {"status": "unavailable", "code": "email_queue_unavailable"}
+        await db.refresh(user)
     _set_cookies(request, response, token)
     mfa_required = user.is_staff and user.totp_enabled
-    return ok({"user": S.user(user, permissions_of(user)), "created": created, "mfa_required": mfa_required})
+    return ok({"user": S.user(user, permissions_of(user)), "created": created, "mfa_required": mfa_required, "email_verification": verification})
 
 
 @router.post("/logout")
@@ -120,3 +139,52 @@ async def mfa_verify(body: CodeIn, auth: Auth = Depends(current_auth), db: Async
     await auth_service.totp_verify_session(db, auth.user, auth.session, body.code)
     await db.commit()
     return ok()
+
+
+class EmailRequest(BaseModel):
+    email: str | None = Field(default=None, max_length=255)
+
+
+class EmailToken(BaseModel):
+    token: str = Field(min_length=1, max_length=128)
+
+
+@router.get("/email/status", summary="وضعیت تأیید ایمیل")
+async def email_status(auth: Auth = Depends(current_auth), db: AsyncSession = Depends(get_db)):
+    return ok(await email_verification.status(db, auth.user))
+
+
+@router.post("/email/request", summary="ثبت/ارسال مجدد ایمیل تأیید")
+async def email_request(body: EmailRequest, request: Request, auth: Auth = Depends(current_auth),
+                        db: AsyncSession = Depends(get_db)):
+    if auth.user.totp_enabled and not auth.session.mfa_passed:
+        raise Forbidden("ابتدا تأیید دومرحله‌ای را انجام دهید.", code="mfa_required")
+    if body.email is not None:
+        await email_verification.set_email(db, auth.user.id, body.email)
+    result = await email_verification.request_verification(db, auth.user.id, client_ip(request))
+    await db.commit()
+    return ok(result)
+
+
+@router.post("/email/confirm", summary="مصرف یک‌بارهٔ لینک تأیید ایمیل؛ بدون ورود خودکار")
+async def email_confirm(body: EmailToken, request: Request, db: AsyncSession = Depends(get_db)):
+    result = await email_verification.confirm(db, body.token, client_ip(request))
+    await db.commit()
+    return ok(result)
+
+
+class EmailCode(BaseModel):
+    code: str = Field(min_length=6, max_length=6, pattern=r"^[0-9]{6}$")
+
+
+@router.post("/email/confirm-code", summary="تأیید ایمیل با کد شش‌رقمی؛ بدون ایجاد نشست")
+async def email_confirm_code(body: EmailCode, request: Request, auth: Auth = Depends(current_auth),
+                             db: AsyncSession = Depends(get_db)):
+    if auth.user.totp_enabled and not auth.session.mfa_passed:
+        raise Forbidden("ابتدا تأیید دومرحله‌ای را انجام دهید.", code="mfa_required")
+    valid = await email_verification.confirm_code(db, auth.user.id, body.code, client_ip(request))
+    await db.commit()  # Failed attempts must survive error response.
+    if not valid:
+        from app.core.errors import ValidationFailed
+        raise ValidationFailed("کد معتبر نیست، منقضی یا قبلاً مصرف شده است.", code="email_code_invalid")
+    return ok({"status": "verified"})

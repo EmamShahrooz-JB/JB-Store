@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { PhoneChange } from "@/components/PhoneChange";
 import { useSession, useToast } from "@/components/providers";
@@ -65,6 +66,7 @@ export default function SecurityPage() {
         <PhoneChange />
         <div><label className="label" htmlFor="nm">نام و نام خانوادگی</label><input id="nm" className="input" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></div>
         <div><label className="label" htmlFor="em">ایمیل (برای دریافت اعلان‌ها)</label><input id="em" type="email" className="input ltr" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={200} /></div>
+        <div className="md:col-span-2 text-sm"><Link href="/account/verify-email" className="font-semibold text-brand-600">{user?.email_verified ? "ایمیل شما تأیید شده است؛ مدیریت ایمیل" : "تأیید ایمیل و ارسال مجدد لینک"}</Link><p className="mt-2 text-ink-500">تغییر ایمیل، تأیید قبلی و لینک‌های قدیمی را باطل می‌کند.</p></div>
         <div className="md:col-span-2"><button className="btn-primary" disabled={saving}>{saving ? <Spinner /> : "ذخیره"}</button></div>
       </form>
 

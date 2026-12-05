@@ -72,7 +72,7 @@ async def request_otp(db: AsyncSession, phone: str, ip: str) -> dict:
                 raise ValidationFailed(sms_error.user_message, code="sms_recipient_rejected")
             raise AppError(sms_error.user_message, code="sms_send_failed", status_code=502)
         if settings.APP_ENV in ("development", "test"):
-            logger.info("DEV OTP", extra={"extra_data": {"phone_tail": phone[-4:], "dev_code": code}})
+            logger.info("OTP delivery unavailable in development; code logging disabled")
             channel = "dev_log"
         else:
             await redis.delete(f"otp:{phone}")
@@ -140,6 +140,13 @@ async def create_session(db: AsyncSession, user: User, *, kind: str = "web", pla
     user.last_login_at = utcnow()
     await activity(db, user.id, f"login:{kind}", ip, user_agent)
     await db.flush()
+    # Shared web/bot session hook. Email queue failure must not deny a valid login.
+    try:
+        async with db.begin_nested():
+            from app.services.notifications import notify
+            await notify(db, user.id, "new_login", "ورود جدید به حساب", "ورود جدیدی به حساب شما انجام شد. اگر شما نبودید، نشست‌های فعال را بررسی و لغو کنید.", "/account/security", channels=("email",))
+    except Exception:
+        logger.warning("login notification queue unavailable")
     return raw
 
 

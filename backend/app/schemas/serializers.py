@@ -99,7 +99,8 @@ def wallet_tx(t: WalletTransaction) -> dict:
 
 
 def user(u: User, perms: set[str] | None = None) -> dict:
-    return {"id": u.id, "phone": u.phone, "full_name": u.full_name, "email": u.email, "is_staff": u.is_staff,
+    return {"id": u.id, "phone": u.phone, "full_name": u.full_name, "email": u.email, "email_verified": bool(u.email_verified_at),
+            "email_verified_at": dt(u.email_verified_at), "is_staff": u.is_staff,
             "totp_enabled": u.totp_enabled, "created_at": dt(u.created_at), "status": u.status,
             "roles": [r.code for r in u.roles], "permissions": sorted(perms or []),
             "identities": [{"platform": i.platform, "username": i.username, "phone_verified": bool(i.phone_verified_at)} for i in u.identities]}

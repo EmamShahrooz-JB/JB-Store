@@ -45,6 +45,7 @@ class Notification(IdMixin, CreatedMixin, Base):
     __tablename__ = "notifications"
     __table_args__ = (Index("ix_notifications_dispatch", "status", "next_attempt_at"), Index("ix_notifications_user", "user_id", "created_at"))
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    email_to: Mapped[str | None] = mapped_column(String(255))
     channel: Mapped[str] = mapped_column(String(16))  # inapp|telegram|bale|email|sms
     event: Mapped[str] = mapped_column(String(40))
     title: Mapped[str] = mapped_column(String(200))

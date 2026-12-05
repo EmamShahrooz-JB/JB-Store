@@ -12,6 +12,7 @@ from app.core.errors import Conflict, Forbidden, ValidationFailed
 from app.core.ratelimit import hit
 from app.models import User, UserActivity, UserIdentity
 from app.schemas import serializers as S
+from app.services import email_verification
 from app.services import auth as auth_service
 from app.services.audit import activity
 from app.services.notifications import notify
@@ -33,10 +34,12 @@ async def me(auth: Auth = Depends(current_auth)):
 
 @router.patch("/me")
 async def update_me(body: ProfileIn, auth: Auth = Depends(current_auth), db: AsyncSession = Depends(get_db)):
+    if "email" in body.model_fields_set:
+        if auth.user.totp_enabled and not auth.session.mfa_passed:
+            raise Forbidden("ابتدا تأیید دومرحله‌ای را انجام دهید.", code="mfa_required")
+        await email_verification.set_email(db, auth.user.id, body.email)
     if body.full_name is not None:
         auth.user.full_name = body.full_name.strip() or None
-    if body.email is not None:
-        auth.user.email = body.email.strip().lower() or None
     await db.commit()
     return ok(S.user(auth.user, permissions_of(auth.user)))
 

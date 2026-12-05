@@ -12,3 +12,5 @@ from app.models.engagement import ProductQuestion, ProductReview, StockAlert, Wi
 from app.models.content import BlogAuthor, BlogCategory, BlogPost  # noqa: F401
 from app.models.marketing import AnalyticsDaily, Brand, Broadcast, Campaign, RefundRequest  # noqa: F401
 from app.models.bots import BotConversation, BotCursor, BotInbox, BotReceipt  # noqa: F401
+
+from app.models.email_verification import EmailDeliveryReceipt, EmailVerification  # noqa: F401

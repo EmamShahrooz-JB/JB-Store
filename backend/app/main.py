@@ -37,6 +37,8 @@ logger = logging.getLogger("api")
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     os.makedirs(os.path.join(settings.UPLOAD_DIR, "products"), exist_ok=True)
+    from app.services.email_delivery import log_configuration
+    log_configuration()
     log_event(logger, "startup", env=settings.APP_ENV, zarinpal=settings.zarinpal_enabled, irmarket=settings.irmarket_enabled,
               sms=settings.sms_enabled, ai=settings.ai_enabled)
     yield

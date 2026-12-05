@@ -146,7 +146,7 @@ async def verify_payment(db: AsyncSession, payment: Payment) -> Payment:
         if payment.purpose == "order":
             await notify(db, payment.user_id, "payment_failed", "پرداخت ناموفق",
                          "پرداخت شما تأیید نشد. در صورت کسر وجه، مبلغ ظرف ۷۲ ساعت توسط بانک بازگردانده می‌شود.", None,
-                         channels=("inapp", "telegram", "bale"))
+                         channels=("inapp", "telegram", "bale", "email"))
     return payment
 
 

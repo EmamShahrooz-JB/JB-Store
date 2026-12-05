@@ -11,7 +11,7 @@ const NAV = [
   ["/account/coupons", "tag", "کدهای تخفیف"],
   ["/account/wishlist", "heart", "علاقه‌مندی‌ها"], ["/account/alerts", "bell", "اطلاع موجودی"],
   ["/account/tickets", "ticket", "پشتیبانی"], ["/account/notifications", "bell", "اعلان‌ها"], ["/account/club", "badge", "باشگاه مشتریان"],
-  ["/account/affiliate", "share", "همکاری در فروش"], ["/account/security", "shield", "امنیت و اتصال‌ها"],
+  ["/account/affiliate", "share", "همکاری در فروش"], ["/account/security", "shield", "امنیت و اتصال‌ها"], ["/account/verify-email", "check", "تأیید ایمیل"],
 ] as const;
 
 export function AccountShell({ children }: { children: React.ReactNode }) {

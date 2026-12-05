@@ -2,17 +2,14 @@
 from __future__ import annotations
 
 import logging
-import smtplib
-import asyncio
 from datetime import timedelta
-from email.message import EmailMessage
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.models import Notification, User, UserIdentity
-from app.services import messenger, sms
+from app.services import email_delivery, messenger, sms
 from app.services.common import utcnow
 
 logger = logging.getLogger("notifications")
@@ -32,9 +29,9 @@ async def notify(db: AsyncSession, user_id: int, event: str, title: str, body: s
                                 link=link, status="pending", next_attempt_at=now))
     if "email" in channels and settings.email_enabled:
         user = await db.get(User, user_id)
-        if user and user.email:
+        if user and user.email and user.email_verified_at:
             db.add(Notification(user_id=user_id, channel="email", event=event, title=title, body=body, link=link,
-                                status="pending", next_attempt_at=now))
+                                status="pending", next_attempt_at=now, email_to=user.email))
     # SMS costs credit per message: opt-in (SMS_NOTIFICATIONS_ENABLED) and only for whitelisted events
     if "sms" in channels and sms.notifications_available() and event in sms.notify_events():
         user = await db.get(User, user_id)
@@ -42,18 +39,6 @@ async def notify(db: AsyncSession, user_id: int, event: str, title: str, body: s
             db.add(Notification(user_id=user_id, channel="sms", event=event, title=title, body=body, link=link,
                                 status="pending", next_attempt_at=now))
     await db.flush()
-
-
-def _send_email_sync(to: str, subject: str, body: str) -> None:
-    msg = EmailMessage()
-    msg["From"], msg["To"], msg["Subject"] = settings.SMTP_FROM, to, subject
-    msg.set_content(body)
-    with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=20) as s:
-        if settings.SMTP_STARTTLS:
-            s.starttls()
-        if settings.SMTP_USERNAME:
-            s.login(settings.SMTP_USERNAME, settings.SMTP_PASSWORD)
-        s.send_message(msg)
 
 
 async def dispatch_pending(db: AsyncSession, limit: int = 50) -> int:
@@ -75,11 +60,21 @@ async def dispatch_pending(db: AsyncSession, limit: int = 50) -> int:
                     continue
                 await messenger.send_message(n.channel, ident.chat_id, text)
             elif n.channel == "email":
-                user = await db.get(User, n.user_id)
-                if not (settings.email_enabled and user and user.email):
+                # Hold the same user lock as set_email while validating/sending the snapshot destination.
+                user = (await db.execute(select(User).where(User.id == n.user_id).with_for_update(skip_locked=True)
+                                         .execution_options(populate_existing=True))).scalar_one_or_none()
+                if not user:
+                    n.attempts -= 1
+                    continue
+                if not (settings.email_enabled and user.status == "active" and user.email and user.email_verified_at):
                     n.status, n.last_error = "skipped", "email disabled"
                     continue
-                await asyncio.to_thread(_send_email_sync, user.email, n.title, text)
+                if n.email_to and n.email_to != user.email:
+                    n.status, n.last_error = "skipped", "email_changed"
+                    continue
+                from app.services.email_templates import render
+                plain, html = render(n.title, n.body, link=n.link)
+                await email_delivery.send(user.email, n.title, plain, html, delivery_key=f"notification:{n.id}")
             elif n.channel == "sms":
                 user = await db.get(User, n.user_id)
                 if not (user and user.phone and sms.notifications_available()):
@@ -98,10 +93,18 @@ async def dispatch_pending(db: AsyncSession, limit: int = 50) -> int:
                         continue
                     raise
             n.status, n.sent_at, n.last_error = "sent", utcnow(), None
+        except email_delivery.EmailDeliveryError as exc:
+            n.last_error = exc.code
+            if exc.uncertain:
+                n.status = "uncertain"
+            elif not exc.retryable or n.attempts >= MAX_ATTEMPTS:
+                n.status = "failed"
+            else:
+                n.next_attempt_at = utcnow() + timedelta(seconds=max(exc.retry_after, 30 * 2 ** n.attempts))
         except messenger.MessengerDisabled as exc:
             n.status, n.last_error = "skipped", str(exc)[:500]
         except Exception as exc:  # noqa: BLE001
-            n.last_error = str(exc)[:500]
+            n.last_error = "email_internal" if n.channel == "email" else str(exc)[:500]
             if n.attempts >= MAX_ATTEMPTS:
                 n.status = "failed"
             else:

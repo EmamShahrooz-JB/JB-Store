@@ -22,6 +22,7 @@ function LoginInner() {
   const next = safeNext(sp.get("next") || sp.get("callbackUrl"));
   const [step, setStep] = useState<"phone" | "code" | "mfa">("phone");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [ref, setRef] = useState(sp.get("ref") || "");
   useEffect(() => {
@@ -69,8 +70,8 @@ function LoginInner() {
     setError(null);
     setBusy(true);
     try {
-      const r = await api<{ user: User; mfa_required: boolean }>("/auth/otp/verify", {
-        body: { phone: toLatinDigits(phone), code: toLatinDigits(code), referral_code: ref || null },
+      const r = await api<{ user: User; mfa_required: boolean; created: boolean }>("/auth/otp/verify", {
+        body: { phone: toLatinDigits(phone), code: toLatinDigits(code), referral_code: ref || null, email: email.trim() || null },
       });
       if (r.mfa_required) {
         setStep("mfa");
@@ -79,7 +80,7 @@ function LoginInner() {
       }
       setUser(r.user);
       await refresh();
-      router.replace(next);
+      router.replace(r.created ? "/account/verify-email" : next);
     } catch (err) {
       setError((err as ApiError).message);
     } finally {
@@ -122,6 +123,9 @@ function LoginInner() {
             <p className="mt-2 text-sm leading-7 text-ink-500">{sp.get("mode") === "register"
               ? "شماره موبایل خود را وارد کنید؛ با تأیید کد یک‌بارمصرف، حساب شما بلافاصله ساخته می‌شود — بدون رمز عبور."
               : "شماره موبایل خود را وارد کنید."}</p>
+            <label className="label mt-5" htmlFor="signup-email">ایمیل (اختیاری؛ برای تکمیل حساب جدید)</label>
+            <input id="signup-email" type="email" autoComplete="email" className="input ltr" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} />
+            <p className="mt-2 text-xs leading-6 text-ink-500">پس از ساخت حساب، لینک تأیید به این نشانی ارسال می‌شود؛ در صورت آماده‌نبودن سرویس ایمیل، بعداً از حساب خود اقدام کنید. ایمیل حساب‌های موجود در این مرحله تغییر نمی‌کند.</p>
             <label className="label mt-6" htmlFor="phone">شماره موبایل</label>
             <input id="phone" className="input h-12 text-center text-lg tracking-widest ltr" inputMode="numeric" autoComplete="tel" placeholder="09xxxxxxxxx"
               value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={14} autoFocus required />
