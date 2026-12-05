@@ -28,7 +28,7 @@ log = logging.getLogger("bot")
 COMMANDS = [{"command": c, "description": d} for c, d in (
     ("start", "منوی اصلی فروشگاه"), ("store", "محصولات و جستجو"), ("cart", "سبد خرید و ثبت سفارش"),
     ("orders", "پیگیری سفارش و دریافت تحویل"), ("wallet", "کیف پول و تراکنش‌ها"),
-    ("tickets", "تیکت و پشتیبانی"), ("account", "حساب و اتصال به سایت"),
+    ("tickets", "تیکت و پشتیبانی"), ("account", "حساب و اتصال به سایت"), ("link", "اتصال با کد یکبارمصرف سایت"),
     ("admin", "مدیریت با احراز هویت دومرحله‌ای"), ("cancel", "لغو مرحلهٔ جاری"),
     ("logout", "خروج از نشست ربات"), ("help", "راهنما"))]
 
@@ -152,7 +152,12 @@ async def poll(platform, stop):
             async with SessionLocal() as db:
                 cursor = await db.get(BotCursor, platform)
                 offset = cursor.next_id if cursor else 0
-            updates = await messenger.call(platform, "getUpdates", {"offset": offset, "limit": 100, "timeout": settings.BOT_POLL_SECONDS, "allowed_updates": ["message", "callback_query"]}, timeout=settings.BOT_POLL_SECONDS + 15)
+            payload = {"offset": offset, "limit": 100, "timeout": settings.BOT_POLL_SECONDS}
+            if platform == "telegram":
+                payload["allowed_updates"] = ["message", "callback_query"]
+            # Bale documents only offset/limit/timeout. Ignore unsupported update
+            # kinds locally rather than assume Telegram-only parameters work.
+            updates = await messenger.call(platform, "getUpdates", payload, timeout=settings.BOT_POLL_SECONDS + 15)
             await ingest(platform, updates)
             await get_redis().set(f"bot:last_poll:{platform}", str(time.time()), ex=120)
             delay = 1

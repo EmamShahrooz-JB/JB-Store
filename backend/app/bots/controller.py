@@ -100,7 +100,13 @@ class Controller:
                     return
             self.home()
         elif command == "/help":
-            self.say("راهنما\n/store محصولات | /cart سبد | /orders سفارش و تحویل\n/wallet کیف پول | /tickets پشتیبانی | /account اتصال حساب\n/admin مدیریت با حساب کارمندی متصل و TOTP\n/logout خروج از نشست ربات | /cancel لغو فرم\nهیچ رمز یا کد بانکی را در ربات وارد نکنید؛ پرداخت بانکی فقط در صفحهٔ درگاه انجام می‌شود.")
+            self.say("راهنما\n/store محصولات | /cart سبد | /orders سفارش و تحویل\n/wallet کیف پول | /tickets پشتیبانی | /account اتصال حساب\n/admin مدیریت با حساب کارمندی متصل و TOTP\n/link اتصال حساب با کد سایت\n/logout خروج از نشست ربات | /cancel لغو فرم\nهیچ رمز یا کد بانکی را در ربات وارد نکنید؛ پرداخت بانکی فقط در صفحهٔ درگاه انجام می‌شود.")
+        elif command == "/link":
+            if " " in text and text.split(" ", 1)[1].strip():
+                await self.link(text.split(" ", 1)[1].strip())
+            else:
+                self.state["flow"] = {"kind": "link"}
+                self.say("کد اتصال یکبارمصرف را از بخش امنیت حساب سایت بگیرید و اینجا بفرستید.\n/cancel لغو")
         elif command == "/logout":
             if self.state.get("token"):
                 # Web's logout endpoint revokes the presented bearer session too.
@@ -210,6 +216,21 @@ class Controller:
             await self.action(["wallet"])
         elif name == "account":
             await self.account()
+        elif name == "sessions":
+            sessions = (await self.api.get("/auth/sessions"))["data"]
+            rows = []
+            lines = ["نشست‌های فعال حساب"]
+            for session in sessions:
+                label = f"{session['kind']} | {session.get('platform') or 'وب'}"
+                lines.append(f"\n{label}\nورود: {session['created_at']}\nآخرین فعالیت: {session.get('last_seen_at') or '—'}")
+                if not session.get("current"):
+                    rows.append([("بستن " + label, ["session_revoke_preview", session["id"]])])
+            self.say("\n".join(lines), rows + [[("حساب", ["account"])]])
+        elif name == "session_revoke_preview":
+            self.say("نشست انتخاب‌شده بسته شود؟ این کار اتصال هویت پیام‌رسان یا حساب را حذف نمی‌کند.", [[("تأیید بستن نشست", ["session_revoke", args[0]])], [("بازگشت", ["sessions"])]])
+        elif name == "session_revoke":
+            await self.api.request("DELETE", f"/api/v1/auth/sessions/{int(args[0])}")
+            await self.action(["sessions"])
         elif name == "contact_request":
             self.say("شمارهٔ خودتان را با دکمهٔ زیر ارسال کنید.", markup={"keyboard": [[{"text": "ارسال شمارهٔ خودم", "request_contact": True}]], "resize_keyboard": True, "one_time_keyboard": True})
         elif name == "tickets":
@@ -331,7 +352,7 @@ class Controller:
 
     async def account(self):
         user = (await self.api.get("/users/me"))["data"]
-        self.say(f"حساب کاربری\nنام: {user.get('full_name') or 'ثبت نشده'}\nشماره: {user.get('phone') or 'تأیید نشده'}\nشناسهٔ حساب فروشگاه: {user['id']}\nبرای یکپارچه‌سازی با حساب سایت، کد اتصال یکبارمصرف را از بخش حساب سایت بگیرید و اینجا وارد کنید.", [[("وارد کردن کد اتصال", ["ask", "link", "کد اتصال یکبارمصرف سایت را بفرستید."])], [("تأیید شمارهٔ خودم", ["contact_request"])], [("منو", ["home"])]])
+        self.say(f"حساب کاربری\nنام: {user.get('full_name') or 'ثبت نشده'}\nشماره: {user.get('phone') or 'تأیید نشده'}\nشناسهٔ حساب فروشگاه: {user['id']}\nبرای یکپارچه‌سازی با حساب سایت، کد اتصال یکبارمصرف را از بخش حساب سایت بگیرید و اینجا وارد کنید.", [[("وارد کردن کد اتصال", ["ask", "link", "کد اتصال یکبارمصرف سایت را بفرستید."])], [("تأیید شمارهٔ خودم", ["contact_request"])], [("نشست‌های فعال حساب", ["sessions"])], [("منو", ["home"])]])
 
     async def link(self, code):
         await self.api.post("/bot/link", json_body={"external_id": self.external_id, "code": code})

@@ -354,3 +354,35 @@ async def test_durable_worker_reply_retry_does_not_rerun_business(monkeypatch):
     async with SessionLocal() as db:
         row = await db.get(BotInbox, ("bale", uid))
         assert row.status == "done" and row.payload_enc is None
+
+
+@pytest.mark.parametrize("platform", ["telegram", "bale"])
+async def test_link_command_matches_existing_website_instructions(client, platform):
+    user, headers = await make_user()
+    code = (await client.post("/api/v1/users/me/link-code", headers=headers)).json()["data"]["code"]
+    external = str(uuid.uuid4().int % 10**12)
+    c = Controller(platform, uuid.uuid4().int % 10**14, external, external, {})
+    await c.handle({"message": {"from": {"id": int(external)}, "chat": {"id": int(external), "type": "private"}, "text": "/link " + code}})
+    assert "token" not in c.state
+    async with SessionLocal() as db:
+        identity = await db.scalar(select(UserIdentity).where(UserIdentity.platform == platform, UserIdentity.external_id == external))
+        assert identity.user_id == user.id
+    await c.ensure_session({"id": int(external)})
+    assert (await c.api.get("/users/me"))["data"]["id"] == user.id
+
+
+async def test_account_can_list_and_revoke_own_sessions(client):
+    user, headers = await make_user()
+    token = headers["Authorization"].split(" ", 1)[1]
+    c = Controller("telegram", uuid.uuid4().int % 10**14, "12345", "12345", {"token": token})
+    await c.action(["sessions"])
+    assert "نشست‌های فعال" in c.outbox[0]["text"]
+    another = await client.post("/api/v1/bot/session", headers=internal("bale"), json={"external_id": str(uuid.uuid4().int % 10**12)})
+    other_token = another.json()["data"]["token"]
+    async with SessionLocal() as db:
+        from app.core.crypto import hmac_hash
+        other_session = await db.scalar(select(UserSession).where(UserSession.token_hash == hmac_hash(other_token)))
+    await c.action(["session_revoke", other_session.id])
+    async with SessionLocal() as db:
+        unchanged = await db.get(UserSession, other_session.id)
+        assert unchanged.revoked_at is None
