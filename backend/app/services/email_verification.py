@@ -57,7 +57,7 @@ async def set_email(db: AsyncSession, user_id: int, value: str | None) -> User:
 
 async def request_verification(db: AsyncSession, user_id: int, ip: str) -> dict:
     if not email_delivery.configured():
-        raise FeatureDisabled("ارسال ایمیل هنوز فعال نشده است. پس از تکمیل تنظیمات Gmail SMTP دوباره تلاش کنید.",
+        raise FeatureDisabled("ارسال ایمیل هنوز فعال نشده است. مدیر سایت باید تنظیمات SMTP را تکمیل کند.",
                               code="email_not_configured")
     user = await lock_user(db, user_id)
     if not user.email:
@@ -119,8 +119,14 @@ async def confirm(db: AsyncSession, token: str, ip: str) -> dict:
 
 def message(token: str, code: str | None = None) -> tuple[str, str]:
     from app.services.email_templates import render
-    return render("تأیید آدرس ایمیل", "برای تأیید ایمیل، از کد شش‌رقمی در حساب کاربری یا لینک زیر استفاده کنید. اعتبار: ۳۰ دقیقه؛ یک‌بارمصرف. اگر درخواست از شما نیست، پیام را نادیده بگیرید.",
-                  link="/verify-email#token=" + token, code=code)
+    return render(
+        "ایمیل خود را تأیید کنید",
+        "برای فعال‌سازی حسابتان در جی‌بی استور، کد شش‌رقمی زیر را وارد کنید یا روی دکمهٔ تأیید بزنید.",
+        link="/verify-email#token=" + token,
+        code=code,
+        expires_minutes=TTL_SECONDS // 60,
+        preheader=(f"کد تأیید شما {code} است — یک‌بارمصرف" if code else None),
+    )
 
 
 async def _welcome(db: AsyncSession, user: User) -> None:

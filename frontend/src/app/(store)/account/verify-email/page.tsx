@@ -71,7 +71,7 @@ export default function VerifyEmailAccount() {
       <h1 className="text-2xl font-black">تأیید آدرس ایمیل</h1>
       <p className="mt-3 text-sm leading-8 text-ink-500">برای اطمینان از اینکه اعلان‌ها فقط به صاحب ایمیل می‌رسند، نشانی خود را با کد شش‌رقمی یا لینک یک‌بارمصرف تأیید کنید. این کار جایگزین کد ورود موبایل نیست.</p>
       {data?.verified && <p role="status" className="mt-5 rounded-2xl bg-brand-50 p-4 text-sm text-brand-700">ایمیل شما تأیید شده است: <b dir="ltr" className="break-all">{data.email}</b></p>}
-      {data && !data.sending_enabled && <p role="status" className="mt-5 rounded-2xl bg-sun-100 p-4 text-sm leading-7 text-ink-800">ارسال ایمیل هنوز فعال نشده است. مدیر سایت باید تنظیمات Gmail SMTP را تکمیل کند. ورود و سایر امکانات حساب شما برقرار است.</p>}
+      {data && !data.sending_enabled && <p role="status" className="mt-5 rounded-2xl bg-sun-100 p-4 text-sm leading-7 text-ink-800">ارسال ایمیل هنوز فعال نشده است. مدیر سایت باید تنظیمات ارسال ایمیل را تکمیل کند. ورود و سایر امکانات حساب شما برقرار است.</p>}
       {data && !data.verified && <p role="status" className="mt-5 text-sm leading-7 text-ink-500">{STATES[data.status] || "برای ادامه، ایمیل تأیید جدید درخواست کنید."}</p>}
       <form onSubmit={send} className="mt-6 space-y-4">
         <div><label htmlFor="verification-email" className="label">آدرس ایمیل</label><input id="verification-email" type="email" autoComplete="email" className="input ltr" required value={email} maxLength={255} onChange={e => setEmail(e.target.value)} /></div>
