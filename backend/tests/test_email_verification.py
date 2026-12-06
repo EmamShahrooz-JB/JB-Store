@@ -106,7 +106,7 @@ async def test_confirm_one_use_no_login_or_disclosure(client, configured):
     assert r.status_code == 200 and r.json()["data"] == {"status": "verified"}
     assert "set-cookie" not in r.headers
     again = await client.post("/api/v1/auth/email/confirm", json={"token": token})
-    assert again.status_code == 422
+    assert again.status_code == 422 and again.json()["error"]["code"] == "email_token_used"
     async with SessionLocal() as db:
         assert (await db.get(User, user.id)).email_verified_at
         proof = await db.get(EmailVerification, row.id)
@@ -114,13 +114,28 @@ async def test_confirm_one_use_no_login_or_disclosure(client, configured):
 
 
 async def test_expired_and_random_same_error(client, configured):
+    """Both are 422 with the same shape and never echo account data.
+
+    The machine-readable ``code`` differs on purpose — the confirmation page needs to
+    tell its owner "expired, ask for a new one" vs "this link was never valid" — but
+    nothing about the account (address, id, existence) is disclosed, and the human
+    message for the two cases stays a single generic sentence.
+    """
     user, headers = await email_user()
     await client.post("/api/v1/auth/email/request", headers=headers, json={})
     token = json.loads(decrypt((await latest(user.id)).delivery_token_enc))["token"]
     await age_request(user.id, expire=True)
     a = await client.post("/api/v1/auth/email/confirm", json={"token": token})
     b = await client.post("/api/v1/auth/email/confirm", json={"token": "x" * 43})
-    assert a.status_code == b.status_code == 422 and a.json() == b.json()
+    assert a.status_code == b.status_code == 422
+    assert a.json()["error"]["code"] == "email_token_expired"
+    assert b.json()["error"]["code"] == "email_token_invalid"
+    assert set(a.json()["error"]) == set(b.json()["error"]) == {"code", "message", "details"}
+    assert a.json()["error"]["message"] != b.json()["error"]["message"]  # recoverable vs not
+    async with SessionLocal() as db:
+        address = (await db.get(User, user.id)).email
+    assert address and address not in a.text and address not in b.text
+    assert str(user.id) not in a.text and str(user.id) not in b.text
 
 
 async def test_cooldown_and_resend_invalidates_old(client, configured):

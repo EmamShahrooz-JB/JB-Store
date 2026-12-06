@@ -92,9 +92,17 @@ async def request_verification(db: AsyncSession, user_id: int, ip: str) -> dict:
 
 
 async def confirm(db: AsyncSession, token: str, ip: str) -> dict:
+    """Consume a link token exactly once.
+
+    The three failure codes exist so the page can tell the owner what happened
+    ("expired" and "already used" are recoverable, "invalid" is not). They reveal
+    nothing about an account: no address, no id, no existence of a user — only the
+    state of the opaque token the caller already holds.
+    """
     await hit("email-confirm:ip:" + hmac_hash(ip), 30, 600, strict=True)
-    invalid = ValidationFailed("لینک تأیید معتبر نیست، منقضی شده یا قبلاً استفاده شده است. ایمیل جدید درخواست کنید.",
-                               code="email_token_invalid")
+    invalid = ValidationFailed(
+        "این لینک تأیید معتبر نیست. اگر ایمیل تأیید را دریافت کرده‌اید، لینک جدید درخواست کنید.",
+        code="email_token_invalid")
     if not TOKEN_RE.fullmatch(token):
         raise invalid
     digest = hmac_hash("email-verification:" + token)
@@ -105,8 +113,15 @@ async def confirm(db: AsyncSession, token: str, ip: str) -> dict:
     user = await lock_user(db, found.user_id)
     row = (await db.execute(select(EmailVerification).where(EmailVerification.id == found.id)
                             .with_for_update().execution_options(populate_existing=True))).scalar_one()
-    if (row.used_at or row.status in ("cancelled", "expired", "locked") or row.expires_at <= utcnow() or
-            user.email != row.email or user.status != "active"):
+    if row.used_at or row.status == "verified":
+        raise ValidationFailed("این لینک قبلاً استفاده شده است و دیگر معتبر نیست.",
+                               code="email_token_used")
+    if row.status == "expired" or row.expires_at <= utcnow():
+        raise ValidationFailed("اعتبار این لینک تأیید تمام شده است. لینک تازه درخواست کنید.",
+                               code="email_token_expired")
+    # Cancelled/locked rows and rows for a different address are indistinguishable
+    # from an unknown token: saying more would confirm that an address once existed.
+    if row.status in ("cancelled", "locked") or user.email != row.email or user.status != "active":
         raise invalid
     now = utcnow()
     row.used_at, row.delivery_token_enc, row.status = now, None, "verified"
@@ -117,16 +132,11 @@ async def confirm(db: AsyncSession, token: str, ip: str) -> dict:
     return {"status": "verified"}  # No personal data or auth/session credentials returned.
 
 
-def message(token: str, code: str | None = None) -> tuple[str, str]:
-    from app.services.email_templates import render
-    return render(
-        "ایمیل خود را تأیید کنید",
-        "برای فعال‌سازی حسابتان در جی‌بی استور، کد شش‌رقمی زیر را وارد کنید یا روی دکمهٔ تأیید بزنید.",
-        link="/verify-email#token=" + token,
-        code=code,
-        expires_minutes=TTL_SECONDS // 60,
-        preheader=(f"کد تأیید شما {code} است — یک‌بارمصرف" if code else None),
-    )
+def message(token: str, code: str | None = None, email: str | None = None) -> tuple[str, str]:
+    """Verification mail: one action (confirm this address), nothing else to click."""
+    from app.services.email_templates import verification
+    return verification(code, link="/verify-email#token=" + token,
+                        expires_minutes=TTL_SECONDS // 60, email=email)
 
 
 async def _welcome(db: AsyncSession, user: User) -> None:
@@ -194,9 +204,9 @@ async def dispatch_pending(db: AsyncSession, limit: int = 1) -> int:
             material = decrypt(row.delivery_token_enc)
             if material.startswith("{"):
                 payload = json.loads(material)
-                text, html = message(payload["token"], payload["code"])
+                text, html = message(payload["token"], payload["code"], row.email)
             else:  # Previously queued link-only proofs remain deliverable.
-                text, html = message(material)
+                text, html = message(material, email=row.email)
             row.provider_message_id = await email_delivery.send(row.email, "تأیید ایمیل حساب جی‌بی استور", text, html, delivery_key=f"verification:{row.id}")
             row.status, row.sent_at, row.last_error, row.delivery_token_enc = "sent", utcnow(), None, None
             dispatched += 1
@@ -219,6 +229,8 @@ async def status(db: AsyncSession, user: User) -> dict:
     state = "verified" if user.email_verified_at else "not_requested"
     if row and not user.email_verified_at and row.email == user.email:
         state = "expired" if row.expires_at <= utcnow() else row.status
+    expires_at = row.expires_at.isoformat() if row and state not in ("verified", "expired") else None
     return {"email": user.email, "verified": bool(user.email_verified_at),
             "verified_at": user.email_verified_at.isoformat() if user.email_verified_at else None,
-            "sending_enabled": email_delivery.configured(), "status": state, "retry_after": retry}
+            "sending_enabled": email_delivery.configured(), "status": state, "retry_after": retry,
+            "expires_at": expires_at, "cooldown_seconds": COOLDOWN_SECONDS}

@@ -9,7 +9,7 @@ import asyncio
 import json
 
 from app.services import email_delivery
-from app.services.email_templates import render
+from app.services.email_templates import notice
 
 
 async def run(args) -> int:
@@ -22,7 +22,10 @@ async def run(args) -> int:
         result = {"ok": True, "transport": email_delivery.mail_transport(),
                   "authenticated_tls": True, "smtp_accepted": False, "inbox_confirmed": False}
         if args.send_test:
-            text, html = render("آزمایش ایمیل جی‌بی استور", "این ایمیل آزمایشی به درخواست مدیر سایت ارسال شده است. برای تأیید دریافت، صندوق ورودی و پوشهٔ هرزنامه را بررسی کنید.", link="/account/verify-email")
+            text, html = notice(
+                "آزمایش ارسال ایمیل جی‌بی استور",
+                "این پیام آزمایشی به درخواست مدیر سایت ارسال شده است و نیازی به اقدام ندارد. "
+                "اگر آن را دریافت کرده‌اید، مسیر ارسال ایمیل فروشگاه درست کار می‌کند.")
             await email_delivery.send(args.to, "آزمایش ارسال ایمیل جی‌بی استور", text, html, delivery_key="operator-test:" + args.delivery_key)
             result["smtp_accepted"] = True
         print(json.dumps(result, ensure_ascii=False))

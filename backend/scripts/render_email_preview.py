@@ -23,27 +23,28 @@ from app.services import email_templates  # noqa: E402
 OUT = pathlib.Path(__file__).resolve().parents[3] / "email-previews"
 
 CASES = {
-    "verify-code": dict(
-        title="ایمیل خود را تأیید کنید",
-        body="سلام 👋\nبرای فعال‌سازی حسابتان در جی‌بی استور، کد زیر را در صفحهٔ تأیید وارد کنید.",
-        link="/account/verify-email#token=PREVIEW",
-        code="482915",
-        expires_minutes=30,
-        preheader="کد تأیید شما ۴۸۲۹۱۵ است — تا ۳۰ دقیقه معتبر است.",
-    ),
-    "verify-code-no-link": dict(
-        title="کد ورود شما",
-        body="کد یک‌بارمصرف ورود به حساب:",
-        code="731064",
-        expires_minutes=10,
-    ),
+    "verification": lambda: email_templates.verification(
+        "482915", link="/verify-email#token=" + "P" * 43, expires_minutes=30,
+        email="buyer@example.com"),
+    "verification-no-code": lambda: email_templates.verification(
+        None, link="/verify-email#token=" + "P" * 43, expires_minutes=30),
+    "notification-order": lambda: email_templates.notice(
+        "سفارش شما ارسال شد", "کد رهگیری پستی: ۲۴۵۰۷۸۹۰۱۱۲۳\nمبلغ: ۱٫۲۵۰٫۰۰۰ تومان",
+        link="/account/orders/1284", event="order_status"),
+    "notification-no-link": lambda: email_templates.notice(
+        "به جی‌بی استور خوش آمدید",
+        "ایمیل شما تأیید شد. از حساب خود می‌توانید سفارش‌ها، پرداخت‌ها و تنظیمات امنیتی را مدیریت کنید."),
+    "operator-test": lambda: email_templates.notice(
+        "آزمایش ارسال ایمیل جی‌بی استور",
+        "این پیام آزمایشی به درخواست مدیر سایت ارسال شده است و نیازی به اقدام ندارد. "
+        "اگر آن را دریافت کرده‌اید، مسیر ارسال ایمیل فروشگاه درست کار می‌کند."),
 }
 
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
-    for name, kwargs in CASES.items():
-        text, html = email_templates.render(**kwargs)
+    for name, build in CASES.items():
+        text, html = build()
         (OUT / f"{name}.html").write_text(html, encoding="utf-8")
         (OUT / f"{name}.txt").write_text(text, encoding="utf-8")
         print(f"{name:<20} html={len(html):>6} bytes   text={len(text):>4} bytes")

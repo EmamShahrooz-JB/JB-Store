@@ -72,8 +72,8 @@ async def dispatch_pending(db: AsyncSession, limit: int = 50) -> int:
                 if n.email_to and n.email_to != user.email:
                     n.status, n.last_error = "skipped", "email_changed"
                     continue
-                from app.services.email_templates import render
-                plain, html = render(n.title, n.body, link=n.link)
+                from app.services.email_templates import notice
+                plain, html = notice(n.title, n.body, link=n.link, event=n.event)
                 await email_delivery.send(user.email, n.title, plain, html, delivery_key=f"notification:{n.id}")
             elif n.channel == "sms":
                 user = await db.get(User, n.user_id)
