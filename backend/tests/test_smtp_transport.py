@@ -1,4 +1,5 @@
-"""SMTP transport is mocked; DB/Redis/API are real isolated test instances. Not a live-send claim."""
+"""SMTP transport (provider-neutral) is mocked; DB/Redis/API are real isolated test instances.
+Not a live-send claim: a real relay/MTA round-trip is verified out of band by tools/verify_smtp_transport.py."""
 import asyncio
 import json
 import smtplib
@@ -23,7 +24,7 @@ from tests.conftest import make_user
 @pytest.fixture
 def smtp(monkeypatch):
     sender = 'sender+' + uuid.uuid4().hex + '@example.com'
-    for key, value in dict(SMTP_HOST='smtp.gmail.com', SMTP_PORT=587, SMTP_SECURE=False,
+    for key, value in dict(SMTP_HOST='mail.example.com', SMTP_PORT=587, SMTP_SECURE=False,
                            SMTP_STARTTLS=True, SMTP_USER=sender, SMTP_FROM='JB Store <' + sender + '>',
                            SMTP_PASS=SecretStr('test-only-password'), SITE_URL='https://shop.example.com').items():
         monkeypatch.setattr(settings, key, value)
@@ -257,3 +258,99 @@ async def test_new_login_shared_session_hook(smtp):
         await db.commit()
         rows = (await db.execute(select(Notification).where(Notification.user_id == user.id, Notification.channel == 'email', Notification.event == 'new_login'))).scalars().all()
         assert len(rows) == 2
+
+
+# ------------------------------------------------------------------ provider-neutral configuration
+# These are pure configuration checks (no DB/Redis), so they also run in environments
+# where only the SMTP layer is exercised.
+
+@pytest.fixture
+def neutral(monkeypatch):
+    for key, value in dict(SMTP_HOST='mail.example.com', SMTP_PORT=587, SMTP_SECURE=False, SMTP_STARTTLS=True,
+                           SMTP_USER='relay-user@relay.example.net', SMTP_PASS=SecretStr('test-only-password'),
+                           SMTP_FROM='JB Store <noreply@shop.example.com>', SMTP_FROM_DOMAINS='', SMTP_HELO_HOSTNAME='',
+                           SITE_URL='https://shop.example.com').items():
+        monkeypatch.setattr(settings, key, value)
+
+
+def test_custom_from_domain_requires_allow_list(neutral):
+    # From on a different domain than the relay account is refused unless named explicitly.
+    assert 'SMTP_FROM domain must be one of SMTP_FROM_DOMAINS' in delivery.config_problems()
+
+
+def test_custom_from_domain_allowed(neutral, monkeypatch):
+    monkeypatch.setattr(settings, 'SMTP_FROM_DOMAINS', 'shop.example.com')
+    assert delivery.config_problems() == []
+    assert delivery.sender_address() == 'shop.example.com'
+
+
+def test_other_domains_stay_blocked(neutral, monkeypatch):
+    monkeypatch.setattr(settings, 'SMTP_FROM_DOMAINS', 'shop.example.com')
+    monkeypatch.setattr(settings, 'SMTP_FROM', 'JB Store <noreply@evil.example.org>')
+    assert delivery.config_problems()
+
+
+@pytest.mark.parametrize('port,secure,starttls,ok', [
+    (465, True, False, True),
+    (465, False, True, False),      # implicit-TLS port without implicit TLS
+    (587, True, True, False),       # STARTTLS port with implicit TLS
+    (587, False, False, False),     # plaintext
+    (2525, False, True, True),
+    (25, False, True, False),       # direct-to-MX outbound is deliberately unavailable
+    (1025, False, True, False),
+])
+def test_port_and_tls_policy(neutral, monkeypatch, port, secure, starttls, ok):
+    monkeypatch.setattr(settings, 'SMTP_FROM_DOMAINS', 'shop.example.com')
+    monkeypatch.setattr(settings, 'SMTP_PORT', port)
+    monkeypatch.setattr(settings, 'SMTP_SECURE', secure)
+    monkeypatch.setattr(settings, 'SMTP_STARTTLS', starttls)
+    assert (delivery.config_problems() == []) is ok
+
+
+def test_helo_hostname_validated(neutral, monkeypatch):
+    monkeypatch.setattr(settings, 'SMTP_FROM_DOMAINS', 'shop.example.com')
+    monkeypatch.setattr(settings, 'SMTP_HELO_HOSTNAME', 'mail.shop.example.com')
+    assert delivery.config_problems() == []
+    monkeypatch.setattr(settings, 'SMTP_HELO_HOSTNAME', 'not a hostname')
+    assert delivery.config_problems() == ['SMTP_HELO_HOSTNAME is not a valid hostname']
+
+
+async def test_implicit_tls_uses_smtp_ssl(neutral, monkeypatch):
+    monkeypatch.setattr(settings, 'SMTP_FROM_DOMAINS', 'shop.example.com')
+    monkeypatch.setattr(settings, 'SMTP_PORT', 465)
+    monkeypatch.setattr(settings, 'SMTP_SECURE', True)
+    calls = []
+
+    class SSL:
+        def __init__(self, host, port, timeout, context):
+            calls.append(('ssl', host, port))
+            assert context.verify_mode == ssl.CERT_REQUIRED and context.check_hostname
+
+        def ehlo(self):
+            calls.append(('ehlo',))
+
+        def has_extn(self, name):
+            return True
+
+        def login(self, user, password):
+            calls.append(('login', user))
+
+        def mail(self, sender):
+            return 250, b'ok'
+
+        def rcpt(self, recipient):
+            return 250, b'ok'
+
+        def data(self, wire):
+            calls.append(('data',))
+            return 250, b'accepted'
+
+        def quit(self):
+            pass
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(delivery.smtplib, 'SMTP_SSL', SSL)
+    assert await delivery.check_connection() == 'smtp_authenticated'
+    assert ('ssl', 'mail.example.com', 465) in calls and ('login', 'relay-user@relay.example.net') in calls

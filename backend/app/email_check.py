@@ -1,4 +1,4 @@
-"""Operator-only Gmail check. No HTTP send endpoint, CLI secret flags, or secret output.
+"""Operator-only SMTP check. No HTTP send endpoint, CLI secret flags, or secret output.
 Run from backend after migrations, with the same private environment as the worker:
   python -m app.email_check
   python -m app.email_check --send-test --to YOUR_AUTHORISED_ADDRESS --delivery-key UNIQUE_TEST_ID
@@ -19,10 +19,11 @@ async def run(args) -> int:
         return 2
     try:
         await email_delivery.check_connection()
-        result = {"ok": True, "authenticated_tls": True, "smtp_accepted": False, "inbox_confirmed": False}
+        result = {"ok": True, "transport": email_delivery.mail_transport(),
+                  "authenticated_tls": True, "smtp_accepted": False, "inbox_confirmed": False}
         if args.send_test:
             text, html = render("آزمایش ایمیل جی‌بی استور", "این ایمیل آزمایشی به درخواست مدیر سایت ارسال شده است. برای تأیید دریافت، صندوق ورودی و پوشهٔ هرزنامه را بررسی کنید.", link="/account/verify-email")
-            await email_delivery.send(args.to, "آزمایش Gmail SMTP جی‌بی استور", text, html, delivery_key="operator-test:" + args.delivery_key)
+            await email_delivery.send(args.to, "آزمایش ارسال ایمیل جی‌بی استور", text, html, delivery_key="operator-test:" + args.delivery_key)
             result["smtp_accepted"] = True
         print(json.dumps(result, ensure_ascii=False))
         return 0

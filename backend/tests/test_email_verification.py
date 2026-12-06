@@ -252,7 +252,7 @@ async def test_existing_login_cannot_replace_email(client, configured):
 
 
 @pytest.mark.parametrize("key,value", [("SMTP_PORT", 25), ("SMTP_SECURE", True), ("SMTP_STARTTLS", False),
-    ("SITE_URL", "http://insecure.example.com"), ("SMTP_HOST", "not-gmail.example.com"),
+    ("SITE_URL", "http://insecure.example.com"), ("SMTP_HOST", "https://smtp.example.com/submit"),
     ("SMTP_FROM", "a@example.com\r\nBcc: victim@example.com")])
 def test_refuse_unsafe_configuration(configured, monkeypatch, key, value):
     monkeypatch.setattr(settings, key, value)

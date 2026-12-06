@@ -108,14 +108,29 @@ class Settings(BaseSettings):
     AI_BASE_URL: str = "https://api.openai.com/v1"
     AI_MODEL: str = "gpt-4o-mini"
 
-    # --- Gmail SMTP; credentials only from server environment ---
+    # --- SMTP transport; credentials only from server environment -------------
+    # Any authenticated submission endpoint works (relay, provider or a self-hosted MTA).
+    # Plaintext SMTP is never allowed: either implicit TLS (SMTP_SECURE, 465) or STARTTLS.
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587
-    SMTP_SECURE: bool = False  # False = STARTTLS on 587, NOT unencrypted SMTP.
+    SMTP_SECURE: bool = False  # True = implicit TLS (usually 465); False = STARTTLS (587/2525).
     SMTP_USER: str = Field(default="", validation_alias=AliasChoices("SMTP_USER", "SMTP_USERNAME"))
     SMTP_PASS: SecretStr = Field(default="", validation_alias=AliasChoices("SMTP_PASS", "SMTP_PASSWORD"))
     SMTP_FROM: str = ""
     SMTP_STARTTLS: bool = True
+    # Domains this deployment may send From, comma separated. Empty = the SMTP_USER's domain only
+    # (previous behaviour, so existing installs keep working unchanged). Set it to the shop domain
+    # (e.g. "shahroozjb.ir") to send from noreply@<domain> through a relay.
+    SMTP_FROM_DOMAINS: str = ""
+    # HELO/EHLO name. Keep it equal to the PTR record of the sending IP when running your own MTA.
+    SMTP_HELO_HOSTNAME: str = ""
+    # --- HTTP mail transport (for a mail host with no inbound SMTP port) ------
+    # "smtp" talks SMTP directly; "http" POSTs the rendered message to a trusted
+    # shim that hands it to a local MTA. Switching back is one variable.
+    MAIL_TRANSPORT: Literal["smtp", "http"] = "smtp"
+    MAIL_HTTP_URL: str = ""
+    MAIL_HTTP_TOKEN: SecretStr = SecretStr("")
+    MAIL_HTTP_FROM: str = ""  # From address the shim stamps on the message
     SMTP_HOURLY_LIMIT: int = Field(default=30, ge=1, le=500)
     SMTP_DAILY_LIMIT: int = Field(default=250, ge=1, le=500)
 

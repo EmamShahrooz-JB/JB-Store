@@ -1,11 +1,19 @@
-"""Authenticated Gmail SMTP only: verified STARTTLS, redacted errors and durable delivery receipts.
-No port 25, Altare API, SMTP debug output, or credentials in message headers/body.
+"""Authenticated SMTP transport: verified TLS, redacted errors and durable delivery receipts.
+
+Works with any submission endpoint (relay, provider or a self-hosted MTA) that offers
+implicit TLS (465) or STARTTLS (587/2525) plus authentication. Plaintext SMTP, SMTP debug
+output and credentials in message headers/body are never used. The From address may live on
+any domain listed in SMTP_FROM_DOMAINS; the relay is responsible for SPF/DKIM alignment.
 """
 import asyncio
+import json
 import logging
+import re
 import smtplib
 import socket
 import ssl
+import urllib.error
+import urllib.request
 import uuid
 from email import policy
 from email.message import EmailMessage
@@ -23,6 +31,14 @@ from app.services.common import utcnow
 
 logger = logging.getLogger("email")
 
+# Ports we accept, and the TLS mode each one implies. Port 25 (outbound, direct-to-MX) is
+# deliberately refused: it is blocked by most providers and bypasses the relay's signing.
+IMPLICIT_TLS_PORTS = {465}
+STARTTLS_PORTS = {587, 2525}
+ALLOWED_PORTS = IMPLICIT_TLS_PORTS | STARTTLS_PORTS
+
+_HOST_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$")
+
 
 class EmailDeliveryError(Exception):
     def __init__(self, code: str, retryable: bool = False, *, uncertain: bool = False, retry_after: int = 120):
@@ -30,29 +46,88 @@ class EmailDeliveryError(Exception):
         self.code, self.retryable, self.uncertain, self.retry_after = code, retryable, uncertain, retry_after
 
 
+def sender_address() -> str:
+    """The envelope/DNS domain part of SMTP_FROM (empty when unparseable)."""
+    source = settings.SMTP_FROM or settings.MAIL_HTTP_FROM
+    return parseaddr(source or "")[1].rsplit("@", 1)[-1].strip().lower()
+
+
+def allowed_from_domains() -> set[str]:
+    configured = {d.strip().lower() for d in (settings.SMTP_FROM_DOMAINS or "").split(",") if d.strip()}
+    if configured:
+        return configured
+    # Backwards compatible default: only the authenticated account's own domain.
+    user = (settings.SMTP_USER or "").strip().lower()
+    return {user.rsplit("@", 1)[-1]} if "@" in user else set()
+
+
+def mail_transport() -> str:
+    return (settings.MAIL_TRANSPORT or "smtp").strip().lower()
+
+
 def config_problems() -> list[str]:
-    from app.services.email_verification import normalize_email
     from urllib.parse import urlsplit
+
+    if mail_transport() == "http":
+        problems = []
+        url = (settings.MAIL_HTTP_URL or "").strip()
+        parts = urlsplit(url)
+        if parts.scheme != "https" or not parts.hostname or parts.username or parts.password:
+            problems.append("MAIL_HTTP_URL must be a canonical https URL")
+        token = settings.MAIL_HTTP_TOKEN.get_secret_value().strip()
+        if len(token) < 32 or any(c in token for c in "\r\n "):
+            problems.append("MAIL_HTTP_TOKEN must be at least 32 characters")
+        if not settings.MAIL_HTTP_FROM.strip():
+            problems.append("MAIL_HTTP_FROM")
+        site = urlsplit(settings.SITE_URL)
+        if site.scheme != "https" or not site.hostname or site.username or site.password or site.query or site.fragment:
+            problems.append("SITE_URL must be canonical HTTPS")
+        return problems
+
+    from app.services.email_verification import normalize_email
     problems = []
     for name in ("SMTP_HOST", "SMTP_USER", "SMTP_FROM"):
         if not getattr(settings, name).strip():
             problems.append(name)
     if not settings.SMTP_PASS.get_secret_value().strip():
         problems.append("SMTP_PASS")
-    if settings.SMTP_HOST and settings.SMTP_HOST.strip().lower() != "smtp.gmail.com":
-        problems.append("SMTP_HOST must be smtp.gmail.com")
-    if settings.SMTP_PORT != 587 or settings.SMTP_SECURE or not settings.SMTP_STARTTLS:
-        problems.append("require port 587, SMTP_SECURE=false, STARTTLS=true")
+
+    host = settings.SMTP_HOST.strip().lower()
+    if host and (len(host) > 253 or not _HOST_RE.fullmatch(host) or ".." in host):
+        problems.append("SMTP_HOST is not a valid hostname")
+
+    port = settings.SMTP_PORT
+    if port in IMPLICIT_TLS_PORTS:
+        if not settings.SMTP_SECURE:
+            problems.append("SMTP_SECURE must be true on port " + str(port))
+    elif port in STARTTLS_PORTS:
+        if settings.SMTP_SECURE:
+            problems.append("SMTP_SECURE must be false on port " + str(port))
+        if not settings.SMTP_STARTTLS:
+            problems.append("STARTTLS must be enabled: unencrypted SMTP is not allowed")
+    else:
+        problems.append("SMTP_PORT must be one of " + "/".join(str(p) for p in sorted(ALLOWED_PORTS)))
+
+    helo = (settings.SMTP_HELO_HOSTNAME or "").strip().lower()
+    if helo and (not _HOST_RE.fullmatch(helo) or ".." in helo):
+        problems.append("SMTP_HELO_HOSTNAME is not a valid hostname")
+
     try:
         username = normalize_email(settings.SMTP_USER)
         sender = normalize_email(parseaddr(settings.SMTP_FROM)[1])
-        # Custom From aliases need independent Gmail verification; never assume a domain alias is authorised.
-        if sender != username:
-            problems.append("SMTP_FROM must match SMTP_USER")
         if any(c in settings.SMTP_FROM for c in "\r\n"):
             problems.append("SMTP_FROM invalid header")
+        domains = allowed_from_domains()
+        if not domains:
+            problems.append("SMTP_FROM_DOMAINS (or an SMTP_USER with a domain) is required")
+        elif sender.rsplit("@", 1)[-1] not in domains:
+            # A From domain we never authorised is a spoofing risk, not a convenience.
+            problems.append("SMTP_FROM domain must be one of SMTP_FROM_DOMAINS")
+        if username.rsplit("@", 1)[-1] not in domains and not settings.SMTP_FROM_DOMAINS.strip():
+            problems.append("SMTP_FROM_DOMAINS is required when From differs from SMTP_USER")
     except Exception:
         problems.append("SMTP_USER/SMTP_FROM invalid email")
+
     site = urlsplit(settings.SITE_URL)
     if site.scheme != "https" or not site.hostname or site.username or site.password or site.query or site.fragment:
         problems.append("SITE_URL must be canonical HTTPS")
@@ -66,7 +141,7 @@ def configured() -> bool:
 def log_configuration() -> None:
     problems = config_problems()
     if problems:
-        logger.warning("ارسال ایمیل غیرفعال است؛ تنظیمات Gmail SMTP را تکمیل یا اصلاح کنید.",
+        logger.warning("ارسال ایمیل غیرفعال است؛ تنظیمات SMTP را تکمیل یا اصلاح کنید.",
                        extra={"extra_data": {"configuration_problems": problems}})
 
 
@@ -82,17 +157,61 @@ def _response_error(exc: smtplib.SMTPResponseException) -> EmailDeliveryError:
     return EmailDeliveryError("smtp_temporary" if code // 100 == 4 else "smtp_rejected", code // 100 == 4)
 
 
+def _deliver(to: str, subject: str, text: str, html: str | None, message_id: str, delivery_key: str) -> str:
+    """Send one message over the transport selected by MAIL_TRANSPORT."""
+    if mail_transport() == "http":
+        return _send_http(to, subject, text, html, delivery_key)
+    return _send_sync(to, subject, text, html, message_id)
+
+
+def _send_http(to: str, subject: str, text: str, html: str | None, delivery_key: str) -> str:
+    """POST the message to the trusted mail shim; stdlib only, no third-party client."""
+    body = json.dumps({"to": to, "subject": subject, "text": text, "html": html,
+                       "delivery_key": delivery_key}).encode("utf-8")
+    request = urllib.request.Request(
+        settings.MAIL_HTTP_URL.strip(), data=body, method="POST",
+        headers={"Authorization": "Bearer " + settings.MAIL_HTTP_TOKEN.get_secret_value().strip(),
+                 "Content-Type": "application/json", "User-Agent": "jb-store-mail/1"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            payload = json.loads(response.read().decode("utf-8") or "{}")
+    except urllib.error.HTTPError as exc:
+        if exc.code == 401:
+            raise EmailDeliveryError("mail_http_unauthorized") from None
+        if exc.code == 429:
+            retry = exc.headers.get("Retry-After", "") if exc.headers else ""
+            raise EmailDeliveryError("mail_http_rate_limited", True,
+                                     retry_after=int(retry) if retry.isdigit() else 60) from None
+        if 400 <= exc.code < 500:
+            raise EmailDeliveryError("mail_http_rejected") from None
+        raise EmailDeliveryError("mail_http_unavailable", True) from None
+    except Exception:  # noqa: BLE001 - network, TLS and JSON failures are all retryable
+        raise EmailDeliveryError("mail_http_unreachable", True) from None
+    return str(payload.get("provider_message_id") or "")[:255] or make_msgid(domain=sender_address() or None)
+
+
 def _send_sync(to: str, subject: str, text: str, html: str | None, message_id: str, *, check_only: bool = False) -> str:
     smtp = None
     data_started = False
     accepted = False
     try:
-        smtp = smtplib.SMTP(settings.SMTP_HOST.strip(), 587, timeout=12)
+        host, port = settings.SMTP_HOST.strip(), settings.SMTP_PORT
+        context = ssl.create_default_context()
+        helo = (settings.SMTP_HELO_HOSTNAME or "").strip()
+        if port in IMPLICIT_TLS_PORTS:
+            smtp = smtplib.SMTP_SSL(host, port, timeout=12, context=context)
+        else:
+            smtp = smtplib.SMTP(host, port, timeout=12)
+        if helo:
+            smtp.local_hostname = helo  # HELO/EHLO name a matching PTR record expects.
         smtp.ehlo()
-        if not smtp.has_extn("starttls"):
-            raise EmailDeliveryError("smtp_starttls_unavailable")
-        smtp.starttls(context=ssl.create_default_context())
+        if port in STARTTLS_PORTS:
+            if not smtp.has_extn("starttls"):
+                raise EmailDeliveryError("smtp_starttls_unavailable")
+            smtp.starttls(context=context)
         smtp.ehlo()  # Authenticate ONLY after certificate-verified TLS has been established.
+        if not smtp.has_extn("auth") and port in STARTTLS_PORTS:
+            raise EmailDeliveryError("smtp_auth_unavailable")
         smtp.login(settings.SMTP_USER.strip(), settings.SMTP_PASS.get_secret_value().replace(" ", ""))
         if check_only:
             return "smtp_authenticated"
@@ -140,16 +259,40 @@ def _send_sync(to: str, subject: str, text: str, html: str | None, message_id: s
                 smtp.close()  # QUIT failure cannot undo a successful DATA acknowledgement.
 
 
+def _check_http() -> str:
+    """Health check for the HTTP transport; proves URL, TLS and token in one request."""
+    url = settings.MAIL_HTTP_URL.strip().rsplit("/send", 1)[0] + "/healthz"
+    request = urllib.request.Request(url, method="GET", headers={
+        "Authorization": "Bearer " + settings.MAIL_HTTP_TOKEN.get_secret_value().strip(),
+        "User-Agent": "jb-store-mail/1"})
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            return "http_ok" if response.status == 200 else "http_status_" + str(response.status)
+    except urllib.error.HTTPError as exc:
+        raise EmailDeliveryError("mail_http_unauthorized" if exc.code == 401 else "mail_http_unavailable",
+                                 exc.code != 401) from None
+    except Exception:  # noqa: BLE001
+        raise EmailDeliveryError("mail_http_unreachable", True) from None
+
+
 async def check_connection() -> str:
     if not configured():
         raise EmailDeliveryError("email_not_configured")
+    if mail_transport() == "http":
+        return await asyncio.to_thread(_check_http)
     return await asyncio.to_thread(_send_sync, "", "", "", None, "", check_only=True)
+
+
+def _account_id() -> str:
+    """Quota/cooldown identity that exists for both transports."""
+    identity = settings.SMTP_USER or settings.MAIL_HTTP_FROM or "mail-host"
+    return hmac_hash(identity.strip().lower())
 
 
 async def _quota() -> None:
     # Security quota is independent of the optional general RATE_LIMIT_ENABLED flag.
     # Atomic reservation, shared by API/worker replicas; Redis failure fails closed.
-    account = hmac_hash(settings.SMTP_USER.strip().lower())
+    account = _account_id()
     keys = ["smtp:cooldown:" + account, "smtp:hour:" + account, "smtp:day:" + account]
     script = """
     if redis.call('EXISTS', KEYS[1]) == 1 then return redis.call('TTL', KEYS[1]) end
@@ -199,15 +342,15 @@ async def send(to: str, subject: str, text: str, html: str | None = None, *, del
             raise EmailDeliveryError("smtp_backoff", True, retry_after=max(1, int((row.next_attempt_at - utcnow()).total_seconds())))
         await _quota()
         row.status = "sending"
-        row.message_id = row.message_id or make_msgid(domain=settings.SMTP_USER.rsplit("@", 1)[-1])
+        row.message_id = row.message_id or make_msgid(domain=sender_address() or None)
         message_id = row.message_id
         await db.commit()
     try:
-        result = await asyncio.to_thread(_send_sync, to, subject, text, html, message_id)
+        result = await asyncio.to_thread(_deliver, to, subject, text, html, message_id, key)
     except EmailDeliveryError as exc:
         if exc.code in ("smtp_quota", "smtp_authentication"):
             try:
-                await get_redis().set("smtp:cooldown:" + hmac_hash(settings.SMTP_USER.strip().lower()), "1", ex=exc.retry_after)
+                await get_redis().set("smtp:cooldown:" + _account_id(), "1", ex=exc.retry_after)
             except Exception:
                 pass  # Subsequent sends fail closed in _quota if Redis remains unavailable.
         from datetime import timedelta
@@ -221,6 +364,8 @@ async def send(to: str, subject: str, text: str, html: str | None = None, *, del
     async with SessionLocal() as db:
         row = await db.get(EmailDeliveryReceipt, key)
         row.status, row.sent_at, row.last_error = "sent", utcnow(), None
+        # Keep the id the server actually assigned, so an idempotent replay returns the same value.
+        row.message_id = result or row.message_id
         await db.commit()
     logger.info("SMTP message accepted", extra={"extra_data": {"delivery_key": key}})
     return result
