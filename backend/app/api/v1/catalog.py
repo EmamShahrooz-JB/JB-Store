@@ -100,7 +100,9 @@ async def products(db: AsyncSession = Depends(get_db), q: str | None = Query(def
         rs = engagement.rating_subquery()
         stmt = stmt.join(rs, rs.c.pid == Product.id).where(rs.c.avg >= min_rating)
 
-    computed = id_list or in_stock or on_sale or min_price is not None or max_price is not None or sort in ("price_asc", "price_desc", "rating")
+    # discount is quoted per product too: a product can be discounted through compare_at_price alone,
+    # in which case the stored products.discount_percent column stays empty.
+    computed = id_list or in_stock or on_sale or min_price is not None or max_price is not None or sort in ("price_asc", "price_desc", "rating", "discount")
     if computed:
         rows = (await db.execute(stmt.order_by(SORTS["newest"] if sort not in SORTS else SORTS[sort], Product.id.desc())
                                  .limit(MEMORY_CAP))).unique().scalars().all()
@@ -118,6 +120,8 @@ async def products(db: AsyncSession = Depends(get_db), q: str | None = Query(def
             cards.sort(key=lambda c: (c["price"] is None, sign * int(c["price"] or 0)))
         elif sort == "rating":
             cards.sort(key=lambda c: (c["rating"] is None, -float(c["rating"] or 0), -c["review_count"]))
+        elif sort == "discount":
+            cards.sort(key=lambda c: -int(c["discount_percent"] or 0))
         if id_list and sort == "newest":
             pos = {pid: i for i, pid in enumerate(id_list)}
             cards.sort(key=lambda c: pos.get(c["id"], 999))
@@ -173,7 +177,8 @@ async def home(db: AsyncSession = Depends(get_db)):
         stmt = select(Product).where(*_visible())
         if extra is not None:
             stmt = stmt.where(extra)
-        return await _cards(db, (await db.execute(stmt.order_by(order, Product.id.desc()).limit(limit))).unique().scalars().all())
+        order = order if isinstance(order, tuple) else (order,)
+        return await _cards(db, (await db.execute(stmt.order_by(*order, Product.id.desc()).limit(limit))).unique().scalars().all())
 
     store = await get_setting(db, "store")
     cats = (await db.execute(select(Category).where(Category.is_active.is_(True), Category.deleted_at.is_(None), Category.parent_id.is_(None))
@@ -184,7 +189,8 @@ async def home(db: AsyncSession = Depends(get_db)):
         "featured": await section(Product.sales_count.desc(), Product.is_featured.is_(True)),
         "bestsellers": await section(Product.sales_count.desc()),
         "newest": await section(Product.created_at.desc()),
-        "offers": await section(Product.discount_percent.desc(), Product.discount_percent > 0),
+        "offers": await section((Product.discount_percent.desc().nulls_last(), Product.compare_at_price.desc().nulls_last()),
+                                or_(Product.discount_percent > 0, Product.compare_at_price.isnot(None))),
         "bots": {"telegram": f"https://t.me/{settings.TG_BOT_USERNAME}" if settings.TG_BOT_USERNAME else None,
                  "bale": f"https://ble.ir/{settings.BALE_BOT_USERNAME}" if settings.BALE_BOT_USERNAME else None},
     })
