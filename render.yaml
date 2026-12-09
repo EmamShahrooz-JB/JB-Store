@@ -1,0 +1,127 @@
+# JB-Store on Render — one web service + Postgres + Key Value.
+#
+# Same topology as docs/DEPLOY_ALTARE.md: the repository root is the app. Next.js is
+# the only public port and proxies /api, /uploads and /health to the FastAPI process
+# that deploy/altare/start.mjs runs privately on 127.0.0.1, together with the queue
+# worker. One service therefore keeps the local/Altare/Render behaviour identical.
+#
+# Create it with: Dashboard → New → Blueprint → pick this repo. Render reads this file.
+#
+# Before the first deploy, read docs/DEPLOY_RENDER.md — four values cannot be
+# generated safely (they are marked sync: false) and one Render limit affects email.
+
+services:
+  - type: web
+    name: jb-store
+    runtime: node
+    region: frankfurt
+    # "free" sleeps after 15 idle minutes and has no disk; "starter" stays warm.
+    plan: free
+    branch: main
+    buildCommand: npm run build          # deploy/altare/build.mjs: pinned Python 3.13 + pydeps + next build
+    startCommand: npm start              # deploy/altare/start.mjs: migrate → api → worker → next
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    envVars:
+      # ---------------------------------------------------------------- runtime
+      - key: APP_ENV
+        value: development               # development = OTP is logged, never sent. Use production with SMS configured.
+      - key: TZ
+        value: Asia/Tehran
+      - key: NODE_ENV
+        value: production
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      # Public address of this service. Update if the service name or domain differs.
+      - key: SITE_URL
+        value: https://jb-store.onrender.com
+      - key: CORS_ORIGINS
+        value: https://jb-store.onrender.com
+      - key: DOMAIN
+        value: jb-store.onrender.com
+      - key: DB_POOL_SIZE
+        value: "3"                       # free Postgres allows ~25 connections; api+worker stay well under it
+
+      # ------------------------------------------------- generated on first boot
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: BOT_INTERNAL_TOKEN
+        generateValue: true
+
+      # ------------------------------------------------------- paste by hand
+      # ADMIN_PATH: an unguessable slug, >= 12 chars. The admin panel lives at /<slug>/.
+      - key: ADMIN_PATH
+        sync: false
+      # DATA_ENCRYPTION_KEY must be a real Fernet key (url-safe base64 of 32 bytes):
+      #   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+      # Do NOT rely on generateValue here: it emits standard base64, and Fernet rejects + and /.
+      # Reusing the key from another install is only correct if this database holds that
+      # install's encrypted rows (TOTP secrets, delivery tokens). Never rotate a key in use.
+      - key: DATA_ENCRYPTION_KEY
+        sync: false
+
+      # --------------------------------------------------------- data services
+      - key: DATABASE_URL
+        fromDatabase:
+          name: jbstore-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: jbstore-cache
+          property: connectionString
+
+      # ------------------------------------------------------------------ mail
+      # Gmail SMTP needs an App Password. Leave MAIL_TRANSPORT=smtp and fill the four
+      # SMTP_* values, or switch to the HTTP shim (MAIL_TRANSPORT=http) if Render
+      # refuses the outbound SMTP port — see docs/DEPLOY_RENDER.md, "Email on Render".
+      - key: MAIL_TRANSPORT
+        value: smtp
+      - key: SMTP_HOST
+        value: smtp.gmail.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_STARTTLS
+        value: "true"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+
+      # -------------------------------------------------------------- optional
+      # UPLOAD_DIR: without a paid disk this directory is ephemeral (lost on deploy).
+      # Add a disk below and point this at its mountPath if uploaded files must survive.
+      - key: UPLOAD_DIR
+        value: /opt/render/project/src/backend/var/uploads
+    # Render disks require a paid plan and pin the service to one instance.
+    # disk:
+    #   name: jb-uploads
+    #   mountPath: /opt/render/project/src/backend/var/uploads
+    #   sizeGB: 5
+
+  - type: keyvalue
+    name: jbstore-cache
+    region: frankfurt
+    plan: free
+    maxmemoryPolicy: noeviction
+    # Internal connections only. The list cannot be empty, and 0.0.0.0/32 matches no
+    # real client, so nothing outside the private network can reach the instance.
+    ipAllowList:
+      - source: 0.0.0.0/32
+        description: internal only
+
+databases:
+  - name: jbstore-db
+    region: frankfurt
+    # "free" is fine for a development instance but expires ~30 days after creation.
+    # Switch to basic-256mb (or higher) before it holds anything you care about.
+    plan: free
+    databaseName: jbstore
+    postgresMajorVersion: "16"
+    ipAllowList: []
