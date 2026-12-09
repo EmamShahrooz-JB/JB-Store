@@ -3,7 +3,11 @@ import { STATIC_PAGES, catalogIndex } from "@/lib/catalogIndex";
 import { serverGet } from "@/lib/server";
 import { abs } from "@/lib/site";
 
-export const revalidate = 600;
+// Build time has no API process (the Render build only runs `next build`), so a
+// prerendered sitemap would be frozen with static pages only. Generate it on
+// request instead; the individual reads below are still cached by the data cache.
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [{ categories, products }, posts, blogCats, brands, campaigns] = await Promise.all([
