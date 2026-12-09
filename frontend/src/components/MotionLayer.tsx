@@ -43,11 +43,16 @@ export function MotionLayer() {
       });
     };
     scan();
-    // client-side navigation swaps the tree without a reload → pick up the new blocks
-    const mo = new MutationObserver(() => scan());
+    // client-side navigation and filter re-renders swap the tree without a reload → pick up the new
+    // blocks, but coalesce the DOM chatter (live search, cart updates) into one scan per frame.
+    let queued = 0;
+    const mo = new MutationObserver(() => {
+      if (queued) return;
+      queued = requestAnimationFrame(() => { queued = 0; scan(); });
+    });
     mo.observe(document.body, { childList: true, subtree: true });
 
-    return () => { io.disconnect(); mo.disconnect(); root.classList.remove("js-motion"); };
+    return () => { io.disconnect(); mo.disconnect(); cancelAnimationFrame(queued); root.classList.remove("js-motion"); };
   }, []);
 
   useEffect(() => {
