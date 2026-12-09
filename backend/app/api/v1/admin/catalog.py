@@ -346,7 +346,7 @@ async def upload_image(pid: int, request: Request, file: UploadFile = File(...),
     p = await db.get(Product, pid)
     if not p:
         raise NotFound("محصول یافت نشد.")
-    info = await save_upload(file, "products", images_only=True)
+    info = await save_upload(file, "products", images_only=True, db=db)
     url = f"/uploads/{info['path']}"
     db.add(ProductImage(product_id=p.id, url=url, alt=p.title, sort_order=len(p.images)))
     if make_primary or not p.image_url:

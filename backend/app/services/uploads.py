@@ -27,7 +27,7 @@ def _detect(head: bytes) -> tuple[str, str] | None:
     return None
 
 
-async def save_upload(file: UploadFile, subdir: str, images_only: bool = False) -> dict:
+async def save_upload(file: UploadFile, subdir: str, images_only: bool = False, db=None) -> dict:
     limit = settings.MAX_UPLOAD_MB * 1024 * 1024
     data = await file.read(limit + 1)
     if len(data) > limit:
@@ -44,4 +44,8 @@ async def save_upload(file: UploadFile, subdir: str, images_only: bool = False) 
     with open(os.path.join(folder, name), "wb") as fh:
         fh.write(data)
     original = os.path.basename(file.filename or name)[:200]
+    if db is not None:
+        # durability: /uploads is wiped on redeploy, stored_files is not
+        from app.services.file_store import mirror
+        await mirror(db, subdir, name, mime, len(data), data)
     return {"path": f"{subdir}/{name}", "mime": mime, "size": len(data), "name": original}

@@ -56,7 +56,7 @@ async def ticket_detail(number: str, auth: Auth = Depends(PERM), db: AsyncSessio
 async def reply(number: str, request: Request, body: str = Form(max_length=5000), internal: bool = Form(False),
                 attachment: UploadFile | None = File(None), auth: Auth = Depends(PERM), db: AsyncSession = Depends(get_db)):
     t = await _get(db, number)
-    att = await save_upload(attachment, "tickets") if attachment and attachment.filename else None
+    att = await save_upload(attachment, "tickets", db=db) if attachment and attachment.filename else None
     await ticket_service.staff_reply(db, auth.user, t, body, internal, att)
     await log(db, request, auth, "ticket.reply", "ticket", number, None, {"internal": internal})
     await db.commit()
@@ -98,4 +98,4 @@ async def attachment(number: str, message_id: int, auth: Auth = Depends(PERM), d
     m = await db.get(TicketMessage, message_id)
     if not m or m.ticket_id != t.id or not m.attachment_path:
         raise NotFound("فایل یافت نشد.")
-    return _file(m)
+    return await _file(m, db)

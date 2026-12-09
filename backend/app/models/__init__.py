@@ -14,3 +14,4 @@ from app.models.marketing import AnalyticsDaily, Brand, Broadcast, Campaign, Ref
 from app.models.bots import BotConversation, BotCursor, BotInbox, BotReceipt  # noqa: F401
 
 from app.models.email_verification import EmailDeliveryReceipt, EmailVerification  # noqa: F401
+from app.models.files import StoredFile  # noqa: F401

@@ -304,7 +304,7 @@ async def restore_post(pid: int, request: Request, auth: Auth = Depends(PERM), d
 
 @router.post("/upload", summary="بارگذاری تصویر کاور/متن مقاله")
 async def upload(request: Request, file: UploadFile = File(...), auth: Auth = Depends(PERM), db: AsyncSession = Depends(get_db)):
-    info = await save_upload(file, "blog", images_only=True)
+    info = await save_upload(file, "blog", images_only=True, db=db)
     url = f"/uploads/{info['path']}"
     await log(db, request, auth, "blog.upload", "blog_upload", None, None, {"url": url})
     await db.commit()

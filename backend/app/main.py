@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -10,15 +11,19 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 import orjson
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi import Depends
+from fastapi.responses import FileResponse, Response
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.responses import ok
 from app.api.v1.router import api
 from app.core.config import settings
 from app.core.cors import StrictCORSMiddleware
-from app.core.database import engine
+from app.core.database import engine, get_db
+from app.core.errors import NotFound
+from app.services import file_store
 from app.core.errors import AppError, fa_validation_message
 from app.core.logging import log_event, setup_logging
 from app.core.redis import close_redis, get_redis
@@ -172,10 +177,28 @@ async def health():
     return FastJSON(ok(data), status_code=200 if data["status"] == "ok" else 503)
 
 
-# Only product and blog images are public. Ticket attachments are served via authorised endpoints.
+# Only product, blog and media images are public; ticket attachments go through authorised endpoints.
+PUBLIC_UPLOAD_DIRS = ("products", "blog", "media")
+UPLOAD_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$")
 os.makedirs(os.path.join(settings.UPLOAD_DIR, "products"), exist_ok=True)
-app.mount("/uploads/products", StaticFiles(directory=os.path.join(settings.UPLOAD_DIR, "products")), name="product-images")
 os.makedirs(os.path.join(settings.UPLOAD_DIR, "blog"), exist_ok=True)
-app.mount("/uploads/blog", StaticFiles(directory=os.path.join(settings.UPLOAD_DIR, "blog")), name="blog-images")
 os.makedirs(os.path.join(settings.UPLOAD_DIR, "media"), exist_ok=True)
-app.mount("/uploads/media", StaticFiles(directory=os.path.join(settings.UPLOAD_DIR, "media")), name="media-files")
+
+
+@app.get("/uploads/{subdir}/{name}", include_in_schema=False)
+async def public_upload(subdir: str, name: str, db: AsyncSession = Depends(get_db)):
+    """Serve a public upload from disk, falling back to the durable copy in stored_files.
+
+    The disk is wiped on redeploy (Render free has no persistent volume), so a file that is
+    still referenced by a product must stay reachable — see app/services/file_store.py.
+    """
+    if subdir not in PUBLIC_UPLOAD_DIRS or not UPLOAD_NAME_RE.match(name):
+        raise NotFound("فایل یافت نشد.")
+    headers = {"Cache-Control": "public, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff"}
+    path = os.path.join(settings.UPLOAD_DIR, subdir, name)
+    if os.path.isfile(path):
+        return FileResponse(path, headers=headers)
+    row = await file_store.fetch(db, subdir, name)
+    if not row:
+        raise NotFound("فایل یافت نشد.")
+    return Response(content=row.data, media_type=row.mime, headers=headers)

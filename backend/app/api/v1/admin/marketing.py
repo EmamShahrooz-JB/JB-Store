@@ -27,6 +27,7 @@ from app.services import blog, jobs, sms
 from app.services import marketing as M
 from app.services.common import local_now, utcnow
 from app.services.settings_service import get_setting, set_setting
+from app.services import file_store
 from app.services.uploads import save_upload
 
 router = APIRouter()
@@ -659,11 +660,17 @@ async def list_files(auth: Auth = Depends(FILES), db: AsyncSession = Depends(get
                      page: int = Query(1, ge=1), page_size: int = Query(40, ge=1, le=100)):
     base = os.path.join(settings.UPLOAD_DIR, folder)
     entries = []
+    seen: set[str] = set()
     if os.path.isdir(base):
         for e in os.scandir(base):
             if e.is_file() and _NAME.match(e.name):
                 st = e.stat()
                 entries.append((st.st_mtime, e.name, st.st_size))
+                seen.add(e.name)
+    # the disk is ephemeral on the current host: list the durable copies too
+    for created, name, size in await file_store.listing(db, folder):
+        if name not in seen and _NAME.match(name):
+            entries.append((created.timestamp(), name, size))
     entries.sort(reverse=True)
     chunk = entries[(page - 1) * page_size: page * page_size]
     out = []
@@ -678,7 +685,7 @@ async def list_files(auth: Auth = Depends(FILES), db: AsyncSession = Depends(get
 
 @router.post("/files", summary="بارگذاری در رسانهٔ عمومی")
 async def upload_file(request: Request, file: UploadFile = File(...), auth: Auth = Depends(FILES), db: AsyncSession = Depends(get_db)):
-    info = await save_upload(file, "media", images_only=True)
+    info = await save_upload(file, "media", images_only=True, db=db)
     url = f"/uploads/{info['path']}"
     await log(db, request, auth, "file.upload", "file", info["path"], None, {"size": info["size"], "name": info["name"]})
     await db.commit()
@@ -698,6 +705,7 @@ async def delete_file(folder: str, name: str, request: Request, auth: Auth = Dep
     trash = os.path.join(settings.UPLOAD_DIR, ".trash", folder)
     os.makedirs(trash, exist_ok=True)
     shutil.move(src, os.path.join(trash, name))  # recoverable; never hard-deleted from the console
+    await file_store.forget(db, folder, name)  # the durable copy goes with it
     await log(db, request, auth, "file.delete", "file", f"{folder}/{name}", {"url": url}, None)
     await db.commit()
     return ok({"deleted": True})
