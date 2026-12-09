@@ -3,6 +3,7 @@ import { ForYou } from "@/components/ForYou";
 import { HomeCta } from "@/components/HomeCta";
 import { Icon } from "@/components/Icon";
 import { CountUp, Parallax, Reveal, Tilt } from "@/components/motion";
+import { Spotlight } from "@/components/MotionLayer";
 import { ProductGrid } from "@/components/ProductCard";
 import { CampaignCard } from "@/components/promo";
 import { CatIcon, SectionTitle } from "@/components/ui";
@@ -31,6 +32,7 @@ function Hero({ banner }: { banner?: Home["banners"][number] }) {
   ];
   return (
     <section className="on-dark relative mt-5 overflow-hidden rounded-[2.75rem] bg-gradient-to-br from-brand-500 via-brand-solid to-royal-800 text-white shadow-[0_50px_80px_-40px_rgb(81_48_212/0.85),inset_0_6px_12px_rgb(255_255_255/0.35),inset_0_-12px_24px_rgb(44_26_122/0.5)]">
+      <Spotlight />
       <Parallax speed={-0.06} className="pointer-events-none absolute inset-0">
         <Orb className="-left-14 -top-8 h-28 w-28 md:-left-10 md:top-10 md:h-40 md:w-40 animate-float-slow bg-gradient-to-br from-[#ff9ccb] to-[#e0305b] opacity-90" />
         <Orb className="bottom-4 left-4 h-10 w-10 md:bottom-10 md:left-1/3 md:h-16 md:w-16 animate-float-rev bg-gradient-to-br from-[#ffd36b] to-[#ff9a3d]" />
@@ -41,7 +43,7 @@ function Hero({ banner }: { banner?: Home["banners"][number] }) {
         <div className="animate-rise">
           <span className="chip bg-white/20 py-1.5 text-white ring-1 ring-white/30 backdrop-blur"><Icon name="bolt" className="h-3.5 w-3.5 text-sun-400" /> تحویل خودکار و سریع</span>
           <h1 className="mt-6 text-[2rem] font-black leading-[1.5] drop-shadow-[0_6px_10px_rgb(44_26_122/0.35)] md:text-[3.3rem] md:leading-[1.4]">
-            {banner?.title || <>هرچه دیجیتال لازم داری،<br /><span className="bg-gradient-to-l from-sun-400 to-[#ffd9f0] bg-clip-text text-transparent">با تومان</span> بخر.</>}
+            {banner?.title || <>هرچه دیجیتال لازم داری،<br /><span className="text-shimmer bg-gradient-to-l from-sun-400 to-[#ffd9f0]">با تومان</span> بخر.</>}
           </h1>
           <p className="mt-5 max-w-lg text-base leading-8 text-brand-100">
             {banner?.subtitle || "گیفت‌کارت، اشتراک و خدمات ارزی با قیمت شفاف و نهایی؛ پرداخت با درگاه بانکی یا کیف پول، پیگیری در وب، تلگرام و بله."}

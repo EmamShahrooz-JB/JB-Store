@@ -113,11 +113,11 @@ export function Pagination({ page, pages, onChange }: { page: number; pages: num
 
 export function SectionTitle({ title, href, subtitle }: { title: string; href?: string; subtitle?: string }) {
   return (
-    <div className="mb-6 flex items-end justify-between gap-4">
+    <div className="mb-6 flex items-end justify-between gap-4" data-reveal="0">
       <div className="flex items-center gap-3">
         <span className="h-9 w-2.5 rounded-full bg-gradient-to-b from-brand-400 to-bubble-500 shadow-[0_6px_10px_-4px_rgb(101_66_245/0.6),inset_0_1px_2px_rgb(255_255_255/0.6)]" aria-hidden="true" />
         <div>
-          <h2 className="text-xl font-black text-ink-900 md:text-2xl">{title}</h2>
+          <h2 className="title-draw text-xl font-black text-ink-900 md:text-2xl">{title}</h2>
           {subtitle && <p className="mt-0.5 text-sm text-ink-500">{subtitle}</p>}
         </div>
       </div>

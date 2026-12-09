@@ -161,7 +161,7 @@ export function CatalogBrowser({ category, locked, defaultSort = "newest", hideS
           action={q || activeFilters.length ? <button onClick={clearAll} className="btn-primary">حذف فیلترها</button> : emptyAction} />
       ) : (
         <>
-          <ProductGrid items={items} />
+          <ProductGrid items={items} cascade />
           <Pagination page={page} pages={meta.pages} onChange={(p) => setParam("page", String(p))} />
         </>
       )}

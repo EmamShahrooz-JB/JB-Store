@@ -2,6 +2,7 @@ import { CookieNotice } from "@/components/CookieNotice";
 import { Footer } from "@/components/Footer";
 import { Header, MobileTabBar } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
+import { MotionLayer } from "@/components/MotionLayer";
 import { SiteGate, type SiteStatus } from "@/components/SiteGate";
 import { abs } from "@/lib/site";
 import { serverGet } from "@/lib/server";
@@ -30,6 +31,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         <main id="main" tabIndex={-1} className="min-h-[60vh] outline-none">{children}</main>
         <Footer bots={home?.data.bots} trust={trust?.data.trust} nav={nav?.data} />
         <MobileTabBar />
+        <MotionLayer />
         <CookieNotice />
       </SiteGate>
     </>

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Icon } from "./Icon";
 import Link from "next/link";
 import type { ProductCard as P } from "@/lib/types";
@@ -10,8 +11,8 @@ export function ProductCard({ p }: { p: P }) {
   return (
     <Tilt max={6} className="h-full">
       <Link href={`/product/${p.slug}`}
-        className="card card-hover group flex h-full flex-col p-2.5">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-[1.25rem] shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.7),0_10px_18px_-12px_rgb(82_48_214/0.5)]">
+        className="card card-hover group flex h-full flex-col p-2.5 hover:shadow-[0_28px_46px_-30px_rgb(101_66_245/0.65)]">
+        <div className="shine-host relative aspect-[4/3] overflow-hidden rounded-[1.25rem] shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.7),0_10px_18px_-12px_rgb(82_48_214/0.5)]">
           <ProductImage src={p.image_url} title={p.title} className="transition duration-700 ease-out group-hover:scale-110 group-hover:rotate-1" />
           <div className="absolute right-2.5 top-2.5 flex flex-col items-start gap-1.5">
             {p.discount_percent ? <span className="chip bg-danger-solid text-white">٪{percent(p.discount_percent)} تخفیف</span> : null}
@@ -51,7 +52,17 @@ export function ProductCard({ p }: { p: P }) {
   );
 }
 
-export function ProductGrid({ items }: { items: P[] }) {
+export function ProductGrid({ items, cascade = false }: { items: P[]; cascade?: boolean }) {
+  // cascade: animate on mount (client listings that swap content on every filter/sort change)
+  if (cascade) {
+    return (
+      <div className="stagger grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+        {items.map((p, i) => (
+          <div key={p.id} className="h-full" style={{ "--i": Math.min(i, 11) } as CSSProperties}><ProductCard p={p} /></div>
+        ))}
+      </div>
+    );
+  }
   return (
     <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
       {items.map((p, i) => <Reveal key={p.id} className="h-full" delay={(i % 4) * 80}><ProductCard p={p} /></Reveal>)}
