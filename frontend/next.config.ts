@@ -66,7 +66,6 @@ const documentHeaders = [
 ];
 
 const config: NextConfig = {
-  output: "standalone",
   // Dev-only: allow the sandbox preview host to load dev assets (ignored by `next start`).
   allowedDevOrigins: ["*.e2b.app"],
   poweredByHeader: false,
