@@ -71,8 +71,14 @@ async def request_otp(db: AsyncSession, phone: str, ip: str) -> dict:
             if sms_error.kind == "recipient":
                 raise ValidationFailed(sms_error.user_message, code="sms_recipient_rejected")
             raise AppError(sms_error.user_message, code="sms_send_failed", status_code=502)
-        if settings.APP_ENV in ("development", "test"):
-            logger.info("OTP delivery unavailable in development; code logging disabled")
+        if settings.APP_ENV == "development":
+            # No SMS provider in dev: print the code once so a human can sign in (documented in
+            # .env.example / DEPLOY_* as the "DEV OTP" line). Development only — production and
+            # staging reach the FeatureDisabled branch below instead, and tests inject their own
+            # code, so nothing is logged there either.
+            logger.info("DEV OTP (development only, never sent): phone=%s code=%s", phone, code)
+            channel = "dev_log"
+        elif settings.APP_ENV == "test":
             channel = "dev_log"
         else:
             await redis.delete(f"otp:{phone}")
