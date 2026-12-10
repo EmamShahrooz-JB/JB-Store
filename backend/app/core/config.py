@@ -24,7 +24,7 @@ class Settings(BaseSettings):
     SITE_URL: str = "http://localhost:3000"
     API_PUBLIC_URL: str = ""  # used for gateway callback; defaults to SITE_URL
     CORS_ORIGINS: str = ""  # comma separated
-    ADMIN_PATH: str = Field(default="manage", pattern=r"^[A-Za-z0-9_-]{4,64}$")  # unguessable slug for admin UI (frontend)
+    ADMIN_PATH: str = "manage"  # unguessable slug for admin UI (frontend); format checked below
     ADMIN_REQUIRE_MFA: bool = True
 
     # --- data stores ---
@@ -152,6 +152,23 @@ class Settings(BaseSettings):
     # RFC 9116 security.txt. Comma-separated mailto:/https: URIs; empty = "<SITE_URL>/contact".
     SECURITY_CONTACT: str = ""
     WORKER_POLL_SECONDS: float = 2.0
+
+    @field_validator("ADMIN_PATH", mode="after")
+    @classmethod
+    def _admin_path(cls, v: str) -> str:
+        """Fail fast on an unset/malformed admin slug with an actionable message.
+
+        An empty value used to surface as a raw pydantic `string_pattern_mismatch` that gave
+        no clue which variable to fix; production additionally requires an unguessable slug
+        in `_validate` below.
+        """
+        v = (v or "").strip()
+        if not re.fullmatch(r"[A-Za-z0-9_-]{4,64}", v):
+            raise ValueError(
+                "ADMIN_PATH must be set to an unguessable slug of 4-64 characters (A-Za-z0-9_-) — "
+                "generate one with: python3 -c \"import secrets; print('ops-' + secrets.token_urlsafe(12))\""
+            )
+        return v
 
     @field_validator("DATABASE_URL", mode="after")
     @classmethod
