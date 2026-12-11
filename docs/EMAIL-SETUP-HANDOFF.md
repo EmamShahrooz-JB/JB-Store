@@ -43,6 +43,7 @@ Backend اصلی مالک کد تأیید، هش، TTL، cooldown و validation 
 - `POST /send` از Backend اصلی: موفق، HTTP 200 و تحویل به صف محلی Postfix
 - امضای DKIM در تست محلی MTA مشاهده شد.
 - Backend اصلی `JB-Store` با `MAIL_TRANSPORT=http` و Secret مشترک در Environment امن تنظیم و Restart شده است؛ `config_problems=[]` و health API وضعیت email را فعال گزارش می‌کند.
+- تست مجاز به `emam.shahrooz@gmail.com` از مسیر واقعی Backend انجام شد؛ Backend آن را accepted گزارش کرد، اما Postfix در اتصال به MXهای Gmail روی TCP/25 greeting نگرفت و پیام `deferred` شد. جست‌وجوی Gmail پیام را پیدا نکرد.
 
 این نتایج «پذیرش در MTA محلی» را ثابت می‌کنند، نه تحویل نهایی به Inbox خارجی.
 
