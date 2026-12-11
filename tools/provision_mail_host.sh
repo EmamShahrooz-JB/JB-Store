@@ -70,7 +70,7 @@ Canonicalization  relaxed/relaxed
 SignatureAlgorithm rsa-sha256
 Mode              sv
 OversignHeaders   From
-PidFile           /run/opendkim.pid
+PidFile           /run/opendkim/opendkim.pid
 LogResults        yes
 EOF
 
@@ -80,7 +80,11 @@ postconf -e "myhostname = ${MAIL_HELO}"
 postconf -e "mydomain = ${MAIL_DOMAIN}"
 postconf -e "myorigin = ${MAIL_DOMAIN}"
 postconf -e "mydestination = localhost, localhost.localdomain"
-postconf -e "inet_interfaces = loopback-only"
+# Port 25 must be reachable by recipient MX servers for direct-to-MX delivery.
+postconf -e "inet_interfaces = all"
+postconf -e "inet_protocols = ipv4"
+# The hosting network may block direct-to-MX egress on port 25; a later
+# provider-specific relay is an explicit deployment choice, never Gmail.
 postconf -e "smtpd_milters = inet:localhost:8891"
 postconf -e "non_smtpd_milters = inet:localhost:8891"
 postconf -e "milter_default_action = tempfail"
@@ -96,55 +100,67 @@ postconf -e "smtpd_recipient_restrictions = permit_mynetworks, reject_unauth_des
 log "boot script"
 cat > "$BOOT" <<'EOS'
 #!/bin/bash
-# Bring the JB-Store-Mail stack up. Idempotent; safe to run any number of times.
+# Bring the JB-Store-Mail stack up through systemd; safe to run repeatedly.
 set -u
 mkdir -p /run/opendkim && chown opendkim:opendkim /run/opendkim
-# restart the milter unconditionally: a running one keeps whatever Domain and
-# Selector it read at start-up, which silently yields unsigned mail after a
-# reconfiguration. Reject on milter failure instead of sending unsigned mail.
-# pkill is absent from this image, so stop by pid file and by /proc scan, then
-# wait for the socket to be released; opendkim cannot bind twice.
-if [ -f /run/opendkim.pid ]; then
-  kill "$(cat /run/opendkim.pid)" 2>/dev/null || true
-fi
-for _p in /proc/[0-9]*; do
-  if [ "$(tr -d "\n" < "$_p/comm" 2>/dev/null)" = "opendkim" ]; then
-    kill "${_p#/proc/}" 2>/dev/null || true
-  fi
-done
-for _i in $(seq 1 20); do
-  ( exec 3<>/dev/tcp/127.0.0.1/8891 ) 2>/dev/null || break
-  sleep 0.3
-done
-/usr/sbin/opendkim -x /etc/opendkim.conf
-if ! /usr/sbin/postfix status >/dev/null 2>&1; then
-  /usr/sbin/postfix start
-else
-  /usr/sbin/postfix reload >/dev/null 2>&1
-fi
 
-# --- HTTP shim (loopback) -----------------------------------------------
-# The shop app has no raw SMTP route into this host, so it POSTs the rendered
-# message to the Runtime HTTPS ingress; the shim calls sendmail, keeping
-# Postfix and OpenDKIM in the delivery path. The Runta HTTPS ingress is managed
-# outside this script and must publish the local shim port 8025.
-_pid_of() {
-  for _d in /proc/[0-9]*; do
-    _c=$(cat "$_d/cmdline" 2>/dev/null | tr '\0' ' ') || continue
-    case "$_c" in *"$1"*) printf '%s' "${_d#/proc/}"; return 0 ;; esac
-  done
-  return 1
-}
-if [ -f /usr/local/bin/mail_http_shim.py ] && [ -s /etc/jb-mail-http.token ]; then
-  chmod 600 /etc/jb-mail-http.token
-  if ! _pid_of mail_http_shim.py >/dev/null; then
-    nohup python3 /usr/local/bin/mail_http_shim.py >>/var/log/mail-shim.log 2>&1 &
-  fi
-  for _i in $(seq 1 20); do
-    ( exec 3<>/dev/tcp/127.0.0.1/8025 ) 2>/dev/null && break
-    sleep 0.3
-  done
-fi
+cat >/etc/systemd/system/opendkim-mail.service <<'UNIT'
+[Unit]
+Description=JB-Store OpenDKIM milter
+After=network.target
+
+[Service]
+Type=simple
+User=opendkim
+Group=opendkim
+RuntimeDirectory=opendkim
+RuntimeDirectoryMode=0750
+ExecStart=/usr/sbin/opendkim -x /etc/opendkim.conf -f -P /run/opendkim/opendkim.pid
+Restart=always
+RestartSec=2
+UMask=0077
+StandardOutput=append:/var/log/opendkim.log
+StandardError=append:/var/log/opendkim.log
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+cat >/etc/systemd/system/jb-store-mail-shim.service <<'UNIT'
+[Unit]
+Description=JB-Store Mail HTTP shim
+After=network-online.target postfix.service opendkim-mail.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/usr/local/bin
+Environment=SHIM_LISTEN=0.0.0.0
+Environment=SHIM_PORT=8025
+Environment=SHIM_FROM_ADDR=no-reply@auth.shahroozjb.ir
+Environment=SHIM_SENDER_DOMAIN=auth.shahroozjb.ir
+Environment=SHIM_TOKEN_FILE=/etc/jb-mail-http.token
+Environment=SHIM_SENDMAIL=/usr/sbin/sendmail
+ExecStartPre=/usr/bin/test -s /etc/jb-mail-http.token
+ExecStart=/usr/bin/python3 /usr/local/bin/mail_http_shim.py
+Restart=always
+RestartSec=2
+UMask=0077
+StandardOutput=append:/var/log/mail-shim.log
+StandardError=append:/var/log/mail-shim.log
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+systemctl daemon-reload
+systemctl disable --now opendkim.service >/dev/null 2>&1 || true
+systemctl enable --now postfix.service >/dev/null 2>&1 || /usr/sbin/postfix start
+systemctl enable --now opendkim-mail.service
+systemctl enable --now jb-store-mail-shim.service
+systemctl reload postfix >/dev/null 2>&1 || true
 EOS
 chmod 755 "$BOOT"
 "$BOOT" >/dev/null 2>&1
