@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
-# Provision the JB-Store-Mail sending host (Debian 13 sandbox, root).
+# Provision the JB-Store-Mail sending Runtime (Ubuntu/Debian, root).
 #
 # Idempotent: running it twice changes nothing the second time. It installs and
 # configures Postfix + OpenDKIM, creates the DKIM key once (never overwrites an
-# existing one), works around the container quirks of the Altare sandbox, and
-# installs a boot script that brings the stack back after a restart.
+# existing one), and installs a boot script that brings the stack back after a
+# restart. The HTTPS ingress is configured separately by the Runtime platform.
 #
-# Usage:  scp tools/provision_mail_host.sh root@host:/tmp/ && ssh root@host 'bash /tmp/provision_mail_host.sh'
+# Usage: copy this script to JB-Store-Mail and run it as root.
 #
 # Environment:
-#   MAIL_DOMAIN   apex domain that sends mail           (default shahroozjb.ir)
-#   MAIL_SELECTOR DKIM selector                          (default mail)
-#   MAIL_HELO     HELO/EHLO hostname                     (default mail.<domain>)
-#   SMTP_IP       public IPv4 the host sends from        (informational, printed for SPF)
+#   MAIL_DOMAIN   exact sending domain                    (default auth.shahroozjb.ir)
+#   MAIL_SELECTOR DKIM selector                           (default mail)
+#   MAIL_HELO     HELO/EHLO hostname                      (default mail.<domain>)
+#   SMTP_IP       public IPv4 the host sends from         (informational, SPF)
 
 set -euo pipefail
 
-MAIL_DOMAIN="${MAIL_DOMAIN:-shahroozjb.ir}"
+MAIL_DOMAIN="${MAIL_DOMAIN:-auth.shahroozjb.ir}"
 MAIL_SELECTOR="${MAIL_SELECTOR:-mail}"
 MAIL_HELO="${MAIL_HELO:-mail.${MAIL_DOMAIN}}"
 KEYDIR=/etc/dkimkeys
@@ -34,8 +34,8 @@ echo "postfix postfix/mailname string ${MAIL_DOMAIN}"        | debconf-set-selec
 apt-get update -qq
 apt-get install -y -qq postfix opendkim opendkim-tools openssl ca-certificates
 
-# ------------------------------------------------- Altare container quirks
-# 1) The sandbox image ships without the `postdrop` system user; without it
+# -------------------------------------------- Runtime container quirks
+# 1) The sandbox image may ship without the `postdrop` system user; without it
 #    postdrop and the pickup daemon fail with "public/pickup: No such file".
 # 2) The container has no CAP_SYS_CHROOT, so every chrooted Postfix daemon
 #    dies with "fatal: chroot(...): Operation not permitted".
@@ -123,11 +123,11 @@ else
   /usr/sbin/postfix reload >/dev/null 2>&1
 fi
 
-# --- HTTP shim (loopback) + Altare quick tunnel ------------------------------
-# The shop app has no route into this host, so it POSTs the rendered message to
-# the shim over HTTPS; the shim calls sendmail, keeping Postfix and OpenDKIM in
-# the delivery path. The quick tunnel keeps the same https address next time it
-# runs on the same port, so MAIL_HTTP_URL survives a restart without changing.
+# --- HTTP shim (loopback) -----------------------------------------------
+# The shop app has no raw SMTP route into this host, so it POSTs the rendered
+# message to the Runtime HTTPS ingress; the shim calls sendmail, keeping
+# Postfix and OpenDKIM in the delivery path. The Runta HTTPS ingress is managed
+# outside this script and must publish the local shim port 8025.
 _pid_of() {
   for _d in /proc/[0-9]*; do
     _c=$(cat "$_d/cmdline" 2>/dev/null | tr '\0' ' ') || continue
@@ -144,11 +144,6 @@ if [ -f /usr/local/bin/mail_http_shim.py ] && [ -s /etc/jb-mail-http.token ]; th
     ( exec 3<>/dev/tcp/127.0.0.1/8025 ) 2>/dev/null && break
     sleep 0.3
   done
-  if [ -x /usr/local/bin/altr ] && [ -s /root/.altare-token ] && ! _pid_of "altr tunnel 8025" >/dev/null; then
-    chmod 600 /root/.altare-token
-    ALTARE_TOKEN=$(tr -d '\n' < /root/.altare-token) \
-      nohup /usr/local/bin/altr tunnel 8025 >>/tmp/tunnel.log 2>&1 &
-  fi
 fi
 EOS
 chmod 755 "$BOOT"

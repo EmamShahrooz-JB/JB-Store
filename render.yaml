@@ -74,25 +74,29 @@ services:
           property: connectionString
 
       # ------------------------------------------------------------------ mail
-      # Gmail SMTP needs an App Password. Leave MAIL_TRANSPORT=smtp and fill the four
-      # SMTP_* values, or switch to the HTTP shim (MAIL_TRANSPORT=http) if Render
-      # refuses the outbound SMTP port — see docs/DEPLOY_RENDER.md, "Email on Render".
+      # Email verification is sent by the independent JB-Store-Mail Runtime.
+      # Gmail is not a sender backend. The HTTPS shim hands the message to the
+      # Runtime's local Postfix/OpenDKIM service.
+      - key: MAIL_SENDER_DOMAIN
+        value: auth.shahroozjb.ir
       - key: MAIL_TRANSPORT
-        value: smtp
-      - key: SMTP_HOST
-        value: smtp.gmail.com
-      - key: SMTP_PORT
-        value: "587"
-      - key: SMTP_SECURE
-        value: "false"
-      - key: SMTP_STARTTLS
-        value: "true"
-      - key: SMTP_USER
+        value: http
+      - key: MAIL_HTTP_URL
         sync: false
+      - key: MAIL_HTTP_TOKEN
+        sync: false
+      - key: MAIL_HTTP_FROM
+        value: "JB Store <no-reply@auth.shahroozjb.ir>"
+
+      # Direct SMTP is intentionally not configured in this deployment.
+      - key: SMTP_HOST
+        value: ""
+      - key: SMTP_USER
+        value: ""
       - key: SMTP_PASS
         sync: false
       - key: SMTP_FROM
-        sync: false
+        value: ""
 
       # -------------------------------------------------------------- optional
       # UPLOAD_DIR: without a paid disk this directory is ephemeral (lost on deploy).
