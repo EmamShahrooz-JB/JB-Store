@@ -19,6 +19,7 @@ set -euo pipefail
 MAIL_DOMAIN="${MAIL_DOMAIN:-auth.shahroozjb.ir}"
 MAIL_SELECTOR="${MAIL_SELECTOR:-mail}"
 MAIL_HELO="${MAIL_HELO:-mail.${MAIL_DOMAIN}}"
+SHIM_LISTEN="${SHIM_LISTEN:-0.0.0.0}"
 KEYDIR=/etc/dkimkeys
 BOOT=/usr/local/bin/jb-store-mail-up.sh
 
@@ -126,7 +127,7 @@ StandardError=append:/var/log/opendkim.log
 WantedBy=multi-user.target
 UNIT
 
-cat >/etc/systemd/system/jb-store-mail-shim.service <<'UNIT'
+cat >/etc/systemd/system/jb-store-mail-shim.service <<UNIT
 [Unit]
 Description=JB-Store Mail HTTP shim
 After=network-online.target postfix.service opendkim-mail.service
@@ -137,7 +138,7 @@ Type=simple
 User=root
 Group=root
 WorkingDirectory=/usr/local/bin
-Environment=SHIM_LISTEN=0.0.0.0
+Environment=SHIM_LISTEN=__JB_SHIM_LISTEN__
 Environment=SHIM_PORT=8025
 Environment=SHIM_FROM_ADDR=no-reply@auth.shahroozjb.ir
 Environment=SHIM_SENDER_DOMAIN=auth.shahroozjb.ir
@@ -162,6 +163,9 @@ systemctl enable --now opendkim-mail.service
 systemctl enable --now jb-store-mail-shim.service
 systemctl reload postfix >/dev/null 2>&1 || true
 EOS
+# Bake the selected bind address into the generated boot helper without
+# expanding the rest of its shell variables during provisioning.
+sed -i "s|__JB_SHIM_LISTEN__|${SHIM_LISTEN}|g" "$BOOT"
 chmod 755 "$BOOT"
 "$BOOT" >/dev/null 2>&1
 sleep 2

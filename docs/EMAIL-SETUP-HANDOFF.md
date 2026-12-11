@@ -96,7 +96,7 @@ Secret واقعی در GitHub، چت، لاگ یا Workspace قرار نمی‌�
 2. یک egress ثابت و PTR/rDNS برابر `mail.auth.shahroozjb.ir` فراهم و سپس SPF را با IP نهایی بازبینی کنید.
 3. پس از رفع محدودیت شبکه، یک ایمیل کنترل‌شده به صندوق واقعی و مجاز ارسال و دریافت آن، هدر `From`، `DKIM-Signature` و نتیجهٔ SPF/DKIM/DMARC بررسی شود.
 
-این موارد نیازمند تغییر Host/network هستند؛ Gmail، Cloudflare Email Service و هر fallback نباید برای دورزدن این مانع اضافه شوند. کد Backend، تولید/اعتبارسنجی کد و مسیر HTTP آماده است.
+این موارد نیازمند تغییر Host/network هستند؛ Gmail، Cloudflare Email Service و هر fallback نباید برای دورزدن این مانع اضافه شوند. کد Backend، تولید/اعتبارسنجی کد و مسیر HTTP آماده است. راه‌حل اجرایی مهاجرت روی VPS در `deploy/mail-vps/bootstrap_mail_host.sh` و `deploy/mail-vps/README.md` ذخیره شده است؛ token را فقط از فایل امن می‌خواند و چاپ نمی‌کند.
 
 ## وضعیت GitHub
 

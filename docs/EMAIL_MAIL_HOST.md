@@ -106,4 +106,4 @@ Shim در شروع سرویس `SHIM_FROM_ADDR` را بررسی می‌کند؛ �
 
 تست DKIM در مسیر محلی MTA موفق بود و تست Backend → HTTPS shim → `sendmail` نیز HTTP 200 گرفت. بااین‌حال، Host فعلی خروجی TCP/25 به MX خارجی را بعد از اتصال بدون greeting قطع می‌کند؛ پیام‌های خارجی در Postfix deferred می‌شوند. تا فراهم‌شدن egress TCP/25، egress ثابت و PTR/rDNS مناسب، تحویل Inbox خارجی Production-ready محسوب نمی‌شود.
 
-هیچ Token یا Secret واقعی در این Repository قرار نگرفته است.
+هیچ Token یا Secret واقعی در این Repository قرار نگرفته است. برای اجرای همین معماری روی Host دارای TCP/25، اسکریپت بدون Secret در `deploy/mail-vps/bootstrap_mail_host.sh` و دستورهای آن در `deploy/mail-vps/README.md` نگهداری می‌شوند.
