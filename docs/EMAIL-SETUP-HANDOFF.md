@@ -1,7 +1,8 @@
 # Email Setup Handoff
 
-**تاریخ ثبت:** 2026-12-10  
+**آخرین به‌روزرسانی:** 2026-12-10
 **هدف:** ارسال ایمیل‌های JB-Store با فرستندهٔ ثابت `no-reply@auth.shahroozjb.ir`
+**وضعیت پذیرش:** زیرساخت و handoff کامل است؛ تحویل مستقیم به صندوق خارجی به‌دلیل مسدودبودن egress TCP/25 در Host هنوز Production-ready تأیید نشده است.
 
 ## تصمیم معماری نهایی
 
@@ -30,16 +31,20 @@ Backend اصلی مالک کد تأیید، هش، TTL، cooldown و validation 
 - هیچ payloadای نمی‌تواند From را تغییر دهد.
 - تست‌های transport برای جلوگیری از بازگشت ناخواسته به Gmail اضافه/اصلاح شده‌اند.
 
-## وضعیت Runtime ایمیل
+## وضعیت عملیاتی Runtime ایمیل
 
 - Runtime: `JB-Store-Mail`
 - Runtime ID: `01a2606c-724b-7ab3-a2fc-35bccffe9ae9`
-- وضعیت هنگام بررسی: `running`
-- Image: `clean`
-- منابع: 1 vCPU، 1 GiB RAM، دیسک 32 GiB
-- MTA نصب‌شده در زمان آخرین بررسی: ندارد
-- Ingress عمومی در زمان آخرین بررسی: ندارد
-- هیچ ایمیلی از این Runtime ارسال نشده است.
+- Postfix: `active` و `enabled`
+- OpenDKIM: `active` و `enabled` با کاربر اختصاصی `opendkim` روی `127.0.0.1:8891`
+- HTTP shim: `active` و `enabled` روی `0.0.0.0:8025`؛ ارسال‌کنندهٔ ثابت `no-reply@auth.shahroozjb.ir`
+- HTTPS ingress: `https://8025-01a2606c-724b-7ab3-a2fc-35bccffe9ae9.runta.dev`
+- `GET /healthz`: موفق، HTTP 200
+- `POST /send` از Backend اصلی: موفق، HTTP 200 و تحویل به صف محلی Postfix
+- امضای DKIM در تست محلی MTA مشاهده شد.
+- Backend اصلی `JB-Store` با `MAIL_TRANSPORT=http` و Secret مشترک در Environment امن تنظیم و Restart شده است؛ `config_problems=[]` و health API وضعیت email را فعال گزارش می‌کند.
+
+این نتایج «پذیرش در MTA محلی» را ثابت می‌کنند، نه تحویل نهایی به Inbox خارجی.
 
 ## تنظیمات موردنیاز
 
@@ -65,31 +70,32 @@ Secret واقعی در GitHub، چت، لاگ یا Workspace قرار نمی‌�
 
 ## DNS و تحویل مستقیم
 
-- Zone `shahroozjb.ir` فعال است.
-- رکوردهای SPF، DKIM با selector `mail` و DMARC برای `auth.shahroozjb.ir` از قبل دیده شدند.
-- بررسی Cloudflare فقط Read-only بود؛ هیچ DNS Recordای توسط این کار ایجاد، حذف یا ویرایش نشد.
-- SPF فعلی IP `23.109.214.191` را مجاز می‌کند؛ آن IP در بررسی به‌عنوان SMTP Server فعال با TLS/PTR معتبر تأیید نشد.
-- خروجی Runtime جدید در بررسی IP `34.26.187.137` داشت و PTR آن hostname عمومی بود؛ Static بودن و PTR قابل‌تنظیم برای Production هنوز تأیید نشده است.
+رکوردهای لازم برای معماری فعلی در Zone `shahroozjb.ir` ثبت و با DNS-over-HTTPS بررسی شده‌اند:
 
-برای Direct-to-MX، Static Egress IP، PTR/rDNS برابر hostname ایمیل، خروجی پورت 25، DKIM private key و صف پایدار MTA لازم است. تا زمان تأیید این موارد، تحویل Production قابل تضمین نیست.
+- `A auth.shahroozjb.ir` به egress فعلی Runtime اشاره می‌کند.
+- `A mail.auth.shahroozjb.ir` به همان egress فعلی اشاره می‌کند و Cloudflare proxy روی آن خاموش است.
+- `MX auth.shahroozjb.ir` به `mail.auth.shahroozjb.ir` اشاره می‌کند.
+- SPF در apex یک رکورد واحد دارد و IPهای موجود و egress مشاهده‌شده را مجاز می‌کند.
+- DKIM با selector `mail` و DMARC با `p=none` منتشر شده‌اند.
+
+اما egress فعلی پایدار/قابل‌تنظیم به‌عنوان Static SMTP IP تأیید نشده و اتصال خروجی TCP/25 به MXهای خارجی بعد از connect بدون greeting قطع می‌شود؛ Postfix پیام‌های خارجی را `deferred` می‌کند. بنابراین هیچ تحویل خارجی موفق ادعا نمی‌شود.
+
+برای Direct-to-MX باید Host برای `JB-Store-Mail` خروجی TCP/25 واقعی، egress ثابت و PTR/rDNS هماهنگ با `mail.auth.shahroozjb.ir` فراهم کند. تغییر DNS به‌تنهایی این محدودیت شبکه را رفع نمی‌کند.
 
 ## Secret و امنیت
 
-- Secret قبلی با نام `CLOUDFLARE_API_TOKEN` برای بررسی DNS در Secret Store Runta قرار گرفته بود؛ مقدار آن در Repository ثبت نشده است.
-- مقدار آن Token در گفتگو افشا شد و باید در Cloudflare Revoke شود.
-- Rule موقت تزریق Header به Cloudflare API پس از هر بررسی حذف شده است.
+- مقدار `MAIL_HTTP_TOKEN` فقط در Environment امن `JB-Store` و فایل محافظت‌شدهٔ `/etc/jb-mail-http.token` در `JB-Store-Mail` قرار دارد؛ مقدار خام آن در Repository، Workspace، لاگ یا پاسخ‌ها چاپ نشده است.
+- Secret `CLOUDFLARE_API_TOKEN` در Secret Store موجود است و برای مسیر ارسال ایمیل استفاده نمی‌شود؛ این کار آن را Revoke نکرده است. حذف یا Revoke آن باید جداگانه و با تصمیم مالک انجام شود.
+- Rule Cloudflare فقط برای عملیات DNS/API است و هیچ Email Sending API یا Cloudflare Email Service در مسیر ارسال وجود ندارد.
 - هیچ Token، API key، SMTP password، DKIM private key یا SSH private key در Repository قرار نگرفته است.
 
-## مراحل باقی‌مانده
+## موارد لازم برای تکمیل پذیرش نهایی
 
-1. روی `JB-Store-Mail` Postfix، OpenDKIM و `tools/mail_http_shim.py` را deploy کنید.
-2. فقط HTTPS endpoint امن `/send` را برای Backend publish کنید.
-3. یک `MAIL_HTTP_TOKEN` تصادفی در Secretهای Backend و Runtime قرار دهید.
-4. Static Egress و PTR/rDNS را از Host تأیید کنید.
-5. SPF/DKIM/DMARC را دقیقاً مطابق MTA و IP واقعی بررسی کنید؛ SPF دوم نسازید.
-6. Backend را با `MAIL_TRANSPORT=http` به Runtime متصل کنید.
-7. با `python -m app.email_check` health check بگیرید و سپس فقط یک ایمیل تست به نشانی مجاز ارسال کنید.
-8. ارسال email verification را در محیط Production فعال کنید.
+1. برای خود `JB-Store-Mail` از Host/شبکه‌ای استفاده شود که خروجی TCP/25 واقعی به MXهای خارجی را مسدود نکند.
+2. یک egress ثابت و PTR/rDNS برابر `mail.auth.shahroozjb.ir` فراهم و سپس SPF را با IP نهایی بازبینی کنید.
+3. پس از رفع محدودیت شبکه، یک ایمیل کنترل‌شده به صندوق واقعی و مجاز ارسال و دریافت آن، هدر `From`، `DKIM-Signature` و نتیجهٔ SPF/DKIM/DMARC بررسی شود.
+
+این موارد نیازمند تغییر Host/network هستند؛ Gmail، Cloudflare Email Service و هر fallback نباید برای دورزدن این مانع اضافه شوند. کد Backend، تولید/اعتبارسنجی کد و مسیر HTTP آماده است.
 
 ## وضعیت GitHub
 

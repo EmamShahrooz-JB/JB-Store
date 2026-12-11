@@ -47,7 +47,7 @@ MAIL_HTTP_TOKEN=<secret-shared-with-mail-runtime>
 MAIL_HTTP_FROM=JB Store <no-reply@auth.shahroozjb.ir>
 ```
 
-Runtime ایمیل، Postfix و OpenDKIM را روی همان میزبان اجرا می‌کند و `From` را به `no-reply@auth.shahroozjb.ir` محدود نگه می‌دارد. پورت SMTP عمومی لازم نیست.
+Runtime ایمیل، Postfix و OpenDKIM را روی همان میزبان اجرا می‌کند و `From` را به `no-reply@auth.shahroozjb.ir` محدود نگه می‌دارد. Backend نباید SMTP عمومی باز کند؛ اما خود Runtime ایمیل برای Direct-to-MX به خروجی TCP/25، egress ثابت و PTR/rDNS مناسب نیاز دارد.
 
 در محیط توسعه با `APP_ENV=development` کد OTP در لاگ چاپ می‌شود و ارسال ایمیل/پیامک لازم نیست؛ پس برای «کارهای توسعه» این مورد مانع نیست.
 

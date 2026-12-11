@@ -74,7 +74,8 @@ MAIL_HTTP_FROM=JB Store <no-reply@auth.shahroozjb.ir>
 ## تنظیم Shim
 
 ```dotenv
-SHIM_LISTEN=127.0.0.1
+# The Runtime HTTPS ingress must reach this listener.
+SHIM_LISTEN=0.0.0.0
 SHIM_PORT=8025
 SHIM_FROM_NAME=جی‌بی استور
 SHIM_FROM_ADDR=no-reply@auth.shahroozjb.ir
@@ -99,6 +100,10 @@ Shim در شروع سرویس `SHIM_FROM_ADDR` را بررسی می‌کند؛ �
 
 اگر Static IP یا PTR فراهم نباشد، شروع MTA روی Runtime به معنی تحویل قابل‌اعتماد به Gmail، Outlook یا سایر مقصدها نیست و نباید به‌عنوان Production-ready علامت‌گذاری شود.
 
-## وضعیت فعلی
+## وضعیت عملیاتی ثبت‌شده
 
-Runtime `JB-Store-Mail` ایجاد شده است، اما هنگام ثبت این سند Image آن clean بود و MTA، Shim و DNS production هنوز مستقر نشده بودند. هیچ Token یا Secret واقعی در این Repository قرار نگرفته است.
+`JB-Store-Mail` اکنون Postfix، OpenDKIM و HTTP shim را با unitهای `enabled` اجرا می‌کند؛ HTTPS ingress روی پورت 8025 فعال است و health check موفق است. Backend اصلی نیز به `/send` متصل شده و Secret مشترک فقط در Environment/File امن قرار دارد.
+
+تست DKIM در مسیر محلی MTA موفق بود و تست Backend → HTTPS shim → `sendmail` نیز HTTP 200 گرفت. بااین‌حال، Host فعلی خروجی TCP/25 به MX خارجی را بعد از اتصال بدون greeting قطع می‌کند؛ پیام‌های خارجی در Postfix deferred می‌شوند. تا فراهم‌شدن egress TCP/25، egress ثابت و PTR/rDNS مناسب، تحویل Inbox خارجی Production-ready محسوب نمی‌شود.
+
+هیچ Token یا Secret واقعی در این Repository قرار نگرفته است.

@@ -63,7 +63,7 @@ SMTP_DAILY_LIMIT=250
 
 فایل `tools/mail_http_shim.py` قرارداد `GET /healthz` و `POST /send` را اجرا می‌کند. Shim فقط از `SHIM_FROM_ADDR` روی `auth.shahroozjb.ir` استفاده می‌کند، payload نمی‌تواند فرستنده را تغییر دهد، و پیام را به `sendmail` محلی می‌دهد تا MTA و DKIM آن را تحویل دهند.
 
-Runtime باید جدا از Runtime اصلی JB-Store نگهداری شود و نباید کد تأیید یا Secretهای احراز هویت را ذخیره کند. برای ارسال مستقیم خروجی، Static Egress IP و PTR معتبر لازم است؛ در غیر این صورت تحویل به مقصدهای بزرگ قابل تضمین نیست.
+Runtime باید جدا از Runtime اصلی JB-Store نگهداری شود و نباید کد تأیید یا Secretهای احراز هویت را ذخیره کند. برای ارسال مستقیم، خروجی واقعی TCP/25، Static Egress IP و PTR معتبر لازم است؛ در غیر این صورت تحویل به مقصدهای بزرگ قابل تضمین نیست. HTTPS shim فقط ورودی Backend است و جایگزین egress SMTP نمی‌شود.
 
 ## پوشش رویدادها
 
