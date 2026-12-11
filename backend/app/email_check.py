@@ -1,4 +1,4 @@
-"""Operator-only SMTP check. No HTTP send endpoint, CLI secret flags, or secret output.
+"""Operator-only mail Runtime check. No public send endpoint or secret output.
 Run from backend after migrations, with the same private environment as the worker:
   python -m app.email_check
   python -m app.email_check --send-test --to YOUR_AUTHORISED_ADDRESS --delivery-key UNIQUE_TEST_ID
@@ -20,14 +20,14 @@ async def run(args) -> int:
     try:
         await email_delivery.check_connection()
         result = {"ok": True, "transport": email_delivery.mail_transport(),
-                  "authenticated_tls": True, "smtp_accepted": False, "inbox_confirmed": False}
+                  "transport_ready": True, "accepted": False, "inbox_confirmed": False}
         if args.send_test:
             text, html = notice(
                 "آزمایش ارسال ایمیل جی‌بی استور",
                 "این پیام آزمایشی به درخواست مدیر سایت ارسال شده است و نیازی به اقدام ندارد. "
                 "اگر آن را دریافت کرده‌اید، مسیر ارسال ایمیل فروشگاه درست کار می‌کند.")
             await email_delivery.send(args.to, "آزمایش ارسال ایمیل جی‌بی استور", text, html, delivery_key="operator-test:" + args.delivery_key)
-            result["smtp_accepted"] = True
+            result["accepted"] = True
         print(json.dumps(result, ensure_ascii=False))
         return 0
     except email_delivery.EmailDeliveryError as exc:

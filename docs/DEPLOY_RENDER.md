@@ -37,11 +37,17 @@
 
 ## ایمیل روی Render
 
-`MAIL_TRANSPORT=smtp` با `smtp.gmail.com:587` تنظیم شده است. اگر سرویس نتواند به پورت SMTP بیرون وصل شود (خطای `smtp_connection` در لاگ)، دو راه:
+Render فرستندهٔ ایمیل نیست و Gmail نیز در مسیر ارسال استفاده نمی‌شود. Backend باید از Runtime مستقل `JB-Store-Mail` با HTTPS shim استفاده کند:
 
-- **پلن پولی/پورت مجاز:** تأیید کنید Render اجازهٔ خروج روی ۵۸۷ می‌دهد.
-- **مسیر HTTP:** همان shim مرحلهٔ قبل را روی سروری که SMTP دارد بالا بیاورید و این چهار متغیر را ست کنید:
-  `MAIL_TRANSPORT=http` · `MAIL_HTTP_URL=https://…` · `MAIL_HTTP_TOKEN` (≥ ۳۲ کاراکتر) · `MAIL_HTTP_FROM`.
+```dotenv
+MAIL_SENDER_DOMAIN=auth.shahroozjb.ir
+MAIL_TRANSPORT=http
+MAIL_HTTP_URL=https://<jb-store-mail-host>/send
+MAIL_HTTP_TOKEN=<secret-shared-with-mail-runtime>
+MAIL_HTTP_FROM=JB Store <no-reply@auth.shahroozjb.ir>
+```
+
+Runtime ایمیل، Postfix و OpenDKIM را روی همان میزبان اجرا می‌کند و `From` را به `no-reply@auth.shahroozjb.ir` محدود نگه می‌دارد. پورت SMTP عمومی لازم نیست.
 
 در محیط توسعه با `APP_ENV=development` کد OTP در لاگ چاپ می‌شود و ارسال ایمیل/پیامک لازم نیست؛ پس برای «کارهای توسعه» این مورد مانع نیست.
 

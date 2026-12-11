@@ -1,9 +1,8 @@
-"""Authenticated SMTP transport: verified TLS, redacted errors and durable delivery receipts.
+"""Authenticated delivery for the independent JB-Store-Mail Runtime.
 
-Works with any submission endpoint (relay, provider or a self-hosted MTA) that offers
-implicit TLS (465) or STARTTLS (587/2525) plus authentication. Plaintext SMTP, SMTP debug
-output and credentials in message headers/body are never used. The From address may live on
-any domain listed in SMTP_FROM_DOMAINS; the relay is responsible for SPF/DKIM alignment.
+Production uses the HTTPS shim and a local MTA on the separate mail Runtime. Direct
+SMTP is an explicit fallback only; Gmail hosts and plaintext SMTP are rejected. SMTP
+credentials, debug output and arbitrary sender addresses never enter message bodies or logs.
 """
 import asyncio
 import json
@@ -36,6 +35,9 @@ logger = logging.getLogger("email")
 IMPLICIT_TLS_PORTS = {465}
 STARTTLS_PORTS = {587, 2525}
 ALLOWED_PORTS = IMPLICIT_TLS_PORTS | STARTTLS_PORTS
+# Gmail is intentionally not an allowed sender backend for this deployment. The
+# mail identity belongs to the independent JB-Store-Mail Runtime.
+BLOCKED_SMTP_HOSTS = {"smtp.gmail.com", "smtp.googlemail.com"}
 
 _HOST_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$")
 
@@ -61,8 +63,32 @@ def allowed_from_domains() -> set[str]:
     return {user.rsplit("@", 1)[-1]} if "@" in user else set()
 
 
+def _sender_domain_problems(value: str, setting_name: str) -> list[str]:
+    """Require every production From address to belong to the configured mail domain."""
+    from app.services.email_verification import normalize_email
+
+    problems: list[str] = []
+    expected = (settings.MAIL_SENDER_DOMAIN or "").strip().lower().rstrip(".")
+    if not expected or not _HOST_RE.fullmatch(expected) or ".." in expected:
+        problems.append("MAIL_SENDER_DOMAIN is not a valid hostname")
+        return problems
+    if not value.strip():
+        return problems
+    if any(char in value for char in "\r\n"):
+        problems.append(setting_name + " invalid header")
+        return problems
+    try:
+        address = normalize_email(parseaddr(value)[1])
+    except Exception:
+        problems.append(setting_name + " invalid email")
+        return problems
+    if address.rsplit("@", 1)[-1].lower() != expected:
+        problems.append(setting_name + " domain must be " + expected)
+    return problems
+
+
 def mail_transport() -> str:
-    return (settings.MAIL_TRANSPORT or "smtp").strip().lower()
+    return (settings.MAIL_TRANSPORT or "http").strip().lower()
 
 
 def config_problems() -> list[str]:
@@ -79,6 +105,8 @@ def config_problems() -> list[str]:
             problems.append("MAIL_HTTP_TOKEN must be at least 32 characters")
         if not settings.MAIL_HTTP_FROM.strip():
             problems.append("MAIL_HTTP_FROM")
+        else:
+            problems.extend(_sender_domain_problems(settings.MAIL_HTTP_FROM, "MAIL_HTTP_FROM"))
         site = urlsplit(settings.SITE_URL)
         if site.scheme != "https" or not site.hostname or site.username or site.password or site.query or site.fragment:
             problems.append("SITE_URL must be canonical HTTPS")
@@ -95,6 +123,8 @@ def config_problems() -> list[str]:
     host = settings.SMTP_HOST.strip().lower()
     if host and (len(host) > 253 or not _HOST_RE.fullmatch(host) or ".." in host):
         problems.append("SMTP_HOST is not a valid hostname")
+    if host in BLOCKED_SMTP_HOSTS:
+        problems.append("Gmail SMTP is not allowed; use the JB-Store-Mail Runtime")
 
     port = settings.SMTP_PORT
     if port in IMPLICIT_TLS_PORTS:
@@ -117,6 +147,9 @@ def config_problems() -> list[str]:
         sender = normalize_email(parseaddr(settings.SMTP_FROM)[1])
         if any(c in settings.SMTP_FROM for c in "\r\n"):
             problems.append("SMTP_FROM invalid header")
+        expected_sender_domain = (settings.MAIL_SENDER_DOMAIN or "").strip().lower().rstrip(".")
+        if sender.rsplit("@", 1)[-1].lower() != expected_sender_domain:
+            problems.append("SMTP_FROM domain must be " + expected_sender_domain)
         domains = allowed_from_domains()
         if not domains:
             problems.append("SMTP_FROM_DOMAINS (or an SMTP_USER with a domain) is required")

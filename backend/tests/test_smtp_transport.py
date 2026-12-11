@@ -24,8 +24,10 @@ from tests.conftest import make_user
 @pytest.fixture
 def smtp(monkeypatch):
     sender = 'sender+' + uuid.uuid4().hex + '@example.com'
-    for key, value in dict(SMTP_HOST='mail.example.com', SMTP_PORT=587, SMTP_SECURE=False,
+    for key, value in dict(MAIL_TRANSPORT='smtp', MAIL_SENDER_DOMAIN='example.com',
+                           SMTP_HOST='mail.example.com', SMTP_PORT=587, SMTP_SECURE=False,
                            SMTP_STARTTLS=True, SMTP_USER=sender, SMTP_FROM='JB Store <' + sender + '>',
+                           SMTP_FROM_DOMAINS='example.com',
                            SMTP_PASS=SecretStr('test-only-password'), SITE_URL='https://shop.example.com').items():
         monkeypatch.setattr(settings, key, value)
 
@@ -266,7 +268,8 @@ async def test_new_login_shared_session_hook(smtp):
 
 @pytest.fixture
 def neutral(monkeypatch):
-    for key, value in dict(SMTP_HOST='mail.example.com', SMTP_PORT=587, SMTP_SECURE=False, SMTP_STARTTLS=True,
+    for key, value in dict(MAIL_TRANSPORT='smtp', MAIL_SENDER_DOMAIN='shop.example.com',
+                           SMTP_HOST='mail.example.com', SMTP_PORT=587, SMTP_SECURE=False, SMTP_STARTTLS=True,
                            SMTP_USER='relay-user@relay.example.net', SMTP_PASS=SecretStr('test-only-password'),
                            SMTP_FROM='JB Store <noreply@shop.example.com>', SMTP_FROM_DOMAINS='', SMTP_HELO_HOSTNAME='',
                            SITE_URL='https://shop.example.com').items():
@@ -288,6 +291,12 @@ def test_other_domains_stay_blocked(neutral, monkeypatch):
     monkeypatch.setattr(settings, 'SMTP_FROM_DOMAINS', 'shop.example.com')
     monkeypatch.setattr(settings, 'SMTP_FROM', 'JB Store <noreply@evil.example.org>')
     assert delivery.config_problems()
+
+
+def test_gmail_smtp_is_not_an_allowed_backend(neutral, monkeypatch):
+    monkeypatch.setattr(settings, 'SMTP_HOST', 'smtp.gmail.com')
+    monkeypatch.setattr(settings, 'SMTP_FROM_DOMAINS', 'shop.example.com')
+    assert 'Gmail SMTP is not allowed; use the JB-Store-Mail Runtime' in delivery.config_problems()
 
 
 @pytest.mark.parametrize('port,secure,starttls,ok', [

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""HTTP -> SMTP shim for the JB-Store mail host.
+"""HTTP -> SMTP shim for the independent JB-Store-Mail Runtime.
 
-The mail host has no public TCP port, so the app cannot speak SMTP to it. This
-shim is published through an Altare tunnel as a stable https:// URL and hands
-each accepted message to the local Postfix, which DKIM-signs and delivers it.
+The mail host has no public TCP SMTP port, so the app cannot speak SMTP to it.
+This shim is published through the Runtime's HTTPS ingress and hands each
+accepted message to local Postfix, which DKIM-signs and delivers it.
 
 Contract
 --------
@@ -22,6 +22,8 @@ Design notes
 * the token is compared with hmac.compare_digest, never `==`.
 * the From address is fixed here, not taken from the payload: an open relay for
   arbitrary senders would destroy the domain's reputation.
+* the fixed sender must belong to the JB-Store mail domain; Gmail or another
+  unrelated sender can never be enabled through an environment typo.
 * a client supplied Date/Message-ID is never honoured; Postfix and this shim
   generate them so a replay cannot forge a timestamp.
 """
@@ -43,13 +45,24 @@ from threading import Lock
 LISTEN = os.environ.get("SHIM_LISTEN", "127.0.0.1")
 PORT = int(os.environ.get("SHIM_PORT", "8025"))
 FROM_NAME = os.environ.get("SHIM_FROM_NAME", "جی‌بی استور")
-FROM_ADDR = os.environ.get("SHIM_FROM_ADDR", "noreply@auth.shahroozjb.ir")
+FROM_ADDR = os.environ.get("SHIM_FROM_ADDR", "no-reply@auth.shahroozjb.ir")
+SENDER_DOMAIN = os.environ.get("SHIM_SENDER_DOMAIN", "auth.shahroozjb.ir").strip().lower().rstrip(".")
 TOKEN_FILE = os.environ.get("SHIM_TOKEN_FILE", "/etc/jb-mail-http.token")
 SENDMAIL = os.environ.get("SHIM_SENDMAIL", "/usr/sbin/sendmail")
 MAX_BYTES = int(os.environ.get("SHIM_MAX_BYTES", str(256 * 1024)))
 RATE_PER_MIN = int(os.environ.get("SHIM_RATE_PER_MIN", "120"))
 
 ADDR_RE = re.compile(r"^[^@\s<>,;\"\\]{1,64}@[A-Za-z0-9.-]{1,255}\.[A-Za-z]{2,}$")
+
+
+def validate_sender() -> None:
+    if not ADDR_RE.match(FROM_ADDR) or FROM_ADDR.count("@") != 1:
+        sys.exit("SHIM_FROM_ADDR must be a valid email address")
+    domain = FROM_ADDR.rsplit("@", 1)[1].lower().rstrip(".")
+    if not SENDER_DOMAIN or domain != SENDER_DOMAIN:
+        sys.exit("SHIM_FROM_ADDR must belong to SHIM_SENDER_DOMAIN")
+    if any(char in FROM_ADDR for char in "\r\n"):
+        sys.exit("SHIM_FROM_ADDR must not contain header newlines")
 
 
 def load_token() -> str:
@@ -60,6 +73,7 @@ def load_token() -> str:
         sys.exit(f"cannot read token file {TOKEN_FILE}")
 
 
+validate_sender()
 _token = load_token()
 _hits: deque[float] = deque()
 _hits_lock = Lock()

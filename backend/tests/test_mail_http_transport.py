@@ -1,8 +1,8 @@
-"""HTTP mail transport: a real loopback HTTP server stands in for the mail-host shim.
+"""HTTP mail transport: a real loopback HTTP server stands in for JB-Store-Mail.
 
-Not a live-send claim. The live round-trip through the tunnel to Gmail is verified out of
-band; these tests pin the contract the application depends on: status codes map to the
-right EmailDeliveryError semantics, and a misconfigured transport never looks "ready".
+Not a live-send claim. These tests pin the contract the application depends on:
+status codes map to EmailDeliveryError semantics, and a misconfigured transport
+never looks "ready".
 """
 import json
 import threading
@@ -54,9 +54,10 @@ def shim(monkeypatch):
     server = ThreadingHTTPServer(("127.0.0.1", 0), Shim)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     base = "http://127.0.0.1:%d" % server.server_address[1]
-    for key, value in dict(MAIL_TRANSPORT="http", MAIL_HTTP_URL=base + "/send",
+    for key, value in dict(MAIL_TRANSPORT="http", MAIL_SENDER_DOMAIN="auth.example.com",
+                           MAIL_HTTP_URL=base + "/send",
                            MAIL_HTTP_TOKEN=SecretStr(TOKEN),
-                           MAIL_HTTP_FROM="JB Store <noreply@auth.example.com>",
+                           MAIL_HTTP_FROM="JB Store <no-reply@auth.example.com>",
                            SMTP_HOST="", SMTP_USER="", SMTP_FROM="",
                            SITE_URL="https://shop.example.com").items():
         monkeypatch.setattr(settings, key, value)
@@ -136,6 +137,12 @@ def test_http_config_rejects_weak_token_and_missing_from(shim, monkeypatch):
 
 def test_sender_domain_comes_from_http_from(shim):
     assert delivery.sender_address() == "auth.example.com"
+
+
+def test_http_sender_cannot_be_gmail(shim, monkeypatch):
+    monkeypatch.setattr(settings, "MAIL_HTTP_URL", "https://mail.example.com/send")
+    monkeypatch.setattr(settings, "MAIL_HTTP_FROM", "JB Store <sender@gmail.com>")
+    assert delivery.config_problems() == ["MAIL_HTTP_FROM domain must be auth.example.com"]
 
 
 def test_deliver_routes_to_http(shim):

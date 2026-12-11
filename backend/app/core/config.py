@@ -108,9 +108,18 @@ class Settings(BaseSettings):
     AI_BASE_URL: str = "https://api.openai.com/v1"
     AI_MODEL: str = "gpt-4o-mini"
 
-    # --- SMTP transport; credentials only from server environment -------------
-    # Any authenticated submission endpoint works (relay, provider or a self-hosted MTA).
-    # Plaintext SMTP is never allowed: either implicit TLS (SMTP_SECURE, 465) or STARTTLS.
+    # --- email transport; credentials only from server environment -------------
+    # Email verification is sent by the independent JB-Store-Mail Runtime, not Gmail.
+    # Cloudflare, when used, is DNS management only; it is never the mail provider here.
+    # The default is the HTTPS mail-host shim because Runta exposes HTTP(S), not raw SMTP.
+    MAIL_SENDER_DOMAIN: str = "auth.shahroozjb.ir"
+    MAIL_TRANSPORT: Literal["smtp", "http"] = "http"
+    MAIL_HTTP_URL: str = ""
+    MAIL_HTTP_TOKEN: SecretStr = SecretStr("")
+    MAIL_HTTP_FROM: str = "JB Store <no-reply@auth.shahroozjb.ir>"
+
+    # Direct authenticated SMTP is an explicit fallback for a real MTA. Gmail hosts are
+    # rejected in code so a production deployment cannot silently revert to Gmail.
     SMTP_HOST: str = ""
     SMTP_PORT: int = 587
     SMTP_SECURE: bool = False  # True = implicit TLS (usually 465); False = STARTTLS (587/2525).
@@ -118,19 +127,10 @@ class Settings(BaseSettings):
     SMTP_PASS: SecretStr = Field(default="", validation_alias=AliasChoices("SMTP_PASS", "SMTP_PASSWORD"))
     SMTP_FROM: str = ""
     SMTP_STARTTLS: bool = True
-    # Domains this deployment may send From, comma separated. Empty = the SMTP_USER's domain only
-    # (previous behaviour, so existing installs keep working unchanged). Set it to the shop domain
-    # (e.g. "shahroozjb.ir") to send from noreply@<domain> through a relay.
+    # Optional additional allowlist; MAIL_SENDER_DOMAIN remains mandatory for From.
     SMTP_FROM_DOMAINS: str = ""
     # HELO/EHLO name. Keep it equal to the PTR record of the sending IP when running your own MTA.
     SMTP_HELO_HOSTNAME: str = ""
-    # --- HTTP mail transport (for a mail host with no inbound SMTP port) ------
-    # "smtp" talks SMTP directly; "http" POSTs the rendered message to a trusted
-    # shim that hands it to a local MTA. Switching back is one variable.
-    MAIL_TRANSPORT: Literal["smtp", "http"] = "smtp"
-    MAIL_HTTP_URL: str = ""
-    MAIL_HTTP_TOKEN: SecretStr = SecretStr("")
-    MAIL_HTTP_FROM: str = ""  # From address the shim stamps on the message
     SMTP_HOURLY_LIMIT: int = Field(default=30, ge=1, le=500)
     SMTP_DAILY_LIMIT: int = Field(default=250, ge=1, le=500)
 

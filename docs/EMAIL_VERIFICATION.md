@@ -1,51 +1,69 @@
 # ارسال ایمیل و تأیید ایمیل در JB-Store
 
-> **به‌روزرسانی:** لایهٔ ارسال دیگر به Gmail قفل نیست. هر SMTP احراز‌هویت‌شده‌ای با TLS پذیرفته می‌شود
-> (پورت ۴۶۵ با TLS مستقیم، یا ۵۸۷/۲۵۲۵ با STARTTLS). دو متغیر تازه:
-> `SMTP_FROM_DOMAINS` (دامنه‌های مجاز برای From، جداشده با کاما) و `SMTP_HELO_HOSTNAME`
-> (نام HELO که باید با رکورد PTR مبدأ یکی باشد). پورت ۲۵ عمداً رد می‌شود.
-> بخش‌های زیر دربارهٔ پیکربندی Gmail هستند و همچنان معتبرند، ولی تنها گزینه نیستند.
+## تصمیم معماری
 
-## وضعیت و معماری
+ایمیل‌های تأیید از **Runtime مستقل `JB-Store-Mail`** ارسال می‌شوند؛ Gmail فرستنده یا Relay این سیستم نیست. Cloudflare فقط در صورت استفاده، DNS دامنه را مدیریت می‌کند و در مسیر ارسال ایمیل قرار ندارد.
 
-بک‌اند موجود Python/FastAPI است. `app/services/email_delivery.py` تنها مسیر ارسال ایمیل است: Gmail احراز هویت‌شده روی `smtp.gmail.com:587` با STARTTLS اجباری و بررسی گواهی TLS. اتصال یا API ایمیل Altare، SMTP پورت ۲۵ و fallback ناامن حذف شده‌اند. میزبانی برنامه لازم نیست عوض شود.
+```text
+JB-Store Backend
+  تولید و اعتبارسنجی کد تأیید
+          │ HTTPS /send
+          ▼
+JB-Store-Mail Runtime
+  shim احراز‌شده → Postfix/OpenDKIM محلی
+          │ ارسال خروجی به MX مقصد
+          ▼
+صندوق ایمیل کاربر
+```
 
-صف‌های موجود `email_verifications` و `notifications` حفظ شده‌اند. جدول `email_delivery_receipts` برای ثبت مستقل تلاش ارسال به آن‌ها اضافه شده است. API عمومی ارسال ایمیل دلخواه وجود ندارد. ارسال عادی فقط به ایمیل تأییدشدهٔ همان کاربر است؛ تنها استثنا پیام اثبات مالکیت به ایمیلی است که خود کاربرِ واردشده ثبت کرده است. پیام‌های تراکنشی وارد صف انبوه تبلیغاتی نمی‌شوند؛ این تغییر قابلیت ارسال گروهی جدیدی اضافه نمی‌کند.
+فرستندهٔ ثابت:
+
+```text
+no-reply@auth.shahroozjb.ir
+```
+
+`app/services/email_delivery.py` تنها مسیر ارسال برنامه است. در Production، مسیر پیش‌فرض HTTP به shim Runtime است؛ shim مقدار `From` را خودش stamp می‌کند و هر `From` Gmail یا دامنهٔ دیگر را رد می‌کند. ارسال مستقیم برنامه روی پورت 25، Open Relay و fallback به Gmail مجاز نیستند.
+
+صف‌های `email_verifications` و `notifications` و رسیدهای بادوام ارسال حفظ می‌شوند. Backend اصلی کد تأیید را تولید، هش، منقضی و اعتبارسنجی می‌کند؛ Runtime ایمیل فقط انتقال و صف‌کردن پیام را انجام می‌دهد.
 
 ## متغیرهای محیطی
 
-فقط در Environment/Secrets سرور API و worker قرار دهید؛ App Password را در چت، سورس، GitHub، Dockerfile، build args، `NEXT_PUBLIC_*`، لاگ یا فرمان shell ننویسید. تغییر Secrets معمولاً به redeploy سرویس موجود نیاز دارد.
+فقط در Environment/Secrets سرور API، worker و Runtime ایمیل قرار دهید؛ مقدار Secret در چت، سورس، GitHub، Dockerfile، build args، `NEXT_PUBLIC_*`، لاگ یا فرمان shell قرار نگیرد.
 
 ```dotenv
-SMTP_HOST=smtp.gmail.com
+MAIL_SENDER_DOMAIN=auth.shahroozjb.ir
+MAIL_TRANSPORT=http
+MAIL_HTTP_URL=https://<jb-store-mail-host>/send
+MAIL_HTTP_TOKEN=<secret-shared-only-with-mail-runtime>
+MAIL_HTTP_FROM=JB Store <no-reply@auth.shahroozjb.ir>
+
+# فقط برای fallback صریح به یک MTA احراز‌شدهٔ خودمان؛ Gmail ممنوع است.
+SMTP_HOST=
 SMTP_PORT=587
 SMTP_SECURE=false
 SMTP_USER=
 SMTP_PASS=
-SMTP_FROM=
+SMTP_FROM_DOMAINS=auth.shahroozjb.ir
+SMTP_HELO_HOSTNAME=
+SMTP_FROM=JB Store <no-reply@auth.shahroozjb.ir>
 SMTP_STARTTLS=true
 SMTP_HOURLY_LIMIT=30
 SMTP_DAILY_LIMIT=250
 ```
 
-- `SMTP_USER`: آدرس کامل همان حساب Gmail مدیر.
-- `SMTP_PASS`: Google App Password همان حساب، نه رمز اصلی؛ حین احراز هویت فاصله‌های نمایش چهارکاراکتری حذف می‌شوند. از نوع SecretStr است.
-- `SMTP_FROM`: همان آدرس `SMTP_USER`، با نام نمایشی اختیاری `JB-Store <آدرس واقعی همان حساب>`؛ دامنه یا فرستندهٔ ساختگی نگذارید. این نسخه alias متفاوت را نمی‌پذیرد.
-- `SMTP_SECURE=false` یعنی اتصال اولیهٔ SMTP و ارتقا به TLS با STARTTLS؛ به معنی ارسال بدون رمزنگاری نیست. `true`، پورت دیگر، میزبان دیگر یا خاموش‌کردن STARTTLS باعث غیرفعال‌شدن ارسال می‌شود.
-- `SMTP_USERNAME` و `SMTP_PASSWORD` فقط alias سازگاری‌اند؛ تنظیمات جدید را با `SMTP_USER` و `SMTP_PASS` وارد کنید.
-- `SITE_URL` موجود باید آدرس واقعی و canonical سایت با HTTPS باشد؛ بدون query/fragment/نام کاربری/رمز. آدرس فعلی سرویس را فقط در صورت استفادهٔ واقعی از همان دامنه تنظیم کنید.
-- `DATA_ENCRYPTION_KEY`، `SECRET_KEY` و PostgreSQL/Redis موجود لازم‌اند؛ secretهای قبلی را تعویض ناگهانی نکنید، چون proofها و داده‌های رمز‌شده به آن‌ها وابسته‌اند.
-- `ALTARE_EMAIL_*`، `EMAIL_FROM` و `EMAIL_SENDING_DOMAIN` دیگر مصرف نمی‌شوند. رکوردهای DNS قبلی را کورکورانه حذف نکنید؛ این پیاده‌سازی برای ارسال از خود Gmail به تغییر DNS دامنهٔ فروشگاه نیاز ندارد.
+- `MAIL_TRANSPORT=http` پیام رندرشده را به HTTPS shim روی `JB-Store-Mail` می‌فرستد.
+- `MAIL_HTTP_TOKEN` فقط Secret مشترک Backend و shim است و باید حداقل ۳۲ کاراکتر تصادفی باشد.
+- `MAIL_HTTP_FROM` باید دقیقاً روی دامنهٔ `MAIL_SENDER_DOMAIN` باشد؛ `gmail.com` یا دامنهٔ ناشناس رد می‌شود.
+- `SMTP_FROM` و `SMTP_FROM_DOMAINS` فقط برای fallback صریح هستند و کد `smtp.gmail.com` و `smtp.googlemail.com` را رد می‌کند.
+- `SMTP_HELO_HOSTNAME` در صورت استفاده از MTA مستقیم باید با PTR IP ارسال‌کننده هماهنگ باشد.
+- `SITE_URL` باید آدرس واقعی canonical با HTTPS باشد.
+- تنظیمات ناقص ارسال را غیرفعال می‌کنند و فقط نام تنظیم/دلیل ثابت را گزارش می‌دهند، نه مقدار Secret را.
 
-تنظیمات ناقص ارسال را غیرفعال می‌کند و فقط **نام تنظیم ناقص/دلیل ثابت** را گزارش می‌دهد، نه مقدار آن. ثبت‌نام و ورود موبایلی به فعال‌بودن ایمیل وابسته نیست.
+## Runtime Mail Host
 
-## ساخت App Password
+فایل `tools/mail_http_shim.py` قرارداد `GET /healthz` و `POST /send` را اجرا می‌کند. Shim فقط از `SHIM_FROM_ADDR` روی `auth.shahroozjb.ir` استفاده می‌کند، payload نمی‌تواند فرستنده را تغییر دهد، و پیام را به `sendmail` محلی می‌دهد تا MTA و DKIM آن را تحویل دهند.
 
-۱. در حساب Google مدیر، 2-Step Verification را فعال کنید.
-۲. از بخش App Passwords، رمز مخصوصی با نام `JB-Store` بسازید.
-۳. آن را فقط در Secret `SMTP_PASS` محیط سرور قرار دهید و همان آدرس کامل را در USER/FROM بگذارید.
-۴. اگر App Password در حساب ارائه نمی‌شود، محدودیت حساب/سازمان/Advanced Protection را بررسی کنید؛ رمز اصلی یا Less Secure Apps راه‌حل نیست.
-۵. با تغییر رمز Google ممکن است App Password باطل شود. اگر افشا شد، آن را revoke و جایگزین کنید.
+Runtime باید جدا از Runtime اصلی JB-Store نگهداری شود و نباید کد تأیید یا Secretهای احراز هویت را ذخیره کند. برای ارسال مستقیم خروجی، Static Egress IP و PTR معتبر لازم است؛ در غیر این صورت تحویل به مقصدهای بزرگ قابل تضمین نیست.
 
 ## پوشش رویدادها
 
@@ -112,21 +130,31 @@ SMTP_DAILY_LIMIT=250
 - SMTP قبل از TLS احراز هویت نمی‌کند و گواهی نامعتبر یا نبود STARTTLS را نمی‌پذیرد.
 - پاسخ قطعی 4xx یا خطای اتصال پیش از DATA: retry کنترل‌شده با backoff و حداکثر ۵ تلاش در صف‌های موجود. proof پس از انقضا دیگر ارسال نمی‌شود.
 - سهمیهٔ داخلی مشترک اتمیک Redis: پیش‌فرض ۳۰ تلاش/ساعت و ۲۵۰/روز برای حساب، مستقل از تعداد worker. نبود Redis ارسال را متوقف می‌کند (fail closed).
-- خطای quota Gmail: کد پاک‌سازی‌شده `smtp_quota` و cooldown مشترک یک‌ساعته؛ خطای auth: `smtp_authentication` و cooldown مشترک. هیچ پاسخ خام SMTP/رمز/نشانی گیرنده لاگ نمی‌شود.
+- خطای quota یا احراز هویت MTA/SMTP با کدهای پاک‌سازی‌شدهٔ `smtp_quota` و `smtp_authentication` و cooldown مشترک مدیریت می‌شود. هیچ پاسخ خام SMTP/رمز/نشانی گیرنده لاگ نمی‌شود.
 - قبل از اتصال، یک receipt در تراکنش مستقل با کلید ثابت `verification:ID` یا `notification:ID` ثبت می‌شود. موفقیت پس از پاسخ 250 به DATA ثبت می‌شود. rollback تراکنش کسب‌وکار یا اجرای مجدد worker، پیامِ ثبت‌شدهٔ موفق را دوباره نمی‌فرستد.
 - قطع اتصال/timeout حین DATA: وضعیت `uncertain`؛ **ارسال مجدد خودکار ممنوع**. شکست QUIT پس از 250 به معنی شکست ارسال نیست.
 - crash بین reservation و ارسال می‌تواند receipt را `sending` بگذارد. تلاش بعدی آن را نامشخص تلقی می‌کند، نه مجوز ارسال دوباره. اپراتور باید صندوق/لاگ حساب را بررسی کند؛ رکورد را کورکورانه reset/delete نکنید. ممکن است برای جلوگیری از تکرار، پیامی از دست برود.
 - SMTP تضمین exactly-once یا API idempotency ندارد؛ Message-ID ثابت به‌تنهایی تضمین عدم تکرار نیست. receiptهای قدیمی را بدون هماهنگی با حذف رکوردهای کسب‌وکار پاک نکنید (بازتولید کلیدهای قدیمی ممکن است موجب ارسال تکراری شود).
 - `sent` فقط پذیرش SMTP است، نه دریافت inbox، بازشدن پیام یا تضمین عدم اسپم. delivery webhook ادعا نمی‌شود.
 
-## راه‌اندازی در همان برنامهٔ موجود
+## راه‌اندازی Backend و Runtime ایمیل
 
 ۱. از دیتابیس backup بگیرید؛ migrationها را در محیط آزمایشی تأیید کنید.
-۲. Secrets را در سرویس‌های فعلی API/worker وارد کنید. frontend نباید به secretها دسترسی داشته باشد.
-۳. از مسیر backend و محیط سرور: `alembic upgrade head`؛ ابتدا migration موجود `0008` و سپس `0009` اجرا می‌شوند.
-۴. نسخهٔ هماهنگ API/worker/frontend را از همان مخزن/Root فعلی deploy کنید؛ سرویس دوم لازم نیست. این راهنما به‌تنهایی deployment انجام نمی‌دهد.
-۵. worker باید فعال و به همان DB/Redis و Secrets API وصل باشد.
-۶. از backend اجرا کنید:
+۲. Secrets را فقط در API/worker و Runtime ایمیل قرار دهید؛ frontend نباید به Secretها دسترسی داشته باشد.
+۳. روی Backend/API این متغیرها را تنظیم کنید:
+
+```dotenv
+MAIL_SENDER_DOMAIN=auth.shahroozjb.ir
+MAIL_TRANSPORT=http
+MAIL_HTTP_URL=https://<jb-store-mail-host>/send
+MAIL_HTTP_TOKEN=<shared-secret>
+MAIL_HTTP_FROM=JB Store <no-reply@auth.shahroozjb.ir>
+```
+
+۴. Runtime مستقل `JB-Store-Mail` را با `tools/mail_http_shim.py`، Postfix و OpenDKIM deploy کنید و فقط HTTPS `/send` را publish کنید؛ SMTP عمومی برای Backend لازم نیست.
+۵. از مسیر backend و محیط سرور: `alembic upgrade head`؛ migrationهای ایمیل را در همان ترتیب موجود اجرا کنید.
+۶. نسخهٔ هماهنگ API/worker/frontend و Runtime ایمیل را deploy کنید؛ worker باید به همان DB/Redis و Secrets API وصل باشد.
+۷. از Backend اجرا کنید:
 
 ```bash
 python -m app.email_check
@@ -138,10 +166,10 @@ python -m app.email_check
 python -m app.email_check --send-test --to YOUR_AUTHORISED_ADDRESS --delivery-key YOUR_UNIQUE_TEST_ID
 ```
 
-دو placeholder را محلی جایگزین کنید؛ رمز را وارد فرمان نکنید. reuse همان delivery-key از تکرار پیام موفق جلوگیری می‌کند. خروجی `smtp_accepted=true` هنوز inbox را تأیید نمی‌کند. صندوق ورودی و spam گیرنده را جداگانه بررسی کنید. این CLI route عمومی وب ندارد.
+دو placeholder را محلی جایگزین کنید؛ Secret را وارد فرمان نکنید. reuse همان delivery-key از تکرار پیام موفق جلوگیری می‌کند. خروجی `http_ok` فقط سلامت shim و token را تأیید می‌کند و inbox را تضمین نمی‌کند. صندوق ورودی و spam گیرنده را جداگانه بررسی کنید. این CLI route عمومی وب ندارد.
 
-۷. وارد حساب آزمایشی شوید، ایمیل خود را ثبت کنید، صف را اجرا/منتظر worker شوید، کد شش‌رقمی را در `/account/verify-email` وارد کنید. بررسی کنید تأیید انجام شود و استفادهٔ دوم از کد و لینک رد شود؛ سپس welcome و اعلان ورود جدید را بررسی کنید.
-۸. پرداخت/فاکتور/اعلان مدیر را فقط در sandbox داخلی و برای حساب مجاز تست کنید؛ خرید واقعی/پیامک پولی/ارسال گروهی انجام ندهید.
+۸. وارد حساب آزمایشی شوید، ایمیل خود را ثبت کنید، صف را اجرا/منتظر worker شوید، کد شش‌رقمی را در `/account/verify-email` وارد کنید. بررسی کنید تأیید انجام شود و استفادهٔ دوم از کد و لینک رد شود؛ سپس welcome و اعلان ورود جدید را بررسی کنید.
+۹. پرداخت/فاکتور/اعلان مدیر را فقط در sandbox داخلی و برای حساب مجاز تست کنید؛ خرید واقعی/پیامک پولی/ارسال گروهی انجام ندهید.
 
 ## تست‌های تکرارپذیر محلی
 
@@ -157,10 +185,10 @@ node --test tests/email-verification.test.mjs
 
 انتخاب دیتابیس/رمز بالا مربوط به محیط محلی تست است، نه production. SMTP در تست‌ها mock شده اما migrations/Postgres/Redis و مسیرهای API واقعی‌اند. این تست‌ها را با ارسال واقعی اشتباه نگیرید.
 
-## منابع رسمی و محدودیت هزینه/ظرفیت
+## منابع و محدودیت‌های عملیاتی
 
-- Google App Passwords: https://support.google.com/accounts/answer/185833?hl=en
-- Gmail SMTP و TLS587: https://support.google.com/a/answer/176600?hl=en
-- محدودیت Gmail شخصی: https://support.google.com/mail/answer/22839?hl=en
+- قرارداد داخلی shim: `tools/mail_http_shim.py`
+- طراحی Runtime مستقل: `docs/EMAIL_MAIL_HOST.md`
+- تنظیمات deploy و Secretها: `docs/JB-Store-EMAIL-AUTH-MEMARI.md` و handoff مرتبط
 
-این مسیر هزینهٔ سرویس ایمیل Altare ندارد و با حساب شخصی Gmail قابل استفاده است؛ **نامحدود یا SLA تولیدی نیست**. راهنمای Gmail شخصی محدودیت حدود ۵۰۰ ایمیل/روز و توقف احتمالی ۱ تا ۲۴ ساعت را توضیح می‌دهد؛ استفاده‌های دیگر همان حساب نیز در آن مؤثرند. سقف Workspace را به Gmail شخصی تعمیم ندهید. سهمیهٔ پیش‌فرض برنامه کمتر انتخاب شده، ولی تضمین پذیرش یا تحویل ایجاد نمی‌کند. SPF/DKIM دامنهٔ فروشگاه را برای جعل Gmail دستکاری نکنید؛ From فعلی همان حساب Gmail است، نه خودکار `@shahroozjb.ir`.
+این مسیر به Gmail یا App Password وابسته نیست. تحویل قطعی به inbox ادعا نمی‌شود؛ اعتبار دامنه، SPF/DKIM/DMARC، PTR، reputation IP و محتوای پیام روی نتیجه اثر دارند. `sent` یا پذیرش در صف MTA فقط پذیرش فنی را نشان می‌دهد، نه بازشدن یا نبودن پیام در Spam.

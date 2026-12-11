@@ -1,4 +1,4 @@
-"""Real PostgreSQL/Redis integration tests; Altare HTTP is mocked ONLY in this test module.
+"""Real PostgreSQL/Redis integration tests; the mail Runtime is not live here.
 No actual email/domain/credentials are invented or configured on the running site.
 """
 import asyncio
@@ -26,12 +26,15 @@ from tests.conftest import make_user, rand_phone
 def configured(monkeypatch):
     # Reserved example domains and token are test-only fixtures, never production configuration.
     monkeypatch.setattr(settings, "SITE_URL", "https://shop.example.com")
-    monkeypatch.setattr(settings, "SMTP_HOST", "smtp.gmail.com")
+    monkeypatch.setattr(settings, "MAIL_TRANSPORT", "smtp")
+    monkeypatch.setattr(settings, "MAIL_SENDER_DOMAIN", "example.com")
+    monkeypatch.setattr(settings, "SMTP_HOST", "mail.example.com")
     monkeypatch.setattr(settings, "SMTP_PORT", 587)
     monkeypatch.setattr(settings, "SMTP_SECURE", False)
     monkeypatch.setattr(settings, "SMTP_STARTTLS", True)
     monkeypatch.setattr(settings, "SMTP_USER", "sender@example.com")
     monkeypatch.setattr(settings, "SMTP_PASS", SecretStr("test-only-not-a-real-secret"))
+    monkeypatch.setattr(settings, "SMTP_FROM_DOMAINS", "example.com")
     monkeypatch.setattr(settings, "SMTP_FROM", "JB Store <sender@example.com>")
 
 
